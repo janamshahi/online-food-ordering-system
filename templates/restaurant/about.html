@@ -1,0 +1,294 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1">
+    <title>About {{ restaurant.name }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+
+        body {
+            background: #f7f7f2;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #d9d75f;
+            min-height: 65px;
+        }
+
+        .about-page {
+            padding-top: 100px;
+            padding-bottom: 50px;
+        }
+
+        .about-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,.08);
+        }
+
+        .restaurant-image {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+        }
+
+        .restaurant-placeholder {
+            width: 100%;
+            height: 260px;
+            background: #eeeeee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            font-size: 60px;
+        }
+
+        .about-body {
+            padding: 30px;
+        }
+
+        .about-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .about-text {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .info-box {
+            background: #fafafa;
+            border: 1px solid #eeeeee;
+            border-radius: 10px;
+            padding: 14px 16px;
+            height: 100%;
+        }
+
+        .info-box i {
+            color: #9f9d2d;
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .info-label {
+            display: block;
+            color: #888;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: #b8b63b;
+            color: #000;
+            font-weight: 600;
+            border: none;
+        }
+
+        .back-btn:hover {
+            background: #9f9d2d;
+            color: white;
+        }
+
+        .status {
+            display: inline-block;
+            background: #dff3e3;
+            color: #218838;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+
+            .about-page {
+                padding-top: 85px;
+            }
+
+            .restaurant-image,
+            .restaurant-placeholder {
+                height: 210px;
+            }
+
+            .about-body {
+                padding: 22px;
+            }
+
+            .about-title {
+                font-size: 23px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar fixed-top">
+    <div class="container">
+        <a
+            href="{% url 'home' %}"
+            class="navbar-brand fw-bold text-dark">
+            🍽 Hungry Restaurant
+        </a>
+    </div>
+</nav>
+
+
+<!-- ================= ABOUT PAGE ================= -->
+
+<div class="container about-page">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="about-card">
+
+
+                <!-- Restaurant Image -->
+
+                {% if restaurant.image %}
+                    <img
+                        src="{{ restaurant.image.url }}"
+                        alt="{{ restaurant.name }}"
+                        class="restaurant-image">
+
+                {% else %}
+
+                    <div class="restaurant-placeholder">
+                        <i class="bi bi-shop"></i>
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Details -->
+
+                <div class="about-body">
+                    <h1 class="about-title mt-3">
+                        {{ restaurant.name }}
+                    </h1>
+
+                    <p class="about-text">
+                        Welcome to {{ restaurant.name }}.
+                        Enjoy delicious food, freshly prepared meals,
+                        and convenient service from our restaurant.
+                    </p>
+
+
+                    <!-- Restaurant Information -->
+
+                    <div class="row g-3">
+
+                        <!-- Address -->
+
+                        <div class="col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    <i class="bi bi-geo-alt"></i>
+                                    Address
+                                </span>
+
+                                <span class="info-value">
+                                    {{ restaurant.address }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Email -->
+
+                        <div class="col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    <i class="bi bi-envelope"></i>
+                                    Email
+                                </span>
+
+                                <span class="info-value">
+                                    {{ restaurant.email }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Opening Time -->
+
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <span class="info-label">
+                                    <i class="bi bi-clock"></i>
+                                    Opening Time
+                                </span>
+
+                                <span class="info-value">
+                                    {{ restaurant.open_time|time:"g:i A" }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Closing Time -->
+
+                        <div class="col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    <i class="bi bi-clock-history"></i>
+                                    Closing Time
+                                </span>
+
+                                <span class="info-value">
+                                    {{ restaurant.close_time|time:"g:i A" }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                    <div class="mt-4">
+                        <a
+                            href="{% url 'home' %}"
+                            class="btn back-btn px-4">
+                            <i class="bi bi-arrow-left me-1"></i>Back to Home </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div class="module">
+
+    <h1>Add Restaurant Admin</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div style="margin-top: 20px;">
+
+            <button
+                type="submit"
+                class="button"
+            >
+                Add Restaurant Admin
+            </button>
+
+            <a
+                href="{% url 'admin:accounts_restaurantadmin_changelist' %}"
+                class="button"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

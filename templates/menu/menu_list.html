@@ -1,0 +1,452 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Menu Management | Hungry Restaurant</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+    <style>
+        body {
+            background: #f6f7f8;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #d9d75f;
+            min-height: 70px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.12);
+        }
+
+        .page-container {
+            padding-top: 105px;
+            padding-bottom: 50px;
+        }
+
+        .page-title {
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .menu-card {
+            background: #fff;
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,.07);
+        }
+
+        .menu-card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .food-image {
+            width: 75px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .food-placeholder {
+            width: 75px;
+            height: 60px;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 22px;
+        }
+
+        .dish-name {
+            font-weight: 600;
+        }
+
+        .price {
+            color: #198754;
+            font-weight: 700;
+        }
+
+        .badge-available {
+            background: #dff3e3;
+            color: #218838;
+        }
+
+        .badge-unavailable {
+            background: #f8d7da;
+            color: #b02a37;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-add {
+            background: #b8b63b;
+            color: #000;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-add:hover {
+            background: #9f9d2d;
+            color: #fff;
+        }
+
+        .table > :not(caption) > * > * {
+            vertical-align: middle;
+            padding: 14px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar fixed-top">
+
+    <div class="container-fluid px-4">
+
+        <a href="{% url 'dashboard' %}"
+           class="text-dark text-decoration-none fw-bold">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Hungry Restaurant
+
+        </a>
+
+        <div class="d-flex align-items-center">
+
+            <i class="bi bi-person-circle fs-4 me-2"></i>
+
+            <span class="fw-semibold">
+
+                {{ request.user.first_name }}
+                {{ request.user.last_name }}
+
+            </span>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<div class="container-fluid page-container">
+
+    <!-- Header -->
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
+
+        <div>
+
+            <h2 class="page-title">
+                Menu Management
+            </h2>
+
+            <p class="page-subtitle mb-0">
+                Add, edit and manage your restaurant food items.
+            </p>
+
+        </div>
+
+        <a href="{% url 'add_menu' %}"
+           class="btn btn-add px-4">
+
+            <i class="bi bi-plus-lg me-1"></i>
+
+            Add Menu
+        </a>
+
+    </div>
+
+
+    <!-- Messages -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="alert alert-success
+                        alert-dismissible fade show">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- Menu Card -->
+
+    <div class="menu-card">
+
+        <div class="menu-card-header">
+
+            <div class="row g-3 align-items-center">
+
+                <div class="col-md-6">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+
+                            <i class="bi bi-search"></i>
+
+                        </span>
+
+                        <input
+                            type="text"
+                            id="menuSearch"
+                            class="form-control"
+                            placeholder="Search dish...">
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6 text-md-end">
+
+                    <a href="{% url 'category_list' %}"
+                       class="btn btn-outline-dark">
+
+                        <i class="bi bi-grid me-1"></i>
+
+                        Categories
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover mb-0"
+                   id="menuTable">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Food</th>
+
+                        <th>Category</th>
+
+                        <th>Restaurant</th>
+
+                        <th>Price</th>
+
+                        <th>Status</th>
+
+                        <th>Created</th>
+
+                        <th class="text-center">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for menu in menus %}
+
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                {% if menu.dish_image %}
+                                    <img
+                                        src="{{ menu.dish_image.url }}"
+                                        alt="{{ menu.dish_name }}"
+                                        class="food-image">
+                                {% else %}
+
+                                    <div class="food-placeholder">
+
+                                        <i class="bi bi-image"></i>
+
+                                    </div>
+
+                                {% endif %}
+
+                                <div>
+
+                                    <div class="dish-name">
+
+                                        {{ menu.dish_name }}
+
+                                    </div>
+
+                                    <small class="text-muted">
+
+                                        {{ menu.dish_details|truncatechars:45 }}
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge text-bg-light">
+
+                                {{ menu.category.name }}
+
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {{ menu.restaurant.name }}
+
+                        </td>
+
+
+                        <td class="price">
+
+                            Rs. {{ menu.dish_price }}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if menu.is_available %}
+
+                                <span class="badge badge-available">
+
+                                    Available
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-unavailable">
+
+                                    Unavailable
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ menu.created_at|date:"M d, Y" }}
+
+                        </td>
+
+
+                        <td class="text-center">
+                            <a href="{% url 'menu_edit' menu.id %}"
+                                class="btn btn-outline-primary action-btn me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+
+                            <a
+                                href="{% url 'menu_delete' menu.id %}"
+                                class="btn btn-outline-danger action-btn"
+                                onclick="return confirm('Delete this menu item?');">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center py-5">
+
+                            <i class="bi bi-basket fs-1 text-muted"></i>
+
+                            <h5 class="mt-3">
+                                No Menu Items
+                            </h5>
+
+                            <p class="text-muted">
+                                Start by adding your first food item.
+                            </p>
+
+                            <a href="{% url 'add_menu' %}"
+                                class="btn btn-add">
+
+                                <i class="bi bi-plus-lg"></i>
+                                Add Menu
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+
+const searchInput =
+    document.getElementById("menuSearch");
+searchInput.addEventListener("keyup", function () {
+    const search =
+        this.value.toLowerCase();
+    const rows =
+        document.querySelectorAll("#menuTable tbody tr");
+    rows.forEach(function (row) {
+
+        row.style.display =
+            row.innerText.toLowerCase().includes(search)
+                ? ""
+                : "none";
+    });
+
+});
+</script>
+</body>
+</html>

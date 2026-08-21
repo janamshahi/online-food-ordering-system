@@ -1,0 +1,791 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
+
+    <title>Monthly Sales Reports | Hungry Restaurant</title>
+
+
+    <!-- ================= BOOTSTRAP ================= -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+
+    <!-- ================= BOOTSTRAP ICONS ================= -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+
+    <style>
+
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+
+            background: #f6f7f8;
+
+            color: #222;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+
+            background: #d9d75f;
+
+            min-height: 70px;
+
+            box-shadow:
+                0 3px 12px
+                rgba(0, 0, 0, .10);
+
+        }
+
+
+        .navbar-brand {
+
+            font-weight: 700;
+
+            color: #111 !important;
+
+            font-size: 19px;
+
+        }
+
+
+        .navbar-brand:hover {
+
+            color: #111;
+
+        }
+
+
+        /* =====================================================
+           PAGE
+        ===================================================== */
+
+        .page {
+
+            padding-top: 105px;
+
+            padding-bottom: 60px;
+
+        }
+
+
+        /* =====================================================
+           PAGE HEADER
+        ===================================================== */
+
+        .report-header {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .page-title {
+
+            font-size: 28px;
+
+            font-weight: 700;
+
+            margin-bottom: 5px;
+
+        }
+
+
+        .page-subtitle {
+
+            color: #777;
+
+            font-size: 13px;
+
+            margin-bottom: 0;
+
+        }
+
+
+        /* =====================================================
+           GENERATE BUTTON
+        ===================================================== */
+
+        .generate-btn {
+
+            background: #b8b63b;
+
+            border: none;
+
+            color: #111;
+
+            font-weight: 700;
+
+            padding: 10px 17px;
+
+            border-radius: 8px;
+
+            white-space: nowrap;
+
+        }
+
+
+        .generate-btn:hover {
+
+            background: #9f9d2d;
+
+            color: white;
+
+        }
+
+
+        /* =====================================================
+           REPORT CARD
+        ===================================================== */
+
+        .report-card {
+
+            background: white;
+
+            border: none;
+
+            border-radius: 15px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 5px 20px
+                rgba(0, 0, 0, .06);
+
+        }
+
+
+        /* =====================================================
+           TABLE
+        ===================================================== */
+
+        .table {
+
+            margin-bottom: 0;
+
+        }
+
+
+        .table thead th {
+
+            background: #f8f8f8;
+
+            color: #444;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            white-space: nowrap;
+
+            padding: 15px;
+
+        }
+
+
+        .table tbody td {
+
+            font-size: 13px;
+
+            vertical-align: middle;
+
+            padding: 15px;
+
+        }
+
+
+        .table tbody tr {
+
+            transition: .2s;
+
+        }
+
+
+        .table tbody tr:hover {
+
+            background: #fffef0;
+
+        }
+
+
+        /* =====================================================
+           TOTAL SALES
+        ===================================================== */
+
+        .sales {
+
+            color: #198754;
+
+            font-size: 16px;
+
+            font-weight: 800;
+
+        }
+
+
+        /* =====================================================
+           ORDER COUNT
+        ===================================================== */
+
+        .order-count {
+
+            min-width: 30px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #212529;
+
+            color: white;
+
+            border-radius: 20px;
+
+            padding: 5px 9px;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+        }
+
+
+        /* =====================================================
+           PDF BUTTON
+        ===================================================== */
+
+        .pdf-btn {
+
+            border: 1px solid #333;
+
+            color: #333;
+
+            background: white;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            border-radius: 7px;
+
+            padding: 6px 10px;
+
+            text-decoration: none;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 4px;
+
+            white-space: nowrap;
+
+            transition: .2s;
+
+        }
+
+
+        .pdf-btn:hover {
+
+            background: #212529;
+
+            color: white;
+
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+        ===================================================== */
+
+        .empty-box {
+
+            padding: 75px 20px;
+
+            text-align: center;
+
+        }
+
+
+        .empty-icon {
+
+            font-size: 55px;
+
+            color: #b8b63b;
+
+        }
+
+
+        .empty-title {
+
+            margin-top: 15px;
+
+            font-size: 18px;
+
+            font-weight: 700;
+
+        }
+
+
+        .empty-text {
+
+            color: #777;
+
+            font-size: 12px;
+
+        }
+
+
+        /* =====================================================
+           GENERATED DATE
+        ===================================================== */
+
+        .generated-date {
+
+            font-size: 12px;
+
+            color: #666;
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 768px) {
+
+            .report-header {
+
+                align-items: flex-start;
+
+                flex-direction: column;
+
+            }
+
+
+            .generate-btn {
+
+                width: 100%;
+
+                text-align: center;
+
+            }
+
+
+            .page-title {
+
+                font-size: 24px;
+
+            }
+
+        }
+
+
+        @media (max-width: 576px) {
+
+            .navbar-brand {
+
+                font-size: 16px;
+
+            }
+
+            .page {
+
+                padding-top: 95px;
+
+            }
+
+            .table thead th,
+            .table tbody td {
+
+                font-size: 11px;
+
+                padding: 10px;
+
+            }
+
+            .sales {
+
+                font-size: 14px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="navbar fixed-top">
+
+    <div class="container">
+
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="navbar-brand text-decoration-none">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Hungry Restaurant
+
+        </a>
+
+
+    </div>
+
+</nav>
+
+
+
+<!-- =====================================================
+     MAIN PAGE
+===================================================== -->
+
+<div class="container page">
+
+
+    <!-- =================================================
+         HEADER
+    ================================================== -->
+
+    <div class="report-header">
+
+
+        <div>
+
+            <h1 class="page-title">
+
+                Monthly Sales Reports
+
+            </h1>
+
+            <p class="page-subtitle">
+
+                View completed monthly sales and download
+                detailed reports.
+
+            </p>
+
+        </div>
+
+
+        <!-- Generate -->
+
+        <a
+            href="{% url 'generate_monthly_report' %}"
+            class="btn generate-btn">
+
+            <i class="bi bi-bar-chart-line me-1"></i>
+
+            Generate Report
+
+        </a>
+
+
+    </div>
+
+
+
+    <!-- =================================================
+         MESSAGES
+    ================================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div
+                class="alert
+                       alert-success
+                       alert-dismissible
+                       fade
+                       show">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {{ message }}
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+
+    <!-- =================================================
+         REPORT TABLE
+    ================================================== -->
+
+    <div class="report-card">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+
+                <!-- ================= HEADER ================= -->
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Month
+                        </th>
+
+                        <th>
+                            Total Orders
+                        </th>
+
+                        <th>
+                            Total Sales
+                        </th>
+
+                        <th>
+                            Generated
+                        </th>
+
+                        <th>
+                            Download
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <!-- ================= BODY ================= -->
+
+                <tbody>
+
+
+                {% for report in reports %}
+
+
+                    <tr>
+
+
+                        <!-- Month -->
+
+                        <td>
+
+                            <strong>
+
+                                {{ report.year }} -
+
+                                {{ report.month|stringformat:"02d" }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <!-- Total Orders -->
+
+                        <td>
+
+                            <span class="order-count">
+
+                                {{ report.total_orders }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Total Sales -->
+
+                        <td>
+
+                            <span class="sales">
+
+                                Rs.
+                                {{ report.total_sales|floatformat:2 }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Generated -->
+
+                        <td>
+
+                            <span class="generated-date">
+
+                                <i class="bi bi-calendar3 me-1"></i>
+
+                                {{ report.generated_at|date:"M d, Y" }}
+
+                                <br>
+
+                                <small class="text-muted">
+
+                                    {{ report.generated_at|date:"h:i A" }}
+
+                                </small>
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Download -->
+
+                        <td>
+
+                            <a
+                                href="{% url 'download_monthly_report' report.year report.month %}"
+                                class="pdf-btn">
+
+                                <i class="bi bi-download"></i>
+
+                                PDF
+
+                            </a>
+
+                        </td>
+
+
+                    </tr>
+
+
+                {% empty %}
+
+
+                    <!-- ================= EMPTY ================= -->
+
+                    <tr>
+
+                        <td
+                            colspan="5">
+
+                            <div class="empty-box">
+
+                                <i
+                                    class="bi bi-bar-chart-line empty-icon">
+                                </i>
+
+
+                                <div class="empty-title">
+
+                                    No Monthly Reports Yet
+
+                                </div>
+
+
+                                <div class="empty-text">
+
+                                    Click "Generate Report" to create
+                                    the current month's sales report.
+
+                                </div>
+
+
+                                <a
+                                    href="{% url 'generate_monthly_report' %}"
+                                    class="btn generate-btn mt-3">
+
+                                    <i
+                                        class="bi bi-plus-circle me-1">
+                                    </i>
+
+                                    Generate First Report
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     BOOTSTRAP JS
+===================================================== -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+</body>
+
+</html>
