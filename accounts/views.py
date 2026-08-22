@@ -1,108 +1,304 @@
-from django.contrib.auth import logout
-from django.shortcuts import redirect
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login
-from django.contrib import messages
-from .models import Customer
+from django.contrib.auth import logout, login, authenticate
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.contrib.auth import logout
-from django.contrib.messages import get_messages
+from django.contrib import messages
+from django.shortcuts import render, redirect
+
+from .models import Customer
+from menu.models import Menu, Category
+
+
+# =========================================================
+# LOGOUT
+# =========================================================
 
 def logout_view(request):
-    list(get_messages(request))
+
+    # Clear old messages
+    list(messages.get_messages(request))
+
     logout(request)
-    return redirect('login')
+
+    return redirect("login")
+
+
+# =========================================================
+# LOGIN
+# =========================================================
 
 def login_view(request):
+
     if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-        role = request.POST.get("role")
+
+        username = request.POST.get(
+            "username",
+            ""
+        ).strip()
+
+        password = request.POST.get(
+            "password",
+            ""
+        )
+
+        role = request.POST.get(
+            "role",
+            ""
+        )
+
+        # -------------------------------------------------
+        # AUTHENTICATE USER
+        # -------------------------------------------------
+
         user = authenticate(
             request,
             username=username,
             password=password
         )
+
         if user is None:
-            messages.error(request, "Invalid username or password.")
+
+            messages.error(
+                request,
+                "Invalid username or password."
+            )
+
             return redirect("login")
+
+        # -------------------------------------------------
+        # GET CUSTOMER PROFILE
+        # -------------------------------------------------
+
         try:
-            customer = Customer.objects.get(user=user)
+
+            customer = Customer.objects.get(
+                user=user
+            )
+
         except Customer.DoesNotExist:
-            messages.error(request, "User profile not found.")
+
+            messages.error(
+                request,
+                "User profile not found."
+            )
+
             return redirect("login")
+
+        # -------------------------------------------------
+        # CHECK ROLE
+        # -------------------------------------------------
+
         if customer.role != role:
+
             messages.error(
                 request,
                 "You selected the wrong login role."
             )
 
             return redirect("login")
-        login(request, user)
+
+        # -------------------------------------------------
+        # LOGIN
+        # -------------------------------------------------
+
+        login(
+            request,
+            user
+        )
+
+        # -------------------------------------------------
+        # REDIRECT BASED ON ROLE
+        # -------------------------------------------------
+
         if customer.role == "admin":
-            return redirect("dashboard")
-        return redirect("home")
-    return render(request, "accounts/login.html")
+
+            return redirect(
+                "dashboard"
+            )
+
+        return redirect(
+            "home"
+        )
+
+    return render(
+        request,
+        "accounts/login.html"
+    )
 
 
-
+# =========================================================
+# CUSTOMER REGISTRATION
+# =========================================================
 
 def register(request):
+
     if request.method == "POST":
-        first_name = request.POST["first_name"]
-        last_name = request.POST["last_name"]
-        username = request.POST["username"]
-        email = request.POST["email"]
-        phone = request.POST["phone"]
-        address = request.POST["address"]
-        password = request.POST["password"]
-        confirm_password = request.POST["confirm_password"]
+
+        first_name = request.POST.get(
+            "first_name",
+            ""
+        ).strip()
+
+        last_name = request.POST.get(
+            "last_name",
+            ""
+        ).strip()
+
+        username = request.POST.get(
+            "username",
+            ""
+        ).strip()
+
+        email = request.POST.get(
+            "email",
+            ""
+        ).strip()
+
+        phone = request.POST.get(
+            "phone",
+            ""
+        ).strip()
+
+        address = request.POST.get(
+            "address",
+            ""
+        ).strip()
+
+        password = request.POST.get(
+            "password",
+            ""
+        )
+
+        confirm_password = request.POST.get(
+            "confirm_password",
+            ""
+        )
+
+        # -------------------------------------------------
+        # PASSWORD VALIDATION
+        # -------------------------------------------------
 
         if password != confirm_password:
 
-            messages.error(request, "Passwords do not match.")
+            messages.error(
+                request,
+                "Passwords do not match."
+            )
 
-            return redirect("register")
+            return redirect(
+                "register"
+            )
 
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists.")
-            return redirect("register")
+        # -------------------------------------------------
+        # USERNAME VALIDATION
+        # -------------------------------------------------
 
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "Email already exists.")
-            return redirect("register")
-        
+        if User.objects.filter(
+            username=username
+        ).exists():
+
+            messages.error(
+                request,
+                "Username already exists."
+            )
+
+            return redirect(
+                "register"
+            )
+
+        # -------------------------------------------------
+        # EMAIL VALIDATION
+        # -------------------------------------------------
+
+        if User.objects.filter(
+            email=email
+        ).exists():
+
+            messages.error(
+                request,
+                "Email already exists."
+            )
+
+            return redirect(
+                "register"
+            )
+
+        # -------------------------------------------------
+        # CREATE USER
+        # -------------------------------------------------
+
         user = User.objects.create_user(
+
             username=username,
+
             email=email,
+
             password=password,
+
             first_name=first_name,
+
             last_name=last_name,
+
         )
+
+        # -------------------------------------------------
+        # CREATE CUSTOMER PROFILE
+        # -------------------------------------------------
+
         Customer.objects.create(
+
             user=user,
+
             phone=phone,
+
             address=address,
+
             role="customer",
+
         )
-        messages.success(request, "Registration successful.")
-        return redirect("login")
-    return render(request, "accounts/register.html")
+
+        messages.success(
+            request,
+            "Registration successful."
+        )
+
+        return redirect(
+            "login"
+        )
+
+    return render(
+        request,
+        "accounts/register.html"
+    )
 
 
-from django.shortcuts import render
-from menu.models import Menu, Category
+# =========================================================
+# HOME
+# =========================================================
 
 def home(request):
+
     context = {
-        "foods": Menu.objects.filter(is_available=True),
+
+        "foods": Menu.objects.filter(
+            is_available=True
+        ),
+
         "categories": Category.objects.all(),
+
     }
-    return render(request, "home.html", context)
+
+    return render(
+        request,
+        "home.html",
+        context
+    )
 
 
-from django.contrib.auth.decorators import login_required
-@login_required
+# =========================================================
+# PROFILE
+# =========================================================
+
+@login_required(login_url="login")
 def profile(request):
 
     customer = Customer.objects.get(
@@ -110,11 +306,132 @@ def profile(request):
     )
 
     context = {
+
         "customer": customer,
+
     }
 
     return render(
         request,
         "accounts/profile.html",
+        context
+    )
+
+
+# =========================================================
+# EDIT PROFILE
+# =========================================================
+
+@login_required(login_url="login")
+def edit_profile(request):
+
+    # -----------------------------------------------------
+    # GET CUSTOMER PROFILE
+    # -----------------------------------------------------
+
+    customer = Customer.objects.get(
+        user=request.user
+    )
+
+    # -----------------------------------------------------
+    # POST - UPDATE PROFILE
+    # -----------------------------------------------------
+
+    if request.method == "POST":
+
+        # User fields
+        first_name = request.POST.get(
+            "first_name",
+            ""
+        ).strip()
+
+        last_name = request.POST.get(
+            "last_name",
+            ""
+        ).strip()
+
+        email = request.POST.get(
+            "email",
+            ""
+        ).strip()
+
+        # Customer fields
+        phone = request.POST.get(
+            "phone",
+            ""
+        ).strip()
+
+        address = request.POST.get(
+            "address",
+            ""
+        ).strip()
+
+        # -------------------------------------------------
+        # EMAIL CHECK
+        # -------------------------------------------------
+
+        if User.objects.filter(
+            email=email
+        ).exclude(
+            id=request.user.id
+        ).exists():
+
+            messages.error(
+                request,
+                "This email address is already being used."
+            )
+
+            return redirect(
+                "edit_profile"
+            )
+
+        # -------------------------------------------------
+        # UPDATE USER
+        # -------------------------------------------------
+
+        request.user.first_name = first_name
+
+        request.user.last_name = last_name
+
+        request.user.email = email
+
+        request.user.save()
+
+        # -------------------------------------------------
+        # UPDATE CUSTOMER
+        # -------------------------------------------------
+
+        customer.phone = phone
+
+        customer.address = address
+
+        customer.save()
+
+        # -------------------------------------------------
+        # SUCCESS
+        # -------------------------------------------------
+
+        messages.success(
+            request,
+            "Your profile has been updated successfully."
+        )
+
+        return redirect(
+            "profile"
+        )
+
+    # -----------------------------------------------------
+    # GET - SHOW EDIT PAGE
+    # -----------------------------------------------------
+
+    context = {
+
+        "customer": customer,
+
+    }
+
+    return render(
+        request,
+        "accounts/edit_profile.html",
         context
     )
