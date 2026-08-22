@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.models import Customer
 from cart.models import Cart
+from payments.models import Payment
 
 from .models import Order, OrderItem
 
@@ -15,7 +16,10 @@ from .models import Order, OrderItem
 @login_required(login_url="login")
 def checkout(request):
 
-    # Only customers can checkout
+    # -----------------------------------------------------
+    # ONLY CUSTOMERS CAN CHECKOUT
+    # -----------------------------------------------------
+
     customer = Customer.objects.filter(
         user=request.user,
         role="customer"
@@ -24,14 +28,20 @@ def checkout(request):
     if not customer:
         return redirect("home")
 
-    # Get customer's cart
+    # -----------------------------------------------------
+    # GET CUSTOMER CART
+    # -----------------------------------------------------
+
     cart_items = Cart.objects.filter(
         customer=customer
     ).select_related(
         "menu"
     )
 
-    # Cart empty
+    # -----------------------------------------------------
+    # CHECK EMPTY CART
+    # -----------------------------------------------------
+
     if not cart_items.exists():
 
         messages.warning(
@@ -41,7 +51,10 @@ def checkout(request):
 
         return redirect("customer_menu")
 
-    # Calculate total
+    # -----------------------------------------------------
+    # CALCULATE TOTAL
+    # -----------------------------------------------------
+
     total = sum(
         item.menu.dish_price * item.quantity
         for item in cart_items
@@ -52,6 +65,10 @@ def checkout(request):
     # =====================================================
 
     if request.method == "POST":
+
+        # -------------------------------------------------
+        # GET FORM DATA
+        # -------------------------------------------------
 
         phone = request.POST.get(
             "phone",
@@ -64,11 +81,12 @@ def checkout(request):
         ).strip()
 
         payment_method = request.POST.get(
-            "payment_method"
-        )
+            "payment_method",
+            ""
+        ).strip()
 
         # -------------------------------------------------
-        # VALIDATE PHONE
+        # PHONE VALIDATION
         # -------------------------------------------------
 
         if not phone:
@@ -81,7 +99,7 @@ def checkout(request):
             return redirect("checkout")
 
         # -------------------------------------------------
-        # VALIDATE ADDRESS
+        # ADDRESS VALIDATION
         # -------------------------------------------------
 
         if not delivery_address:
@@ -94,17 +112,41 @@ def checkout(request):
             return redirect("checkout")
 
         # -------------------------------------------------
-        # VALIDATE PAYMENT METHOD
+        # PAYMENT METHOD VALIDATION
         # -------------------------------------------------
 
-        if payment_method not in [
-            "COD",
-            "ONLINE"
-        ]:
+        if not payment_method:
 
             messages.error(
                 request,
                 "Please select a payment method."
+            )
+
+            return redirect("checkout")
+
+        # =================================================
+        # ONLINE PAYMENT CURRENTLY UNAVAILABLE
+        # =================================================
+
+        if payment_method == "ONLINE":
+
+            messages.warning(
+                request,
+                "Online payment is currently unavailable. "
+                "Please select Cash on Delivery."
+            )
+
+            return redirect("checkout")
+
+        # -------------------------------------------------
+        # ONLY COD IS ALLOWED
+        # -------------------------------------------------
+
+        if payment_method != "COD":
+
+            messages.error(
+                request,
+                "Invalid payment method."
             )
 
             return redirect("checkout")
@@ -121,7 +163,7 @@ def checkout(request):
 
             order_status="Pending",
 
-            payment_method=payment_method,
+            payment_method="COD",
 
             payment_status="Pending",
 
@@ -150,38 +192,38 @@ def checkout(request):
             )
 
         # =================================================
-        # CLEAR CART
+        # CREATE PAYMENT RECORD
+        # =================================================
+
+        Payment.objects.create(
+
+            order=order,
+
+            payment_method="COD",
+
+            payment_status="Pending",
+
+            amount=total,
+
+        )
+
+        # =================================================
+        # CLEAR CUSTOMER CART
         # =================================================
 
         cart_items.delete()
 
         # =================================================
-        # CASH ON DELIVERY
+        # REDIRECT TO ORDER SUCCESS PAGE
         # =================================================
 
-        if payment_method == "COD":
-
-            return redirect(
-                "order_success",
-                order_id=order.id
-            )
-
-        # =================================================
-        # ONLINE PAYMENT
-        # =================================================
-
-        if payment_method == "ONLINE":
-
-            return redirect(
-                "online_payment",
-                order_id=order.id
-            )
-
-        # Fallback
-        return redirect("home")
+        return redirect(
+            "order_success",
+            order_id=order.id
+        )
 
     # =====================================================
-    # GET - CHECKOUT PAGE
+    # GET - SHOW CHECKOUT PAGE
     # =====================================================
 
     return render(
@@ -202,6 +244,10 @@ def checkout(request):
 @login_required(login_url="login")
 def order_success(request, order_id):
 
+    # -----------------------------------------------------
+    # ONLY CUSTOMERS
+    # -----------------------------------------------------
+
     customer = Customer.objects.filter(
         user=request.user,
         role="customer"
@@ -210,11 +256,19 @@ def order_success(request, order_id):
     if not customer:
         return redirect("home")
 
+    # -----------------------------------------------------
+    # GET CUSTOMER ORDER
+    # -----------------------------------------------------
+
     order = get_object_or_404(
         Order,
         id=order_id,
         customer=customer
     )
+
+    # -----------------------------------------------------
+    # SHOW SUCCESS PAGE
+    # -----------------------------------------------------
 
     return render(
         request,
@@ -227,10 +281,15 @@ def order_success(request, order_id):
 
 # =========================================================
 # ONLINE PAYMENT
+# CURRENTLY NOT AVAILABLE
 # =========================================================
 
 @login_required(login_url="login")
 def online_payment(request, order_id):
+
+    # -----------------------------------------------------
+    # ONLY CUSTOMERS
+    # -----------------------------------------------------
 
     customer = Customer.objects.filter(
         user=request.user,
@@ -240,6 +299,10 @@ def online_payment(request, order_id):
     if not customer:
         return redirect("home")
 
+    # -----------------------------------------------------
+    # GET ORDER
+    # -----------------------------------------------------
+
     order = get_object_or_404(
         Order,
         id=order_id,
@@ -248,18 +311,16 @@ def online_payment(request, order_id):
     )
 
     # -----------------------------------------------------
-    # TEMPORARY ONLINE PAYMENT PAGE
+    # ONLINE PAYMENT CURRENTLY DISABLED
     # -----------------------------------------------------
-    # Later you can integrate Khalti / eSewa / Stripe here.
-    # Do NOT mark payment as Paid until the gateway confirms it.
 
-    return render(
+    messages.warning(
         request,
-        "orders/online_payment.html",
-        {
-            "order": order
-        }
+        "Online payment is currently unavailable. "
+        "Please use Cash on Delivery."
     )
+
+    return redirect("checkout")
 
 
 # =========================================================
@@ -270,7 +331,10 @@ def online_payment(request, order_id):
 @login_required(login_url="login")
 def admin_orders(request):
 
-    # Only restaurant admin
+    # -----------------------------------------------------
+    # ONLY RESTAURANT ADMIN
+    # -----------------------------------------------------
+
     customer = Customer.objects.filter(
         user=request.user,
         role="admin"
@@ -279,13 +343,9 @@ def admin_orders(request):
     if not customer:
         return redirect("home")
 
-    # -----------------------------------------------------
+    # =====================================================
     # CURRENT ORDERS
-    # Pending
-    # Preparing
-    # Ready
-    # Out for Delivery
-    # -----------------------------------------------------
+    # =====================================================
 
     current_orders = Order.objects.filter(
         order_status__in=[
@@ -304,11 +364,9 @@ def admin_orders(request):
         "-order_date"
     )
 
-    # -----------------------------------------------------
+    # =====================================================
     # ORDER HISTORY
-    # Delivered
-    # Cancelled
-    # -----------------------------------------------------
+    # =====================================================
 
     history_orders = Order.objects.filter(
         order_status__in=[
@@ -324,6 +382,10 @@ def admin_orders(request):
     ).order_by(
         "-order_date"
     )
+
+    # -----------------------------------------------------
+    # CONTEXT
+    # -----------------------------------------------------
 
     context = {
 
@@ -347,7 +409,10 @@ def admin_orders(request):
 @login_required(login_url="login")
 def update_order_status(request, order_id):
 
-    # Only restaurant admin
+    # -----------------------------------------------------
+    # ONLY RESTAURANT ADMIN
+    # -----------------------------------------------------
+
     customer = Customer.objects.filter(
         user=request.user,
         role="admin"
@@ -356,19 +421,34 @@ def update_order_status(request, order_id):
     if not customer:
         return redirect("home")
 
+    # -----------------------------------------------------
+    # GET ORDER
+    # -----------------------------------------------------
+
     order = get_object_or_404(
         Order,
         id=order_id
     )
 
-    # Only POST requests should update status
+    # -----------------------------------------------------
+    # ONLY POST REQUEST
+    # -----------------------------------------------------
+
     if request.method != "POST":
 
         return redirect("admin_orders")
 
+    # -----------------------------------------------------
+    # GET NEW STATUS
+    # -----------------------------------------------------
+
     new_status = request.POST.get(
         "order_status"
     )
+
+    # -----------------------------------------------------
+    # VALID STATUSES
+    # -----------------------------------------------------
 
     valid_statuses = [
 
@@ -387,7 +467,7 @@ def update_order_status(request, order_id):
     ]
 
     # -----------------------------------------------------
-    # INVALID STATUS
+    # VALIDATE STATUS
     # -----------------------------------------------------
 
     if new_status not in valid_statuses:
@@ -400,36 +480,83 @@ def update_order_status(request, order_id):
         return redirect("admin_orders")
 
     # -----------------------------------------------------
-    # UPDATE STATUS
+    # UPDATE ORDER STATUS
     # -----------------------------------------------------
 
     order.order_status = new_status
 
     # -----------------------------------------------------
-    # COD PAYMENT
-    # -----------------------------------------------------
-    # Cash on Delivery becomes Paid after successful
-    # delivery.
-
-    if (
-        new_status == "Delivered"
-        and order.payment_method == "COD"
-    ):
-
-        order.payment_status = "Paid"
-
-    # -----------------------------------------------------
-    # CANCELLED ORDER
+    # GET PAYMENT RECORD
     # -----------------------------------------------------
 
-    if new_status == "Cancelled":
+    payment = Payment.objects.filter(
+        order=order
+    ).first()
 
-        # Only mark as Failed if it wasn't already Paid
+    # =====================================================
+    # DELIVERED
+    # =====================================================
+
+    if new_status == "Delivered":
+
+        # -------------------------------------------------
+        # COD
+        # -------------------------------------------------
+
+        if order.payment_method == "COD":
+
+            # COD becomes paid when delivered
+            order.payment_status = "Paid"
+
+            if payment:
+
+                payment.payment_status = "Paid"
+
+                payment.save()
+
+        # -------------------------------------------------
+        # ONLINE PAYMENT
+        # -------------------------------------------------
+
+        elif order.payment_method == "ONLINE":
+
+            # Online payment becomes paid only when
+            # gateway confirms successful payment
+
+            if (
+                payment
+                and payment.payment_status == "Paid"
+            ):
+
+                order.payment_status = "Paid"
+
+    # =====================================================
+    # CANCELLED
+    # =====================================================
+
+    elif new_status == "Cancelled":
+
+        # Don't overwrite already paid payment
+
         if order.payment_status != "Paid":
 
             order.payment_status = "Failed"
 
+            if payment:
+
+                payment.payment_status = "Failed"
+
+                payment.save()
+
+    # =====================================================
+    # SAVE ORDER
+    # =====================================================
+
     order.save()
+
+    # =====================================================
+    # SUCCESS MESSAGE
+    # =====================================================
 
     messages.success(
         request,
@@ -447,7 +574,10 @@ def update_order_status(request, order_id):
 @login_required(login_url="login")
 def my_orders(request):
 
-    # Only customer
+    # -----------------------------------------------------
+    # ONLY CUSTOMERS
+    # -----------------------------------------------------
+
     customer = Customer.objects.filter(
         user=request.user,
         role="customer"
@@ -456,16 +586,16 @@ def my_orders(request):
     if not customer:
         return redirect("home")
 
-    # -----------------------------------------------------
+    # =====================================================
     # CURRENT ORDERS
-    # -----------------------------------------------------
+    # =====================================================
 
     current_orders = Order.objects.filter(
         customer=customer
     ).exclude(
         order_status__in=[
             "Delivered",
-            "Cancelled"
+            "Cancelled",
         ]
     ).prefetch_related(
         "items",
@@ -474,15 +604,15 @@ def my_orders(request):
         "-order_date"
     )
 
-    # -----------------------------------------------------
+    # =====================================================
     # ORDER HISTORY
-    # -----------------------------------------------------
+    # =====================================================
 
     history_orders = Order.objects.filter(
         customer=customer,
         order_status__in=[
             "Delivered",
-            "Cancelled"
+            "Cancelled",
         ]
     ).prefetch_related(
         "items",
@@ -490,6 +620,10 @@ def my_orders(request):
     ).order_by(
         "-order_date"
     )
+
+    # -----------------------------------------------------
+    # CONTEXT
+    # -----------------------------------------------------
 
     context = {
 

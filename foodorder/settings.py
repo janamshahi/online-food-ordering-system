@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'notifications',
     'home',
     'reports',
+    'payments',
 ]
 
 MIDDLEWARE = [

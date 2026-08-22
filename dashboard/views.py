@@ -1,12 +1,31 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.db.models import Sum
+from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
 from accounts.models import Customer
 from orders.models import Order
 from menu.models import Menu
 
+
+# =========================================================
+# MATPLOTLIB
+# =========================================================
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+
+import io
+import base64
+
+
+# =========================================================
+# ADMIN DASHBOARD
+# =========================================================
 
 @login_required(login_url="login")
 def dashboard(request):
@@ -42,7 +61,7 @@ def dashboard(request):
 
     # =====================================================
     # TOTAL REVENUE
-    # Only completed/delivered orders
+    # Only delivered orders
     # =====================================================
 
     revenue = Order.objects.filter(
@@ -104,10 +123,247 @@ def dashboard(request):
 
 
     # =====================================================
+    # MONTHLY SALES DATA
+    # =====================================================
+    #
+    # Only DELIVERED orders are counted as sales.
+    #
+    # Example:
+    #
+    # January 2026  -> Rs. 25,000
+    # February 2026 -> Rs. 32,000
+    # March 2026    -> Rs. 41,000
+    #
+    # =====================================================
+
+    monthly_sales = (
+        Order.objects
+        .filter(
+            order_status="Delivered"
+        )
+        .annotate(
+            month=TruncMonth("order_date")
+        )
+        .values(
+            "month"
+        )
+        .annotate(
+            total_sales=Sum("total_price")
+        )
+        .order_by(
+            "month"
+        )
+    )
+
+
+    # =====================================================
+    # PREPARE MONTH AND SALES LIST
+    # =====================================================
+
+    months = []
+    sales = []
+
+    for item in monthly_sales:
+
+        if item["month"]:
+
+            months.append(
+                item["month"].strftime("%b %Y")
+            )
+
+            sales.append(
+                float(
+                    item["total_sales"] or 0
+                )
+            )
+
+
+    # =====================================================
+    # CREATE MATPLOTLIB LINE GRAPH
+    # =====================================================
+
+    plt.figure(
+        figsize=(12, 5)
+    )
+
+
+    # =====================================================
+    # IF SALES DATA EXISTS
+    # =====================================================
+
+    if months:
+
+        # -------------------------------------------------
+        # LINE GRAPH
+        # -------------------------------------------------
+
+        plt.plot(
+            months,
+            sales,
+            marker="o",
+            linewidth=2.5,
+            markersize=7
+        )
+
+
+        # -------------------------------------------------
+        # CHART TITLE
+        # -------------------------------------------------
+
+        plt.title(
+            "Monthly Sales",
+            fontsize=16,
+            fontweight="bold"
+        )
+
+
+        # -------------------------------------------------
+        # X AXIS
+        # -------------------------------------------------
+
+        plt.xlabel(
+            "Month",
+            fontsize=11
+        )
+
+
+        # -------------------------------------------------
+        # Y AXIS
+        # -------------------------------------------------
+
+        plt.ylabel(
+            "Sales (Rs.)",
+            fontsize=11
+        )
+
+
+        # -------------------------------------------------
+        # ROTATE MONTH NAMES
+        # -------------------------------------------------
+
+        plt.xticks(
+            rotation=30
+        )
+
+
+        # -------------------------------------------------
+        # GRID
+        # -------------------------------------------------
+
+        plt.grid(
+            axis="y",
+            linestyle="--",
+            alpha=0.3
+        )
+
+
+        # -------------------------------------------------
+        # SHOW SALES VALUE ABOVE EACH POINT
+        # -------------------------------------------------
+
+        for month, value in zip(
+            months,
+            sales
+        ):
+
+            plt.annotate(
+                f"Rs. {value:,.0f}",
+
+                (month, value),
+
+                textcoords="offset points",
+
+                xytext=(0, 10),
+
+                ha="center",
+
+                fontsize=9
+            )
+
+
+        # -------------------------------------------------
+        # ADD SOME SPACE ABOVE HIGHEST POINT
+        # -------------------------------------------------
+
+        if max(sales) > 0:
+
+            plt.ylim(
+                bottom=0,
+                top=max(sales) * 1.20
+            )
+
+
+    # =====================================================
+    # IF NO SALES DATA
+    # =====================================================
+
+    else:
+
+        plt.text(
+            0.5,
+            0.5,
+
+            "No sales data available",
+
+            ha="center",
+
+            va="center",
+
+            fontsize=14
+        )
+
+        plt.axis("off")
+
+
+    # =====================================================
+    # ADJUST LAYOUT
+    # =====================================================
+
+    plt.tight_layout()
+
+
+    # =====================================================
+    # CONVERT CHART TO PNG
+    # =====================================================
+
+    chart_buffer = io.BytesIO()
+
+
+    plt.savefig(
+        chart_buffer,
+        format="png",
+        bbox_inches="tight"
+    )
+
+
+    chart_buffer.seek(0)
+
+
+    # =====================================================
+    # CONVERT PNG TO BASE64
+    # =====================================================
+
+    sales_chart = base64.b64encode(
+        chart_buffer.getvalue()
+    ).decode("utf-8")
+
+
+    # =====================================================
+    # CLOSE MATPLOTLIB FIGURE
+    # =====================================================
+
+    plt.close()
+
+
+    # =====================================================
     # CONTEXT
     # =====================================================
 
     context = {
+
+        # -------------------------------------------------
+        # EXISTING DASHBOARD DATA
+        # -------------------------------------------------
 
         "today_orders": today_orders,
 
@@ -123,8 +379,19 @@ def dashboard(request):
 
         "recent_orders": recent_orders,
 
+
+        # -------------------------------------------------
+        # MATPLOTLIB SALES CHART
+        # -------------------------------------------------
+
+        "sales_chart": sales_chart,
+
     }
 
+
+    # =====================================================
+    # RENDER DASHBOARD
+    # =====================================================
 
     return render(
         request,

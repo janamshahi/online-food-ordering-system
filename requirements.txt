@@ -1,0 +1,13 @@
+Django==6.0.2
+Pillow
+pandas
+numpy
+reportlab
+matplotlib
+django-jazzmin
+
+
+
+root admin password
+user dell
+pw:1234  
