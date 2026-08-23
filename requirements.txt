@@ -8,6 +8,4 @@ django-jazzmin
 
 
 
-root admin password
-user dell
-pw:1234  
+
