@@ -281,9 +281,7 @@
                                 >
 
                             {% else %}
-
                                 <div class="food-placeholder">
-
                                     <i class="bi bi-image"></i>
 
                                 </div>
@@ -295,12 +293,13 @@
                             <span class="food-badge">
                                 {{ food.category.name }}
                             </span>
+                            
                             <!-- Favourite -->
-                            <button
+                            {% comment %} <button
                                 type="button"
                                 class="favorite-btn">
                                 <i class="bi bi-heart"></i>
-                            </button>
+                            </button> {% endcomment %}
                         </div>
 
                         <!-- ================= FOOD BODY ================= -->
