@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from accounts.models import Customer
 from cart.models import Cart
 from payments.models import Payment
+from invoices.models import Invoice
 
 from .models import Order, OrderItem
 
@@ -28,6 +29,7 @@ def checkout(request):
     if not customer:
         return redirect("home")
 
+
     # -----------------------------------------------------
     # GET CUSTOMER CART
     # -----------------------------------------------------
@@ -37,6 +39,7 @@ def checkout(request):
     ).select_related(
         "menu"
     )
+
 
     # -----------------------------------------------------
     # CHECK EMPTY CART
@@ -51,6 +54,7 @@ def checkout(request):
 
         return redirect("customer_menu")
 
+
     # -----------------------------------------------------
     # CALCULATE TOTAL
     # -----------------------------------------------------
@@ -59,6 +63,7 @@ def checkout(request):
         item.menu.dish_price * item.quantity
         for item in cart_items
     )
+
 
     # =====================================================
     # POST - PLACE ORDER
@@ -85,6 +90,7 @@ def checkout(request):
             ""
         ).strip()
 
+
         # -------------------------------------------------
         # PHONE VALIDATION
         # -------------------------------------------------
@@ -97,6 +103,7 @@ def checkout(request):
             )
 
             return redirect("checkout")
+
 
         # -------------------------------------------------
         # ADDRESS VALIDATION
@@ -111,6 +118,7 @@ def checkout(request):
 
             return redirect("checkout")
 
+
         # -------------------------------------------------
         # PAYMENT METHOD VALIDATION
         # -------------------------------------------------
@@ -124,8 +132,9 @@ def checkout(request):
 
             return redirect("checkout")
 
+
         # =================================================
-        # ONLINE PAYMENT CURRENTLY UNAVAILABLE
+        # ONLINE PAYMENT CURRENTLY DISABLED
         # =================================================
 
         if payment_method == "ONLINE":
@@ -137,6 +146,7 @@ def checkout(request):
             )
 
             return redirect("checkout")
+
 
         # -------------------------------------------------
         # ONLY COD IS ALLOWED
@@ -150,6 +160,7 @@ def checkout(request):
             )
 
             return redirect("checkout")
+
 
         # =================================================
         # CREATE ORDER
@@ -173,6 +184,7 @@ def checkout(request):
 
         )
 
+
         # =================================================
         # CREATE ORDER ITEMS
         # =================================================
@@ -191,6 +203,7 @@ def checkout(request):
 
             )
 
+
         # =================================================
         # CREATE PAYMENT RECORD
         # =================================================
@@ -207,11 +220,26 @@ def checkout(request):
 
         )
 
+
+        # =================================================
+        # CREATE INVOICE AUTOMATICALLY
+        # =================================================
+
+        Invoice.objects.create(
+
+            order=order,
+
+            invoice_number=f"INV-{order.id:06d}"
+
+        )
+
+
         # =================================================
         # CLEAR CUSTOMER CART
         # =================================================
 
         cart_items.delete()
+
 
         # =================================================
         # REDIRECT TO ORDER SUCCESS PAGE
@@ -221,6 +249,7 @@ def checkout(request):
             "order_success",
             order_id=order.id
         )
+
 
     # =====================================================
     # GET - SHOW CHECKOUT PAGE
@@ -256,6 +285,7 @@ def order_success(request, order_id):
     if not customer:
         return redirect("home")
 
+
     # -----------------------------------------------------
     # GET CUSTOMER ORDER
     # -----------------------------------------------------
@@ -265,6 +295,7 @@ def order_success(request, order_id):
         id=order_id,
         customer=customer
     )
+
 
     # -----------------------------------------------------
     # SHOW SUCCESS PAGE
@@ -299,6 +330,7 @@ def online_payment(request, order_id):
     if not customer:
         return redirect("home")
 
+
     # -----------------------------------------------------
     # GET ORDER
     # -----------------------------------------------------
@@ -309,6 +341,7 @@ def online_payment(request, order_id):
         customer=customer,
         payment_method="ONLINE"
     )
+
 
     # -----------------------------------------------------
     # ONLINE PAYMENT CURRENTLY DISABLED
@@ -343,6 +376,7 @@ def admin_orders(request):
     if not customer:
         return redirect("home")
 
+
     # =====================================================
     # CURRENT ORDERS
     # =====================================================
@@ -364,6 +398,7 @@ def admin_orders(request):
         "-order_date"
     )
 
+
     # =====================================================
     # ORDER HISTORY
     # =====================================================
@@ -383,6 +418,7 @@ def admin_orders(request):
         "-order_date"
     )
 
+
     # -----------------------------------------------------
     # CONTEXT
     # -----------------------------------------------------
@@ -394,6 +430,7 @@ def admin_orders(request):
         "history_orders": history_orders,
 
     }
+
 
     return render(
         request,
@@ -421,6 +458,7 @@ def update_order_status(request, order_id):
     if not customer:
         return redirect("home")
 
+
     # -----------------------------------------------------
     # GET ORDER
     # -----------------------------------------------------
@@ -430,6 +468,7 @@ def update_order_status(request, order_id):
         id=order_id
     )
 
+
     # -----------------------------------------------------
     # ONLY POST REQUEST
     # -----------------------------------------------------
@@ -438,6 +477,7 @@ def update_order_status(request, order_id):
 
         return redirect("admin_orders")
 
+
     # -----------------------------------------------------
     # GET NEW STATUS
     # -----------------------------------------------------
@@ -445,6 +485,7 @@ def update_order_status(request, order_id):
     new_status = request.POST.get(
         "order_status"
     )
+
 
     # -----------------------------------------------------
     # VALID STATUSES
@@ -466,6 +507,7 @@ def update_order_status(request, order_id):
 
     ]
 
+
     # -----------------------------------------------------
     # VALIDATE STATUS
     # -----------------------------------------------------
@@ -479,11 +521,13 @@ def update_order_status(request, order_id):
 
         return redirect("admin_orders")
 
+
     # -----------------------------------------------------
     # UPDATE ORDER STATUS
     # -----------------------------------------------------
 
     order.order_status = new_status
+
 
     # -----------------------------------------------------
     # GET PAYMENT RECORD
@@ -492,6 +536,7 @@ def update_order_status(request, order_id):
     payment = Payment.objects.filter(
         order=order
     ).first()
+
 
     # =====================================================
     # DELIVERED
@@ -508,11 +553,13 @@ def update_order_status(request, order_id):
             # COD becomes paid when delivered
             order.payment_status = "Paid"
 
+
             if payment:
 
                 payment.payment_status = "Paid"
 
                 payment.save()
+
 
         # -------------------------------------------------
         # ONLINE PAYMENT
@@ -520,8 +567,8 @@ def update_order_status(request, order_id):
 
         elif order.payment_method == "ONLINE":
 
-            # Online payment becomes paid only when
-            # gateway confirms successful payment
+            # Online payment becomes paid only after
+            # successful gateway confirmation
 
             if (
                 payment
@@ -529,6 +576,7 @@ def update_order_status(request, order_id):
             ):
 
                 order.payment_status = "Paid"
+
 
     # =====================================================
     # CANCELLED
@@ -542,17 +590,20 @@ def update_order_status(request, order_id):
 
             order.payment_status = "Failed"
 
+
             if payment:
 
                 payment.payment_status = "Failed"
 
                 payment.save()
 
+
     # =====================================================
     # SAVE ORDER
     # =====================================================
 
     order.save()
+
 
     # =====================================================
     # SUCCESS MESSAGE
@@ -562,6 +613,7 @@ def update_order_status(request, order_id):
         request,
         f"Order #{order.id} status changed to {new_status}."
     )
+
 
     return redirect("admin_orders")
 
@@ -586,6 +638,7 @@ def my_orders(request):
     if not customer:
         return redirect("home")
 
+
     # =====================================================
     # CURRENT ORDERS
     # =====================================================
@@ -604,6 +657,7 @@ def my_orders(request):
         "-order_date"
     )
 
+
     # =====================================================
     # ORDER HISTORY
     # =====================================================
@@ -621,6 +675,7 @@ def my_orders(request):
         "-order_date"
     )
 
+
     # -----------------------------------------------------
     # CONTEXT
     # -----------------------------------------------------
@@ -632,6 +687,7 @@ def my_orders(request):
         "history_orders": history_orders,
 
     }
+
 
     return render(
         request,

@@ -261,6 +261,8 @@
             </p>
 
         </div>
+
+
         <div class="row g-4">
 
             {% for food in foods %}
@@ -268,6 +270,7 @@
                 <div class="col-xl-3 col-lg-4 col-md-6">
 
                     <div class="food-card">
+
 
                         <!-- ================= IMAGE ================= -->
 
@@ -281,7 +284,9 @@
                                 >
 
                             {% else %}
+
                                 <div class="food-placeholder">
+
                                     <i class="bi bi-image"></i>
 
                                 </div>
@@ -289,110 +294,212 @@
                             {% endif %}
 
 
-                            <!-- Category -->
+                            <!-- ================= CATEGORY ================= -->
+
                             <span class="food-badge">
+
                                 {{ food.category.name }}
+
                             </span>
-                            
-                            <!-- Favourite -->
-                            {% comment %} <button
+
+
+                            <!-- ================= FAVOURITE ================= -->
+                            {% comment %}
+                            <button
                                 type="button"
                                 class="favorite-btn">
                                 <i class="bi bi-heart"></i>
-                            </button> {% endcomment %}
+                            </button>
+                            {% endcomment %}
                         </div>
+
 
                         <!-- ================= FOOD BODY ================= -->
 
                         <div class="food-body">
 
 
-                            <!-- Rating -->
+                            <!-- ================= DYNAMIC RATING ================= -->
 
                             <div class="food-rating">
 
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-half"></i>
-                                <span>
-                                    4.5
-                                </span>
+                                {% if food.average_rating %}
+
+                                    {% for star in "12345" %}
+
+                                        {% if forloop.counter <= food.average_rating|floatformat:0 %}
+
+                                            <i class="bi bi-star-fill"></i>
+
+                                        {% else %}
+
+                                            <i class="bi bi-star"></i>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+
+                                    <span class="rating-number">
+
+                                        {{ food.average_rating|floatformat:1 }}
+
+                                    </span>
+
+
+                                    <span class="review-count">
+
+                                        ({{ food.review_count }} reviews)
+
+                                    </span>
+
+
+                                {% else %}
+
+                                    <i class="bi bi-star empty-star"></i>
+
+                                    <i class="bi bi-star empty-star"></i>
+
+                                    <i class="bi bi-star empty-star"></i>
+
+                                    <i class="bi bi-star empty-star"></i>
+
+                                    <i class="bi bi-star empty-star"></i>
+
+
+                                    <span class="new-rating">
+
+                                        No ratings yet
+
+                                    </span>
+
+                                {% endif %}
 
                             </div>
 
 
-                            <!-- Dish Name -->
+                            <!-- ================= DISH NAME ================= -->
 
                             <h4>
+
                                 {{ food.dish_name }}
+
                             </h4>
 
 
-                            <!-- Details -->
+                            <!-- ================= DETAILS ================= -->
+
                             <p>
+
                                 {{ food.dish_details|truncatechars:75 }}
+
                             </p>
 
-                            <!-- Price -->
+
+
+                            <!-- ================= PRICE ================= -->
 
                             <div class="food-bottom">
+
+
                                 <strong>
+
                                     Rs. {{ food.dish_price }}
+
                                 </strong>
+
 
                                 {% if request.user.is_authenticated %}
 
-                                    <a href="{% url 'add_to_cart' food.id %}"
+
+                                    <a
+                                        href="{% url 'add_to_cart' food.id %}"
                                         class="add-cart-btn"
                                         title="Add to Cart">
+
                                         <i class="bi bi-cart-plus"></i>
+
                                     </a>
 
+
                                 {% else %}
+
 
                                     <a
                                         href="{% url 'login' %}"
                                         class="add-cart-btn"
                                         title="Login to order">
+
                                         <i class="bi bi-cart-plus"></i>
+
                                     </a>
+
+
                                 {% endif %}
+
 
                             </div>
 
+
                         </div>
+
 
                     </div>
 
                 </div>
+
 
             {% empty %}
 
+
                 <div class="col-12">
+
                     <div class="empty-box">
+
                         <i class="bi bi-basket"></i>
+
                         <h5>
+
                             No Food Available
+
                         </h5>
+
                         <p>
+
                             Delicious food items will appear here.
+
                         </p>
+
                     </div>
+
                 </div>
+
+
             {% endfor %}
+
         </div>
 
-        <!-- View Full Menu -->
+
+        <!-- ================= VIEW FULL MENU ================= -->
+
         <div class="text-center mt-5">
-            <a href="{% url 'customer_menu' %}" class="view-menu-btn">   View Full Menu
-                <i class="bi bi-arrow-right ms-2"></i>
-            </a>
-        </div>
-    </div>
-</section>
 
+            <a
+                href="{% url 'customer_menu' %}"
+                class="view-menu-btn">
+
+                View Full Menu
+
+                <i class="bi bi-arrow-right ms-2"></i>
+
+            </a>
+
+        </div>
+
+
+    </div>
+
+</section>
 
 <!-- PROMOTION-->
 
@@ -492,84 +599,212 @@
 </section>
 
 
-<!--   REVIEWS -->
+
+<!-- ================= REVIEWS ================= -->
 
 <section
     id="reviews"
     class="section-padding bg-light">
-    <div class="container">
-        <div class="section-heading">
-            <strong> Reviews </strong>
-            <h2>     What Our Customers Say</h2>
-            <p>      Thousands of customers love Hungry Restaurant.   </p>
-        </div>
 
+    <div class="container">
+
+
+        <!-- ================= SECTION HEADING ================= -->
+
+        <div class="section-heading">
+
+            <strong>
+                REVIEWS
+            </strong>
+
+            <h2>
+                What Our Customers Say
+            </h2>
+
+            <p>
+                See what our customers think about Hungry Restaurant.
+            </p>
+
+        </div>
+        <!-- ================= REVIEW CARDS ================= -->
 
         <div class="row g-4">
-            <div class="col-lg-4">
-                <div class="review-card">
-                    <div class="review-stars">
-                        ★★★★★
-                    </div>
-                    <p> "The food was absolutely delicious
-                        and the delivery was very fast.
-                        Highly recommended!"</p>
-                    <div class="review-user">
-                        <div class="review-avatar">  J
+
+
+            {% for review in home_reviews %}
+
+
+                <div class="col-lg-4 col-md-6">
+
+
+                    <div class="review-card">
+
+
+                        <!-- ================= RATING ================= -->
+
+                        <div class="review-stars">
+
+                            {% for star in "12345" %}
+
+                                {% if forloop.counter <= review.rating %}
+
+                                    <i class="bi bi-star-fill"></i>
+
+                                {% else %}
+
+                                    <i class="bi bi-star"></i>
+
+                                {% endif %}
+
+                            {% endfor %}
+
                         </div>
-                        <div>
-                            <strong>        Janam    </strong>
-                            <small>   Verified Customer      </small>
+
+
+                        <!-- ================= COMMENT ================= -->
+
+                        {% if review.comment %}
+
+                            <p>
+                                "{{ review.comment|truncatechars:150 }}"
+                            </p>
+
+                        {% else %}
+
+                            <p>
+                                Customer gave a
+                                {{ review.rating }}/5 rating.
+                            </p>
+
+                        {% endif %}
+
+
+                        <!-- ================= CUSTOMER ================= -->
+
+                        <div class="review-user">
+
+
+                            <!-- Avatar -->
+
+                            <div class="review-avatar">
+
+                                {% if review.customer.user.first_name %}
+
+                                    {{ review.customer.user.first_name|first|upper }}
+
+                                {% else %}
+
+                                    {{ review.customer.user.username|first|upper }}
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Customer Information -->
+
+                            <div>
+
+                                <strong>
+
+                                    {% if review.customer.user.first_name %}
+
+                                        {{ review.customer.user.first_name }}
+
+                                        {% if review.customer.user.last_name %}
+
+                                            {{ review.customer.user.last_name }}
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        {{ review.customer.user.username }}
+
+                                    {% endif %}
+
+                                </strong>
+
+
+                                <small>
+
+                                    Verified Customer
+
+                                </small>
+
+                            </div>
+
+
                         </div>
+
+
+                        <!-- ================= FOOD NAME ================= -->
+
+                        <div class="review-food">
+
+                            <i class="bi bi-egg-fried"></i>
+
+                            {{ review.menu.dish_name }}
+
+                        </div>
+
+
                     </div>
+
+
                 </div>
-            </div>
 
 
-            <div class="col-lg-4">
-                <div class="review-card">
-                    <div class="review-stars">
-                        ★★★★★
-                    </div>
-                    <p> "Great restaurant with amazing food.
-                        The ordering process is simple
-                        and convenient."
-                    </p>
-                    <div class="review-user">
-                        <div class="review-avatar">  K
+            {% empty %}
+
+
+                <!-- ================= NO REVIEWS ================= -->
+
+                <div class="col-12">
+
+                    <div class="review-card text-center">
+
+
+                        <div class="review-stars">
+
+                            <i class="bi bi-star"></i>
+                            <i class="bi bi-star"></i>
+                            <i class="bi bi-star"></i>
+                            <i class="bi bi-star"></i>
+                            <i class="bi bi-star"></i>
+
                         </div>
-                        <div>
-                            <strong>  krishna  </strong>
-                            <small>     Verified Customer  </small>
-                        </div>
+
+
+                        <h5>
+
+                            No Reviews Yet
+
+                        </h5>
+
+
+                        <p>
+
+                            Be the first customer to review our food!
+
+                        </p>
+
+
                     </div>
+
                 </div>
-            </div>
 
 
-            <div class="col-lg-4">
-                <div class="review-card">
-                    <div class="review-stars">
-                        ★★★★★
-                    </div>
-                    <p>
-                        "Excellent service, tasty food and
-                        friendly delivery. I will definitely
-                        order again."
-                    </p>
-                    <div class="review-user">
-                        <div class="review-avatar">D
-                        </div>
-                        <div>
-                            <strong> dinash     </strong>
-                            <small>  Verified Customer    </small>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
+
+
         </div>
+
+
     </div>
+
 </section>
+
 
 
 <!--  NEWSLETTER-->

@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'home',
     'reports',
     'payments',
+    'invoices',
 ]
 
 MIDDLEWARE = [

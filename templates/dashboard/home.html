@@ -109,10 +109,22 @@
                 <a href="{% url "payments" %}">
                     <i class="bi bi-credit-card"></i>
                     Payments
-
                 </a>
-
             </li>
+
+            <!-- Invoices -->
+
+<li>
+
+    <a href="{% url 'invoice_list' %}">
+
+        <i class="bi bi-receipt"></i>
+
+        Invoices
+
+    </a>
+
+</li>
 
    {% comment %} sales report {% endcomment %}
             <li>
@@ -127,20 +139,16 @@
 
             <li>
 
-                <a href="#">
+    <a href="{% url 'restaurant_reviews' %}">
 
-                    <i class="bi bi-star"></i>
+        <i class="bi bi-star"></i>
 
-                    Reviews
+        Reviews
 
-                </a>
+    </a>
 
-            </li>
-
-            <li>
-            <a href="#"> <i class="bi bi-gear-wheel"></i> system </a>
-            </li>
-
+</li>
+            
             <!-- Logout -->
 
             <li>

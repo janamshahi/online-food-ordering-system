@@ -1,6 +1,12 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Avg, Count
+from django.shortcuts import (
+    render,
+    redirect,
+    get_object_or_404,
+)
 
 from accounts.models import Customer
 from cart.models import Cart
@@ -19,7 +25,10 @@ def is_admin(request):
         user=request.user
     ).first()
 
-    return customer and customer.role == "admin"
+    return (
+        customer is not None
+        and customer.role == "admin"
+    )
 
 
 # =========================================================
@@ -30,12 +39,33 @@ def is_admin(request):
 def menu_list(request):
 
     if not is_admin(request):
+
+        messages.error(
+            request,
+            "You are not authorized to access this page."
+        )
+
         return redirect("home")
 
-    menus = Menu.objects.select_related(
-        "restaurant",
-        "category"
-    ).order_by("-created_at")
+    menus = (
+        Menu.objects
+        .select_related(
+            "restaurant",
+            "category"
+        )
+        .annotate(
+            average_rating=Avg(
+                "reviews__rating"
+            ),
+            review_count=Count(
+                "reviews",
+                distinct=True
+            )
+        )
+        .order_by(
+            "-created_at"
+        )
+    )
 
     return render(
         request,
@@ -78,7 +108,9 @@ def add_menu(request):
                 "Menu item added successfully."
             )
 
-            return redirect("menu_list")
+            return redirect(
+                "menu_list"
+            )
 
     else:
 
@@ -131,7 +163,9 @@ def menu_edit(request, pk):
                 "Menu item updated successfully."
             )
 
-            return redirect("menu_list")
+            return redirect(
+                "menu_list"
+            )
 
     else:
 
@@ -177,7 +211,9 @@ def menu_delete(request, pk):
         "Menu item deleted successfully."
     )
 
-    return redirect("menu_list")
+    return redirect(
+        "menu_list"
+    )
 
 
 # =========================================================
@@ -188,9 +224,17 @@ def menu_delete(request, pk):
 def category_list(request):
 
     if not is_admin(request):
+
+        messages.error(
+            request,
+            "You are not authorized to access this page."
+        )
+
         return redirect("home")
 
-    categories = Category.objects.all().order_by("name")
+    categories = Category.objects.all().order_by(
+        "name"
+    )
 
     return render(
         request,
@@ -219,8 +263,13 @@ def category_add(request):
 
     if request.method == "POST":
 
-        name = request.POST.get("name")
-        image = request.FILES.get("image")
+        name = request.POST.get(
+            "name"
+        )
+
+        image = request.FILES.get(
+            "image"
+        )
 
         if not name:
 
@@ -229,7 +278,9 @@ def category_add(request):
                 "Category name is required."
             )
 
-            return redirect("category_list")
+            return redirect(
+                "category_list"
+            )
 
         if Category.objects.filter(
             name__iexact=name
@@ -240,7 +291,9 @@ def category_add(request):
                 "This category already exists."
             )
 
-            return redirect("category_list")
+            return redirect(
+                "category_list"
+            )
 
         Category.objects.create(
             name=name,
@@ -252,9 +305,13 @@ def category_add(request):
             "Category added successfully."
         )
 
-        return redirect("category_list")
+        return redirect(
+            "category_list"
+        )
 
-    return redirect("category_list")
+    return redirect(
+        "category_list"
+    )
 
 
 # =========================================================
@@ -280,13 +337,20 @@ def category_edit(request, pk):
 
     if request.method == "POST":
 
-        name = request.POST.get("name")
-        image = request.FILES.get("image")
+        name = request.POST.get(
+            "name"
+        )
+
+        image = request.FILES.get(
+            "image"
+        )
 
         if name:
+
             category.name = name
 
         if image:
+
             category.image = image
 
         category.save()
@@ -296,7 +360,9 @@ def category_edit(request, pk):
             "Category updated successfully."
         )
 
-    return redirect("category_list")
+    return redirect(
+        "category_list"
+    )
 
 
 # =========================================================
@@ -327,7 +393,9 @@ def category_delete(request, pk):
         "Category deleted successfully."
     )
 
-    return redirect("category_list")
+    return redirect(
+        "category_list"
+    )
 
 
 # =========================================================
@@ -336,16 +404,51 @@ def category_delete(request, pk):
 
 def customer_menu(request):
 
-    foods = Menu.objects.filter(
-        is_available=True
-    ).select_related(
-        "category",
-        "restaurant"
-    ).order_by("-created_at")
+    # -----------------------------------------------------
+    # AVAILABLE FOOD + DYNAMIC RATINGS
+    # -----------------------------------------------------
 
-    categories = Category.objects.all().order_by("name")
+    foods = (
+        Menu.objects
+        .filter(
+            is_available=True
+        )
+        .select_related(
+            "category",
+            "restaurant"
+        )
+        .annotate(
+            average_rating=Avg(
+                "reviews__rating"
+            ),
+            review_count=Count(
+                "reviews",
+                distinct=True
+            )
+        )
+        .order_by(
+            "-created_at"
+        )
+    )
 
-    # Cart count for logged-in customer
+
+    # -----------------------------------------------------
+    # CATEGORIES
+    # -----------------------------------------------------
+
+    categories = (
+        Category.objects
+        .all()
+        .order_by(
+            "name"
+        )
+    )
+
+
+    # -----------------------------------------------------
+    # CART COUNT
+    # -----------------------------------------------------
+
     cart_count = 0
 
     if request.user.is_authenticated:
@@ -364,11 +467,21 @@ def customer_menu(request):
                 )
             )
 
+
+    # -----------------------------------------------------
+    # CONTEXT
+    # -----------------------------------------------------
+
     context = {
+
         "foods": foods,
+
         "categories": categories,
+
         "cart_count": cart_count,
+
     }
+
 
     return render(
         request,
