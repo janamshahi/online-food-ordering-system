@@ -1,4 +1,9 @@
-from django.contrib.auth import logout, login, authenticate
+from django.contrib.auth import (
+    logout,
+    login,
+    authenticate,
+    update_session_auth_hash,
+)
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib import messages
@@ -64,6 +69,7 @@ def login_view(request):
 
             return redirect("login")
 
+
         # -------------------------------------------------
         # GET CUSTOMER PROFILE
         # -------------------------------------------------
@@ -83,6 +89,7 @@ def login_view(request):
 
             return redirect("login")
 
+
         # -------------------------------------------------
         # CHECK ROLE
         # -------------------------------------------------
@@ -96,6 +103,7 @@ def login_view(request):
 
             return redirect("login")
 
+
         # -------------------------------------------------
         # LOGIN
         # -------------------------------------------------
@@ -104,6 +112,7 @@ def login_view(request):
             request,
             user
         )
+
 
         # -------------------------------------------------
         # REDIRECT BASED ON ROLE
@@ -118,6 +127,7 @@ def login_view(request):
         return redirect(
             "home"
         )
+
 
     return render(
         request,
@@ -173,6 +183,7 @@ def register(request):
             ""
         )
 
+
         # -------------------------------------------------
         # PASSWORD VALIDATION
         # -------------------------------------------------
@@ -187,6 +198,23 @@ def register(request):
             return redirect(
                 "register"
             )
+
+
+        # -------------------------------------------------
+        # PASSWORD LENGTH
+        # -------------------------------------------------
+
+        if len(password) < 8:
+
+            messages.error(
+                request,
+                "Password must be at least 8 characters long."
+            )
+
+            return redirect(
+                "register"
+            )
+
 
         # -------------------------------------------------
         # USERNAME VALIDATION
@@ -205,6 +233,7 @@ def register(request):
                 "register"
             )
 
+
         # -------------------------------------------------
         # EMAIL VALIDATION
         # -------------------------------------------------
@@ -221,6 +250,7 @@ def register(request):
             return redirect(
                 "register"
             )
+
 
         # -------------------------------------------------
         # CREATE USER
@@ -240,6 +270,7 @@ def register(request):
 
         )
 
+
         # -------------------------------------------------
         # CREATE CUSTOMER PROFILE
         # -------------------------------------------------
@@ -256,14 +287,17 @@ def register(request):
 
         )
 
+
         messages.success(
             request,
             "Registration successful."
         )
 
+
         return redirect(
             "login"
         )
+
 
     return render(
         request,
@@ -301,15 +335,20 @@ def home(request):
 @login_required(login_url="login")
 def profile(request):
 
-    customer = Customer.objects.get(
+    customer = Customer.objects.select_related(
+        "user",
+        "restaurant"
+    ).get(
         user=request.user
     )
+
 
     context = {
 
         "customer": customer,
 
     }
+
 
     return render(
         request,
@@ -333,6 +372,7 @@ def edit_profile(request):
         user=request.user
     )
 
+
     # -----------------------------------------------------
     # POST - UPDATE PROFILE
     # -----------------------------------------------------
@@ -355,6 +395,7 @@ def edit_profile(request):
             ""
         ).strip()
 
+
         # Customer fields
         phone = request.POST.get(
             "phone",
@@ -365,6 +406,7 @@ def edit_profile(request):
             "address",
             ""
         ).strip()
+
 
         # -------------------------------------------------
         # EMAIL CHECK
@@ -385,6 +427,7 @@ def edit_profile(request):
                 "edit_profile"
             )
 
+
         # -------------------------------------------------
         # UPDATE USER
         # -------------------------------------------------
@@ -397,15 +440,17 @@ def edit_profile(request):
 
         request.user.save()
 
+
         # -------------------------------------------------
         # UPDATE CUSTOMER
-        # -------------------------------------------------
+        # -----------------------------------------------------
 
         customer.phone = phone
 
         customer.address = address
 
         customer.save()
+
 
         # -------------------------------------------------
         # SUCCESS
@@ -416,9 +461,11 @@ def edit_profile(request):
             "Your profile has been updated successfully."
         )
 
+
         return redirect(
             "profile"
         )
+
 
     # -----------------------------------------------------
     # GET - SHOW EDIT PAGE
@@ -430,8 +477,153 @@ def edit_profile(request):
 
     }
 
+
     return render(
         request,
         "accounts/edit_profile.html",
         context
+    )
+
+
+# =========================================================
+# CHANGE PASSWORD
+# =========================================================
+
+@login_required(login_url="login")
+def change_password(request):
+
+    # -----------------------------------------------------
+    # ONLY POST REQUEST
+    # -----------------------------------------------------
+
+    if request.method != "POST":
+
+        return redirect(
+            "profile"
+        )
+
+
+    # -----------------------------------------------------
+    # GET FORM VALUES
+    # -----------------------------------------------------
+
+    current_password = request.POST.get(
+        "current_password",
+        ""
+    )
+
+    new_password = request.POST.get(
+        "new_password",
+        ""
+    )
+
+    confirm_password = request.POST.get(
+        "confirm_password",
+        ""
+    )
+
+
+    # -----------------------------------------------------
+    # CHECK CURRENT PASSWORD
+    # -----------------------------------------------------
+
+    user = authenticate(
+        request,
+        username=request.user.username,
+        password=current_password
+    )
+
+    if user is None:
+
+        messages.error(
+            request,
+            "Current password is incorrect."
+        )
+
+        return redirect(
+            "profile"
+        )
+
+
+    # -----------------------------------------------------
+    # CHECK NEW PASSWORD
+    # -----------------------------------------------------
+
+    if new_password != confirm_password:
+
+        messages.error(
+            request,
+            "New passwords do not match."
+        )
+
+        return redirect(
+            "profile"
+        )
+
+
+    # -----------------------------------------------------
+    # PASSWORD LENGTH
+    # -----------------------------------------------------
+
+    if len(new_password) < 8:
+
+        messages.error(
+            request,
+            "New password must be at least 8 characters long."
+        )
+
+        return redirect(
+            "profile"
+        )
+
+
+    # -----------------------------------------------------
+    # SAME PASSWORD CHECK
+    # -----------------------------------------------------
+
+    if new_password == current_password:
+
+        messages.error(
+            request,
+            "New password must be different from your current password."
+        )
+
+        return redirect(
+            "profile"
+        )
+
+
+    # -----------------------------------------------------
+    # SAVE NEW PASSWORD
+    # -----------------------------------------------------
+
+    request.user.set_password(
+        new_password
+    )
+
+    request.user.save()
+
+
+    # -----------------------------------------------------
+    # KEEP USER LOGGED IN
+    # -----------------------------------------------------
+
+    update_session_auth_hash(
+        request,
+        request.user
+    )
+
+
+    # -----------------------------------------------------
+    # SUCCESS
+    # -----------------------------------------------------
+
+    messages.success(
+        request,
+        "Your password has been changed successfully."
+    )
+
+
+    return redirect(
+        "profile"
     )

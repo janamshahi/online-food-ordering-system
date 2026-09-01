@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.models import Customer
 from cart.models import Cart
 from payments.models import Payment
 from invoices.models import Invoice
+from notifications.models import Notification
 
 from .models import Order, OrderItem
 
@@ -18,7 +20,7 @@ from .models import Order, OrderItem
 def checkout(request):
 
     # -----------------------------------------------------
-    # ONLY CUSTOMERS CAN CHECKOUT
+    # ONLY CUSTOMER CAN CHECKOUT
     # -----------------------------------------------------
 
     customer = Customer.objects.filter(
@@ -27,42 +29,55 @@ def checkout(request):
     ).first()
 
     if not customer:
+
+        messages.error(
+            request,
+            "Only customers can place orders."
+        )
+
         return redirect("home")
 
 
-    # -----------------------------------------------------
-    # GET CUSTOMER CART
-    # -----------------------------------------------------
+    # =====================================================
+    # GET REQUEST
+    # =====================================================
 
-    cart_items = Cart.objects.filter(
-        customer=customer
-    ).select_related(
-        "menu"
-    )
+    if request.method == "GET":
 
-
-    # -----------------------------------------------------
-    # CHECK EMPTY CART
-    # -----------------------------------------------------
-
-    if not cart_items.exists():
-
-        messages.warning(
-            request,
-            "Your cart is empty."
+        cart_items = Cart.objects.filter(
+            customer=customer
+        ).select_related(
+            "menu"
         )
 
-        return redirect("customer_menu")
+
+        if not cart_items.exists():
+
+            messages.warning(
+                request,
+                "Your cart is empty."
+            )
+
+            return redirect(
+                "customer_menu"
+            )
 
 
-    # -----------------------------------------------------
-    # CALCULATE TOTAL
-    # -----------------------------------------------------
+        total = sum(
+            item.menu.dish_price * item.quantity
+            for item in cart_items
+        )
 
-    total = sum(
-        item.menu.dish_price * item.quantity
-        for item in cart_items
-    )
+
+        return render(
+            request,
+            "orders/checkout.html",
+            {
+                "cart_items": cart_items,
+                "total": total,
+                "customer": customer,
+            }
+        )
 
 
     # =====================================================
@@ -102,7 +117,9 @@ def checkout(request):
                 "Please enter your phone number."
             )
 
-            return redirect("checkout")
+            return redirect(
+                "checkout"
+            )
 
 
         # -------------------------------------------------
@@ -116,7 +133,9 @@ def checkout(request):
                 "Please enter your delivery address."
             )
 
-            return redirect("checkout")
+            return redirect(
+                "checkout"
+            )
 
 
         # -------------------------------------------------
@@ -130,7 +149,9 @@ def checkout(request):
                 "Please select a payment method."
             )
 
-            return redirect("checkout")
+            return redirect(
+                "checkout"
+            )
 
 
         # =================================================
@@ -145,11 +166,13 @@ def checkout(request):
                 "Please select Cash on Delivery."
             )
 
-            return redirect("checkout")
+            return redirect(
+                "checkout"
+            )
 
 
         # -------------------------------------------------
-        # ONLY COD IS ALLOWED
+        # ONLY COD
         # -------------------------------------------------
 
         if payment_method != "COD":
@@ -159,111 +182,198 @@ def checkout(request):
                 "Invalid payment method."
             )
 
-            return redirect("checkout")
-
-
-        # =================================================
-        # CREATE ORDER
-        # =================================================
-
-        order = Order.objects.create(
-
-            customer=customer,
-
-            total_price=total,
-
-            order_status="Pending",
-
-            payment_method="COD",
-
-            payment_status="Pending",
-
-            phone=phone,
-
-            delivery_address=delivery_address,
-
-        )
-
-
-        # =================================================
-        # CREATE ORDER ITEMS
-        # =================================================
-
-        for item in cart_items:
-
-            OrderItem.objects.create(
-
-                order=order,
-
-                menu=item.menu,
-
-                quantity=item.quantity,
-
-                price=item.menu.dish_price,
-
+            return redirect(
+                "checkout"
             )
 
 
         # =================================================
-        # CREATE PAYMENT RECORD
+        # ATOMIC ORDER CREATION
         # =================================================
 
-        Payment.objects.create(
+        with transaction.atomic():
 
-            order=order,
+            # -------------------------------------------------
+            # GET CURRENT CART
+            # -------------------------------------------------
 
-            payment_method="COD",
+            cart_items = list(
+                Cart.objects.select_for_update()
+                .filter(
+                    customer=customer
+                )
+                .select_related(
+                    "menu"
+                )
+            )
 
-            payment_status="Pending",
 
-            amount=total,
+            # -------------------------------------------------
+            # CHECK CART AGAIN
+            # -------------------------------------------------
 
+            if not cart_items:
+
+                messages.warning(
+                    request,
+                    "Your cart is empty or the order "
+                    "has already been placed."
+                )
+
+                return redirect(
+                    "customer_menu"
+                )
+
+
+            # -------------------------------------------------
+            # CALCULATE TOTAL
+            # -------------------------------------------------
+
+            total = sum(
+                item.menu.dish_price * item.quantity
+                for item in cart_items
+            )
+
+
+            # -------------------------------------------------
+            # VALID TOTAL
+            # -------------------------------------------------
+
+            if total <= 0:
+
+                messages.error(
+                    request,
+                    "Your cart total is invalid."
+                )
+
+                return redirect(
+                    "customer_menu"
+                )
+
+
+            # =================================================
+            # CREATE ORDER
+            # =================================================
+
+            order = Order.objects.create(
+
+                customer=customer,
+
+                total_price=total,
+
+                order_status="Pending",
+
+                payment_method="COD",
+
+                payment_status="Pending",
+
+                phone=phone,
+
+                delivery_address=delivery_address,
+
+            )
+
+
+            # =================================================
+            # CREATE ORDER ITEMS
+            # =================================================
+
+            for item in cart_items:
+
+                OrderItem.objects.create(
+
+                    order=order,
+
+                    menu=item.menu,
+
+                    quantity=item.quantity,
+
+                    price=item.menu.dish_price,
+
+                )
+
+
+            # =================================================
+            # CREATE PAYMENT
+            # =================================================
+
+            Payment.objects.create(
+
+                order=order,
+
+                payment_method="COD",
+
+                payment_status="Pending",
+
+                amount=total,
+
+            )
+
+
+            # =================================================
+            # CREATE INVOICE
+            # =================================================
+
+            Invoice.objects.create(
+
+                order=order,
+
+                invoice_number=f"INV-{order.id:06d}"
+
+            )
+
+
+            # =================================================
+            # CREATE CUSTOMER NOTIFICATION
+            # =================================================
+
+            Notification.objects.create(
+
+                customer=customer,
+
+                order=order,
+
+                title=f"Order #{order.id} Received",
+
+                message=(
+                    f"Your order #{order.id} has been "
+                    f"received successfully. "
+                    f"The restaurant will start "
+                    f"processing it soon."
+                ),
+
+                notification_type="order",
+
+            )
+
+
+            # =================================================
+            # CLEAR CART
+            # =================================================
+
+            Cart.objects.filter(
+                customer=customer
+            ).delete()
+
+
+        # =====================================================
+        # SUCCESS MESSAGE
+        # =====================================================
+
+        messages.success(
+            request,
+            f"Order #{order.id} has been placed successfully."
         )
 
 
-        # =================================================
-        # CREATE INVOICE AUTOMATICALLY
-        # =================================================
-
-        Invoice.objects.create(
-
-            order=order,
-
-            invoice_number=f"INV-{order.id:06d}"
-
-        )
-
-
-        # =================================================
-        # CLEAR CUSTOMER CART
-        # =================================================
-
-        cart_items.delete()
-
-
-        # =================================================
-        # REDIRECT TO ORDER SUCCESS PAGE
-        # =================================================
+        # =====================================================
+        # REDIRECT TO SUCCESS PAGE
+        # =====================================================
 
         return redirect(
             "order_success",
             order_id=order.id
         )
-
-
-    # =====================================================
-    # GET - SHOW CHECKOUT PAGE
-    # =====================================================
-
-    return render(
-        request,
-        "orders/checkout.html",
-        {
-            "cart_items": cart_items,
-            "total": total,
-            "customer": customer,
-        }
-    )
 
 
 # =========================================================
@@ -274,7 +384,7 @@ def checkout(request):
 def order_success(request, order_id):
 
     # -----------------------------------------------------
-    # ONLY CUSTOMERS
+    # ONLY CUSTOMER
     # -----------------------------------------------------
 
     customer = Customer.objects.filter(
@@ -283,7 +393,10 @@ def order_success(request, order_id):
     ).first()
 
     if not customer:
-        return redirect("home")
+
+        return redirect(
+            "home"
+        )
 
 
     # -----------------------------------------------------
@@ -291,10 +404,23 @@ def order_success(request, order_id):
     # -----------------------------------------------------
 
     order = get_object_or_404(
+
         Order,
+
         id=order_id,
+
         customer=customer
+
     )
+
+
+    # -----------------------------------------------------
+    # LOAD ORDER ITEMS
+    # -----------------------------------------------------
+
+    order_items = order.items.select_related(
+        "menu"
+    ).all()
 
 
     # -----------------------------------------------------
@@ -302,11 +428,16 @@ def order_success(request, order_id):
     # -----------------------------------------------------
 
     return render(
+
         request,
+
         "orders/order_success.html",
+
         {
-            "order": order
+            "order": order,
+            "order_items": order_items,
         }
+
     )
 
 
@@ -319,7 +450,7 @@ def order_success(request, order_id):
 def online_payment(request, order_id):
 
     # -----------------------------------------------------
-    # ONLY CUSTOMERS
+    # ONLY CUSTOMER
     # -----------------------------------------------------
 
     customer = Customer.objects.filter(
@@ -328,7 +459,10 @@ def online_payment(request, order_id):
     ).first()
 
     if not customer:
-        return redirect("home")
+
+        return redirect(
+            "home"
+        )
 
 
     # -----------------------------------------------------
@@ -336,24 +470,35 @@ def online_payment(request, order_id):
     # -----------------------------------------------------
 
     order = get_object_or_404(
+
         Order,
+
         id=order_id,
+
         customer=customer,
+
         payment_method="ONLINE"
+
     )
 
 
     # -----------------------------------------------------
-    # ONLINE PAYMENT CURRENTLY DISABLED
+    # ONLINE PAYMENT MESSAGE
     # -----------------------------------------------------
 
     messages.warning(
+
         request,
+
         "Online payment is currently unavailable. "
         "Please use Cash on Delivery."
+
     )
 
-    return redirect("checkout")
+
+    return redirect(
+        "checkout"
+    )
 
 
 # =========================================================
@@ -368,74 +513,137 @@ def admin_orders(request):
     # ONLY RESTAURANT ADMIN
     # -----------------------------------------------------
 
-    customer = Customer.objects.filter(
+    admin_customer = Customer.objects.select_related(
+        "restaurant"
+    ).filter(
         user=request.user,
         role="admin"
     ).first()
 
-    if not customer:
-        return redirect("home")
+    if not admin_customer:
+
+        messages.error(
+            request,
+            "You are not authorized to access orders."
+        )
+
+        return redirect(
+            "home"
+        )
 
 
     # =====================================================
+    # GET ORDERS
+    # =====================================================
+
+    # Orders belonging to the admin's assigned restaurant.
+    # Since OrderItem points to Menu and Menu points to
+    # Restaurant, filtering through items__menu__restaurant
+    # keeps different restaurants separated.
+
+    order_filter = {
+        "items__menu__restaurant":
+            admin_customer.restaurant
+    }
+
+
+    # -----------------------------------------------------
     # CURRENT ORDERS
-    # =====================================================
+    # -----------------------------------------------------
 
     current_orders = Order.objects.filter(
+
         order_status__in=[
+
             "Pending",
+
             "Preparing",
+
             "Ready",
+
             "Out for Delivery",
-        ]
+
+        ],
+
+        **order_filter
+
     ).select_related(
+
         "customer",
+
         "customer__user"
+
     ).prefetch_related(
+
         "items",
+
         "items__menu"
-    ).order_by(
+
+    ).distinct().order_by(
+
         "-order_date"
+
     )
 
 
-    # =====================================================
-    # ORDER HISTORY
-    # =====================================================
+    # -----------------------------------------------------
+    # HISTORY
+    # -----------------------------------------------------
 
     history_orders = Order.objects.filter(
+
         order_status__in=[
+
             "Delivered",
+
             "Cancelled",
-        ]
+
+        ],
+
+        **order_filter
+
     ).select_related(
+
         "customer",
+
         "customer__user"
+
     ).prefetch_related(
+
         "items",
+
         "items__menu"
-    ).order_by(
+
+    ).distinct().order_by(
+
         "-order_date"
+
     )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # CONTEXT
-    # -----------------------------------------------------
+    # =====================================================
 
     context = {
 
-        "current_orders": current_orders,
+        "current_orders":
+            current_orders,
 
-        "history_orders": history_orders,
+        "history_orders":
+            history_orders,
 
     }
 
 
     return render(
+
         request,
+
         "orders/admin_orders.html",
+
         context
+
     )
 
 
@@ -450,13 +658,18 @@ def update_order_status(request, order_id):
     # ONLY RESTAURANT ADMIN
     # -----------------------------------------------------
 
-    customer = Customer.objects.filter(
+    admin_customer = Customer.objects.select_related(
+        "restaurant"
+    ).filter(
         user=request.user,
         role="admin"
     ).first()
 
-    if not customer:
-        return redirect("home")
+    if not admin_customer:
+
+        return redirect(
+            "home"
+        )
 
 
     # -----------------------------------------------------
@@ -464,27 +677,72 @@ def update_order_status(request, order_id):
     # -----------------------------------------------------
 
     order = get_object_or_404(
-        Order,
+
+        Order.objects.prefetch_related(
+            "items__menu"
+        ),
+
         id=order_id
+
     )
 
 
+    # =====================================================
+    # SECURITY:
+    # MAKE SURE ORDER BELONGS TO ADMIN'S RESTAURANT
+    # =====================================================
+
+    if admin_customer.restaurant:
+
+        order_belongs_to_restaurant = (
+            order.items.filter(
+                menu__restaurant=admin_customer.restaurant
+            ).exists()
+        )
+
+        if not order_belongs_to_restaurant:
+
+            messages.error(
+                request,
+                "You are not authorized to update this order."
+            )
+
+            return redirect(
+                "admin_orders"
+            )
+
+
+    else:
+
+        messages.error(
+            request,
+            "Your account has no restaurant assigned."
+        )
+
+        return redirect(
+            "admin_orders"
+        )
+
+
     # -----------------------------------------------------
-    # ONLY POST REQUEST
+    # ONLY POST
     # -----------------------------------------------------
 
     if request.method != "POST":
 
-        return redirect("admin_orders")
+        return redirect(
+            "admin_orders"
+        )
 
 
     # -----------------------------------------------------
-    # GET NEW STATUS
+    # NEW STATUS
     # -----------------------------------------------------
 
     new_status = request.POST.get(
-        "order_status"
-    )
+        "order_status",
+        ""
+    ).strip()
 
 
     # -----------------------------------------------------
@@ -519,7 +777,16 @@ def update_order_status(request, order_id):
             "Invalid order status."
         )
 
-        return redirect("admin_orders")
+        return redirect(
+            "admin_orders"
+        )
+
+
+    # -----------------------------------------------------
+    # OLD STATUS
+    # -----------------------------------------------------
+
+    old_status = order.order_status
 
 
     # -----------------------------------------------------
@@ -530,7 +797,7 @@ def update_order_status(request, order_id):
 
 
     # -----------------------------------------------------
-    # GET PAYMENT RECORD
+    # GET PAYMENT
     # -----------------------------------------------------
 
     payment = Payment.objects.filter(
@@ -545,12 +812,11 @@ def update_order_status(request, order_id):
     if new_status == "Delivered":
 
         # -------------------------------------------------
-        # COD
+        # CASH ON DELIVERY
         # -------------------------------------------------
 
         if order.payment_method == "COD":
 
-            # COD becomes paid when delivered
             order.payment_status = "Paid"
 
 
@@ -567,12 +833,13 @@ def update_order_status(request, order_id):
 
         elif order.payment_method == "ONLINE":
 
-            # Online payment becomes paid only after
-            # successful gateway confirmation
+            # Online payment becomes Paid only after
+            # successful gateway confirmation.
 
             if (
                 payment
-                and payment.payment_status == "Paid"
+                and
+                payment.payment_status == "Paid"
             ):
 
                 order.payment_status = "Paid"
@@ -584,7 +851,7 @@ def update_order_status(request, order_id):
 
     elif new_status == "Cancelled":
 
-        # Don't overwrite already paid payment
+        # Do not overwrite already-paid payment.
 
         if order.payment_status != "Paid":
 
@@ -606,16 +873,98 @@ def update_order_status(request, order_id):
 
 
     # =====================================================
-    # SUCCESS MESSAGE
+    # CUSTOMER NOTIFICATION
+    # =====================================================
+
+    if old_status != new_status:
+
+        status_messages = {
+
+            "Pending":
+                (
+                    f"Your order #{order.id} has been "
+                    f"received and is waiting for processing."
+                ),
+
+            "Preparing":
+                (
+                    f"Your order #{order.id} is now being "
+                    f"prepared by the restaurant."
+                ),
+
+            "Ready":
+                (
+                    f"Your order #{order.id} is ready "
+                    f"for delivery."
+                ),
+
+            "Out for Delivery":
+                (
+                    f"Your order #{order.id} is now "
+                    f"out for delivery."
+                ),
+
+            "Delivered":
+                (
+                    f"Your order #{order.id} has been "
+                    f"delivered. Thank you for ordering "
+                    f"from Hungry Restaurant!"
+                ),
+
+            "Cancelled":
+                (
+                    f"Your order #{order.id} has "
+                    f"been cancelled."
+                ),
+
+        }
+
+
+        Notification.objects.create(
+
+            customer=order.customer,
+
+            order=order,
+
+            title=(
+                f"Order #{order.id} - "
+                f"{new_status}"
+            ),
+
+            message=status_messages.get(
+
+                new_status,
+
+                (
+                    f"Your order #{order.id} "
+                    f"status has changed to "
+                    f"{new_status}."
+                )
+
+            ),
+
+            notification_type="order_status",
+
+        )
+
+
+    # =====================================================
+    # ADMIN SUCCESS
     # =====================================================
 
     messages.success(
+
         request,
-        f"Order #{order.id} status changed to {new_status}."
+
+        f"Order #{order.id} status changed "
+        f"to {new_status}."
+
     )
 
 
-    return redirect("admin_orders")
+    return redirect(
+        "admin_orders"
+    )
 
 
 # =========================================================
@@ -627,7 +976,7 @@ def update_order_status(request, order_id):
 def my_orders(request):
 
     # -----------------------------------------------------
-    # ONLY CUSTOMERS
+    # ONLY CUSTOMER
     # -----------------------------------------------------
 
     customer = Customer.objects.filter(
@@ -636,7 +985,10 @@ def my_orders(request):
     ).first()
 
     if not customer:
-        return redirect("home")
+
+        return redirect(
+            "home"
+        )
 
 
     # =====================================================
@@ -644,53 +996,86 @@ def my_orders(request):
     # =====================================================
 
     current_orders = Order.objects.filter(
+
         customer=customer
+
     ).exclude(
+
         order_status__in=[
+
             "Delivered",
+
             "Cancelled",
+
         ]
+
     ).prefetch_related(
+
         "items",
-        "items__menu"
+
+        "items__menu",
+
+        "invoice",
+
     ).order_by(
+
         "-order_date"
+
     )
 
 
     # =====================================================
-    # ORDER HISTORY
+    # HISTORY
     # =====================================================
 
     history_orders = Order.objects.filter(
+
         customer=customer,
+
         order_status__in=[
+
             "Delivered",
+
             "Cancelled",
+
         ]
+
     ).prefetch_related(
+
         "items",
-        "items__menu"
+
+        "items__menu",
+
+        "invoice",
+
     ).order_by(
+
         "-order_date"
+
     )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # CONTEXT
-    # -----------------------------------------------------
+    # =====================================================
 
     context = {
 
-        "current_orders": current_orders,
+        "current_orders":
+            current_orders,
 
-        "history_orders": history_orders,
+        "history_orders":
+            history_orders,
 
     }
 
 
     return render(
+
         request,
+
         "orders/my_orders.html",
+
         context
+
     )
