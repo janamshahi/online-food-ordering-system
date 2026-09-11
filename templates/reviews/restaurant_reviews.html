@@ -1,712 +1,549 @@
+{% extends "dashboard/base.html" %}
 
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}
+    Reviews | Hungry Restaurant
+{% endblock %}
+
+
+{% block navbar_title %}
+    Customer Reviews
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================================
+       PAGE HEADER
+    ===================================================== */
+
+    .reviews-page-header {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+        border: 1px solid #e7e7dc;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+    }
+
+    .reviews-page-title {
+        font-size: 25px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 5px;
+    }
+
+    .reviews-page-title i {
+        color: #b8b63b;
+    }
+
+    .reviews-page-subtitle {
+        margin: 0;
+        color: #777777;
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       SUMMARY CARDS
+    ===================================================== */
+
+    .review-summary-card {
+        background: #ffffff;
+        border: 1px solid #e7e7dc;
+        border-radius: 15px;
+        padding: 21px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+        transition: .2s ease;
+    }
+
+    .review-summary-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, .07);
+    }
+
+    .summary-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #f1f1d8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .summary-icon i {
+        font-size: 21px;
+        color: #4f4f1f;
+    }
+
+    .summary-label {
+        color: #888888;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+        margin-top: 14px;
+    }
+
+    .summary-number {
+        color: #333333;
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 3px;
+    }
+
+    .summary-rating {
+        color: #f3bd22;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
 
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
-
-    <title>Reviews | Hungry Restaurant</title>
-
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-        rel="stylesheet">
-
-
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-
-        body {
-
-            margin: 0;
-
-            background: #f6f7f8;
-
-            color: #222;
-
-            font-family:
-                "Segoe UI",
-                Arial,
-                sans-serif;
-
-        }
-
-
-        /* =====================================================
-           NAVBAR
-        ===================================================== */
-
-        .top-navbar {
-
-            background: #d9d75f;
-
-            min-height: 70px;
-
-            box-shadow:
-                0 3px 12px
-                rgba(0,0,0,.12);
-
-        }
-
-
-        .brand {
-
-            text-decoration: none;
-
-            color: #111;
-
-            font-size: 20px;
-
-            font-weight: 700;
-
-        }
-
-
-        .brand:hover {
-
-            color: #111;
-
-        }
-
-
-        /* =====================================================
-           PAGE
-        ===================================================== */
-
-        .page {
-
-            padding-top: 105px;
-
-            padding-bottom: 60px;
-
-        }
-
-
-        .page-title {
-
-            font-weight: 700;
-
-            margin-bottom: 4px;
-
-        }
-
-
-        .page-subtitle {
-
-            color: #777;
-
-            font-size: 13px;
-
-        }
-
-
-        /* =====================================================
-           SUMMARY
-        ===================================================== */
-
-        .summary-card {
-
-            background: white;
-
-            border-radius: 14px;
-
-            border: none;
-
-            padding: 20px;
-
-            box-shadow:
-                0 5px 18px
-                rgba(0,0,0,.06);
-
-            height: 100%;
-
-        }
-
-
-        .summary-label {
-
-            color: #888;
-
-            font-size: 11px;
-
-            text-transform: uppercase;
-
-            font-weight: 700;
-
-        }
-
-
-        .summary-number {
-
-            font-size: 28px;
-
-            font-weight: 800;
-
-            margin-top: 5px;
-
-        }
-
-
-        .rating-large {
-
-            color: #f3bd22;
-
-            font-size: 25px;
-
-            font-weight: 800;
-
-        }
-
-
-        /* =====================================================
-           RATING
-        ===================================================== */
-
-        .stars {
-
-            color: #f3bd22;
-
-            letter-spacing: 1px;
-
-            font-size: 13px;
-
-        }
-
-
-        .rating-number {
-
-            color: #555;
-
-            font-weight: 700;
-
-            margin-left: 5px;
-
-        }
-
-
-        /* =====================================================
-           REVIEW CARD
-        ===================================================== */
-
-        .reviews-card {
-
-            background: white;
-
-            border-radius: 15px;
-
-            box-shadow:
-                0 5px 20px
-                rgba(0,0,0,.06);
-
-            overflow: hidden;
-
-        }
-
-
-        .reviews-header {
-
-            padding: 20px 22px;
-
-            border-bottom: 1px solid #eee;
-
-        }
-
-
-        .review-row {
-
-            padding: 20px 22px;
-
-            border-bottom: 1px solid #eee;
-
-        }
-
-
-        .review-row:last-child {
-
-            border-bottom: none;
-
-        }
-
-
-        .customer-avatar {
-
-            width: 42px;
-
-            height: 42px;
-
-            border-radius: 50%;
-
-            background: #d9d75f;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-weight: 700;
-
-            color: #111;
-
-        }
-
-
-        .customer-name {
-
-            font-size: 14px;
-
-            font-weight: 700;
-
-        }
-
-
-        .food-name {
-
-            font-size: 13px;
-
-            font-weight: 700;
-
-        }
-
-
-        .food-category {
-
-            color: #888;
-
-            font-size: 10px;
-
-        }
-
-
-        .comment {
-
-            margin-top: 10px;
-
-            color: #555;
-
-            font-size: 13px;
-
-            line-height: 1.7;
-
-        }
-
-
-        .review-date {
-
-            color: #999;
-
-            font-size: 10px;
-
-        }
-
-
-        /* =====================================================
-           DISTRIBUTION
-        ===================================================== */
+    /* =====================================================
+       SEARCH / FILTER BAR
+    ===================================================== */
+
+    .filter-card {
+        background: #ffffff;
+        border: 1px solid #e7e7dc;
+        border-radius: 15px;
+        padding: 17px 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+    }
+
+    .search-wrapper {
+        position: relative;
+    }
+
+    .search-wrapper i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888888;
+    }
+
+    .review-search {
+        height: 42px;
+        padding-left: 38px;
+        border: 1px solid #ddddcc;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .review-search:focus {
+        border-color: #b8b63b;
+        box-shadow: 0 0 0 3px rgba(184, 182, 59, .15);
+    }
+
+    .rating-filter {
+        height: 42px;
+        border: 1px solid #ddddcc;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .rating-filter:focus {
+        border-color: #b8b63b;
+        box-shadow: 0 0 0 3px rgba(184, 182, 59, .15);
+    }
+
+    .clear-filter {
+        height: 42px;
+        border: 1px solid #d9d75f;
+        background: #f4f4e6;
+        color: #4f4f1f;
+        border-radius: 9px;
+        padding: 0 15px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .clear-filter:hover {
+        background: #d9d75f;
+    }
+
+
+    /* =====================================================
+       MAIN REVIEW CARD
+    ===================================================== */
+
+    .reviews-card {
+        background: #ffffff;
+        border: 1px solid #e7e7dc;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+    }
+
+    .reviews-header {
+        padding: 19px 22px;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .reviews-header h5 {
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 3px;
+    }
+
+    .reviews-header small {
+        color: #888888;
+    }
+
+
+    /* =====================================================
+       REVIEW ROW
+    ===================================================== */
+
+    .review-row {
+        padding: 20px 22px;
+        border-bottom: 1px solid #eeeeee;
+        transition: .2s ease;
+    }
+
+    .review-row:last-child {
+        border-bottom: none;
+    }
+
+    .review-row:hover {
+        background: #fafaf3;
+    }
+
+
+    /* =====================================================
+       CUSTOMER
+    ===================================================== */
+
+    .customer-avatar {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        border-radius: 50%;
+        background: #d9d75f;
+        color: #111111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 15px;
+    }
+
+    .customer-name {
+        color: #333333;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .customer-username {
+        color: #999999;
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
+
+    /* =====================================================
+       FOOD
+    ===================================================== */
+
+    .food-name {
+        color: #333333;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .food-category {
+        color: #888888;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .food-icon {
+        color: #b8b63b;
+        margin-right: 5px;
+    }
+
+
+    /* =====================================================
+       RATING
+    ===================================================== */
+
+    .stars {
+        color: #f3bd22;
+        letter-spacing: 1px;
+        font-size: 13px;
+    }
+
+    .rating-number {
+        color: #555555;
+        font-weight: 700;
+        margin-left: 5px;
+        font-size: 12px;
+    }
+
+    .review-date {
+        color: #999999;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+
+    /* =====================================================
+       COMMENT
+    ===================================================== */
+
+    .comment {
+        margin-top: 13px;
+        padding: 12px 15px;
+        background: #f8f8f1;
+        border-left: 3px solid #d9d75f;
+        border-radius: 5px;
+        color: #555555;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .comment i {
+        color: #b8b63b;
+    }
+
+
+    /* =====================================================
+       DISTRIBUTION CARD
+    ===================================================== */
+
+    .distribution-card {
+        background: #ffffff;
+        border: 1px solid #e7e7dc;
+        border-radius: 15px;
+        padding: 21px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+        position: sticky;
+        top: 90px;
+    }
+
+    .distribution-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 20px;
+    }
+
+    .rating-line {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 12px;
+    }
+
+    .rating-label {
+        width: 35px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #555555;
+    }
+
+    .rating-progress {
+        flex: 1;
+        height: 8px;
+        background: #eeeeee;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .rating-progress-bar {
+        height: 100%;
+        background: #d9d75f;
+        border-radius: 20px;
+        transition: width .4s ease;
+    }
+
+    .rating-count {
+        width: 28px;
+        text-align: right;
+        font-size: 11px;
+        color: #777777;
+    }
+
+    .overall-rating {
+        text-align: center;
+        border-top: 1px solid #eeeeee;
+        margin-top: 20px;
+        padding-top: 18px;
+    }
+
+    .overall-label {
+        color: #888888;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .overall-value {
+        color: #f3bd22;
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+
+    .empty-box {
+        padding: 70px 20px;
+        text-align: center;
+    }
+
+    .empty-box i {
+        font-size: 52px;
+        color: #b8b63b;
+    }
+
+    .empty-box h5 {
+        margin-top: 15px;
+        font-weight: 700;
+        color: #444444;
+    }
+
+    .empty-box p {
+        color: #888888;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+
+    /* =====================================================
+       NO SEARCH RESULT
+    ===================================================== */
+
+    .no-search-result {
+        display: none;
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .no-search-result i {
+        font-size: 42px;
+        color: #b8b63b;
+    }
+
+    .no-search-result h6 {
+        margin-top: 12px;
+        font-weight: 700;
+    }
+
+    .no-search-result p {
+        color: #888888;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+
+    @media (max-width: 991px) {
 
         .distribution-card {
-
-            background: white;
-
-            border-radius: 15px;
-
-            padding: 20px;
-
-            box-shadow:
-                0 5px 18px
-                rgba(0,0,0,.05);
-
+            position: static;
         }
 
+    }
 
-        .rating-line {
 
-            display: flex;
+    @media (max-width: 768px) {
 
-            align-items: center;
-
-            gap: 10px;
-
-            margin-bottom: 9px;
-
+        .reviews-page-header {
+            padding: 18px;
         }
 
-
-        .rating-label {
-
-            width: 35px;
-
-            font-size: 11px;
-
-            font-weight: 700;
-
+        .reviews-page-title {
+            font-size: 21px;
         }
 
-
-        .rating-progress {
-
-            flex: 1;
-
-            height: 8px;
-
-            background: #eee;
-
-            border-radius: 20px;
-
-            overflow: hidden;
-
+        .review-row {
+            padding: 18px 15px;
         }
 
-
-        .rating-progress-bar {
-
-            height: 100%;
-
-            background: #d9d75f;
-
+        .review-search,
+        .rating-filter,
+        .clear-filter {
+            width: 100%;
         }
 
+    }
 
-        .rating-count {
+</style>
 
-            width: 30px;
-
-            text-align: right;
-
-            font-size: 11px;
-
-            color: #777;
-
-        }
+{% endblock %}
 
 
-        /* =====================================================
-           EMPTY
-        ===================================================== */
 
-        .empty-box {
-
-            padding: 70px 20px;
-
-            text-align: center;
-
-        }
-
-
-        .empty-box i {
-
-            font-size: 55px;
-
-            color: #b8b63b;
-
-        }
-
-
-        .empty-box h5 {
-
-            margin-top: 15px;
-
-            font-weight: 700;
-
-        }
-
-
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
-
-        @media (max-width: 768px) {
-
-            .page {
-
-                padding-left: 12px;
-
-                padding-right: 12px;
-
-            }
-
-            .review-row {
-
-                padding: 18px 15px;
-
-            }
-
-        }
-
-    </style>
-
-</head>
-
-
-<body>
+{% block content %}
 
 
 <!-- =====================================================
-     NAVBAR
+     PAGE HEADER
 ===================================================== -->
 
-<nav class="top-navbar fixed-top">
+<div class="reviews-page-header">
 
-    <div class="container-fluid px-4">
+    <h2 class="reviews-page-title">
 
-        <div
-            class="d-flex
-                   align-items-center
-                   justify-content-between"
-            style="min-height:70px;">
+        <i class="bi bi-star-fill me-2"></i>
 
+        Customer Reviews
 
-            <a
-                href="{% url 'dashboard' %}"
-                class="brand">
+    </h2>
 
-                <i class="bi bi-arrow-left me-2"></i>
+    <p class="reviews-page-subtitle">
 
-                Hungry Restaurant
+        View customer ratings, feedback, and food reviews
+        for Hungry Restaurant.
 
-            </a>
+    </p>
 
-
-            <div>
-
-                <i class="bi bi-person-circle fs-4"></i>
-
-                <span class="ms-2 fw-semibold">
-
-                    {{ request.user.first_name }}
-                    {{ request.user.last_name }}
-
-                </span>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</nav>
+</div>
 
 
 
 <!-- =====================================================
-     MAIN
+     SUMMARY CARDS
 ===================================================== -->
 
-<div class="container page">
+<div class="row g-4 mb-4">
 
 
-    <!-- HEADER -->
+    <!-- TOTAL REVIEWS -->
 
-    <div class="mb-4">
+    <div class="col-xl-3 col-md-6">
 
-        <h2 class="page-title">
+        <div class="review-summary-card">
 
-            <i class="bi bi-star me-2"></i>
+            <div class="d-flex justify-content-between align-items-start">
 
-            Customer Reviews
+                <div>
 
-        </h2>
-
-
-        <p class="page-subtitle">
-
-            View customer ratings and feedback for your restaurant's food.
-
-        </p>
-
-    </div>
-
-
-
-    <!-- =================================================
-         SUMMARY CARDS
-    ================================================= -->
-
-    <div class="row g-3 mb-4">
-
-
-        <!-- TOTAL REVIEWS -->
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="summary-card">
-
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
-
-
-                    <div>
-
-                        <div class="summary-label">
-
-                            Total Reviews
-
-                        </div>
-
-
-                        <div class="summary-number">
-
-                            {{ total_reviews }}
-
-                        </div>
-
+                    <div class="summary-label">
+                        Total Reviews
                     </div>
 
-
-                    <i
-                        class="bi bi-chat-left-text fs-1 text-primary">
-                    </i>
+                    <div class="summary-number">
+                        {{ total_reviews }}
+                    </div>
 
                 </div>
 
-            </div>
+                <div class="summary-icon">
 
-        </div>
-
-
-        <!-- AVERAGE -->
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="summary-card">
-
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
-
-
-                    <div>
-
-                        <div class="summary-label">
-
-                            Average Rating
-
-                        </div>
-
-
-                        <div>
-
-                            <span class="rating-large">
-
-                                {{ average_rating|floatformat:1 }}
-
-                            </span>
-
-                            <span class="text-muted">
-
-                                / 5
-
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <i
-                        class="bi bi-star-fill fs-1 text-warning">
-                    </i>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- FIVE STAR -->
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="summary-card">
-
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
-
-
-                    <div>
-
-                        <div class="summary-label">
-
-                            5 Star Reviews
-
-                        </div>
-
-
-                        <div class="summary-number text-success">
-
-                            {{ five_star }}
-
-                        </div>
-
-                    </div>
-
-
-                    <i
-                        class="bi bi-star-fill fs-1 text-warning">
-                    </i>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- ONE STAR -->
-
-        <div class="col-xl-3 col-md-6">
-
-            <div class="summary-card">
-
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
-
-
-                    <div>
-
-                        <div class="summary-label">
-
-                            1 Star Reviews
-
-                        </div>
-
-
-                        <div class="summary-number text-danger">
-
-                            {{ one_star }}
-
-                        </div>
-
-                    </div>
-
-
-                    <i
-                        class="bi bi-star-fill fs-1 text-danger">
-                    </i>
+                    <i class="bi bi-chat-left-text-fill"></i>
 
                 </div>
 
@@ -718,451 +555,37 @@
 
 
 
-    <!-- =================================================
-         MAIN CONTENT
-    ================================================= -->
+    <!-- AVERAGE -->
 
-    <div class="row g-4">
+    <div class="col-xl-3 col-md-6">
 
+        <div class="review-summary-card">
 
-        <!-- =================================================
-             REVIEW LIST
-        ================================================= -->
+            <div class="d-flex justify-content-between align-items-start">
 
-        <div class="col-lg-8">
+                <div>
 
-            <div class="reviews-card">
-
-
-                <div class="reviews-header">
-
-                    <h5 class="mb-1">
-
-                        Customer Feedback
-
-                    </h5>
-
-
-                    <small class="text-muted">
-
-                        Latest customer reviews
-
-                    </small>
-
-                </div>
-
-
-                {% for review in reviews %}
-
-
-                    <div class="review-row">
-
-
-                        <div class="row">
-
-
-                            <!-- CUSTOMER -->
-
-                            <div class="col-md-4">
-
-
-                                <div
-                                    class="d-flex
-                                           align-items-center
-                                           gap-2">
-
-
-                                    <div class="customer-avatar">
-
-                                        {{ review.customer.user.first_name|first|upper }}
-
-                                    </div>
-
-
-                                    <div>
-
-                                        <div class="customer-name">
-
-                                            {{ review.customer.user.first_name }}
-
-                                            {{ review.customer.user.last_name }}
-
-                                        </div>
-
-
-                                        <small class="text-muted">
-
-                                            @{{ review.customer.user.username }}
-
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- FOOD -->
-
-                            <div class="col-md-4 mt-3 mt-md-0">
-
-
-                                <div class="food-name">
-
-                                    {{ review.menu.dish_name }}
-
-                                </div>
-
-
-                                <div class="food-category">
-
-                                    {{ review.menu.category.name }}
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- RATING -->
-
-                            <div
-                                class="col-md-4
-                                       text-md-end
-                                       mt-3
-                                       mt-md-0">
-
-
-                                <div class="stars">
-
-
-                                    {% for star in "12345" %}
-
-                                        {% if forloop.counter <= review.rating %}
-
-                                            <i class="bi bi-star-fill"></i>
-
-                                        {% else %}
-
-                                            <i class="bi bi-star"></i>
-
-                                        {% endif %}
-
-                                    {% endfor %}
-
-
-                                    <span class="rating-number">
-
-                                        {{ review.rating }}/5
-
-                                    </span>
-
-                                </div>
-
-
-                                <div class="review-date">
-
-                                    {{ review.created_at|date:"M d, Y h:i A" }}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- COMMENT -->
-
-                        {% if review.comment %}
-
-                            <div class="comment">
-
-                                <i class="bi bi-quote me-1"></i>
-
-                                {{ review.comment }}
-
-                            </div>
-
-                        {% else %}
-
-                            <div class="comment text-muted">
-
-                                Customer did not leave a written comment.
-
-                            </div>
-
-                        {% endif %}
-
-
+                    <div class="summary-label">
+                        Average Rating
                     </div>
 
+                    <div>
 
-                {% empty %}
+                        <span class="summary-rating">
+                            {{ average_rating|floatformat:1 }}
+                        </span>
 
-
-                    <div class="empty-box">
-
-
-                        <i class="bi bi-star"></i>
-
-
-                        <h5>
-
-                            No Reviews Yet
-
-                        </h5>
-
-
-                        <p class="text-muted">
-
-                            Customer reviews will appear here
-                            after they submit ratings.
-
-                        </p>
-
-
-                    </div>
-
-
-                {% endfor %}
-
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =================================================
-             RATING DISTRIBUTION
-        ================================================= -->
-
-        <div class="col-lg-4">
-
-
-            <div class="distribution-card">
-
-
-                <h5 class="fw-bold mb-3">
-
-                    Rating Distribution
-
-                </h5>
-
-
-                <!-- 5 -->
-
-                <div class="rating-line">
-
-                    <span class="rating-label">
-
-                        5 ★
-
-                    </span>
-
-
-                    <div class="rating-progress">
-
-                        <div
-                            class="rating-progress-bar"
-                            style="
-                                width:
-                                {% if total_reviews %}
-                                    {% widthratio five_star total_reviews 100 %}
-                                {% else %}
-                                    0
-                                {% endif %}%;
-                            ">
-                        </div>
-
-                    </div>
-
-
-                    <span class="rating-count">
-
-                        {{ five_star }}
-
-                    </span>
-
-                </div>
-
-
-                <!-- 4 -->
-
-                <div class="rating-line">
-
-                    <span class="rating-label">
-
-                        4 ★
-
-                    </span>
-
-
-                    <div class="rating-progress">
-
-                        <div
-                            class="rating-progress-bar"
-                            style="
-                                width:
-                                {% if total_reviews %}
-                                    {% widthratio four_star total_reviews 100 %}
-                                {% else %}
-                                    0
-                                {% endif %}%;
-                            ">
-                        </div>
-
-                    </div>
-
-
-                    <span class="rating-count">
-
-                        {{ four_star }}
-
-                    </span>
-
-                </div>
-
-
-                <!-- 3 -->
-
-                <div class="rating-line">
-
-                    <span class="rating-label">
-
-                        3 ★
-
-                    </span>
-
-
-                    <div class="rating-progress">
-
-                        <div
-                            class="rating-progress-bar"
-                            style="
-                                width:
-                                {% if total_reviews %}
-                                    {% widthratio three_star total_reviews 100 %}
-                                {% else %}
-                                    0
-                                {% endif %}%;
-                            ">
-                        </div>
-
-                    </div>
-
-
-                    <span class="rating-count">
-
-                        {{ three_star }}
-
-                    </span>
-
-                </div>
-
-
-                <!-- 2 -->
-
-                <div class="rating-line">
-
-                    <span class="rating-label">
-
-                        2 ★
-
-                    </span>
-
-
-                    <div class="rating-progress">
-
-                        <div
-                            class="rating-progress-bar"
-                            style="
-                                width:
-                                {% if total_reviews %}
-                                    {% widthratio two_star total_reviews 100 %}
-                                {% else %}
-                                    0
-                                {% endif %}%;
-                            ">
-                        </div>
-
-                    </div>
-
-
-                    <span class="rating-count">
-
-                        {{ two_star }}
-
-                    </span>
-
-                </div>
-
-
-                <!-- 1 -->
-
-                <div class="rating-line">
-
-                    <span class="rating-label">
-
-                        1 ★
-
-                    </span>
-
-
-                    <div class="rating-progress">
-
-                        <div
-                            class="rating-progress-bar"
-                            style="
-                                width:
-                                {% if total_reviews %}
-                                    {% widthratio one_star total_reviews 100 %}
-                                {% else %}
-                                    0
-                                {% endif %}%;
-                            ">
-                        </div>
-
-                    </div>
-
-
-                    <span class="rating-count">
-
-                        {{ one_star }}
-
-                    </span>
-
-                </div>
-
-
-                <hr>
-
-
-                <div class="text-center mt-3">
-
-
-                    <div class="text-muted small">
-
-                        Overall Rating
-
-                    </div>
-
-
-                    <div class="rating-large">
-
-                        ★
-
-                        {{ average_rating|floatformat:1 }}
-
-                        <span
-                            class="fs-6 text-muted">
-
+                        <span class="text-muted">
                             / 5
-
                         </span>
 
                     </div>
 
+                </div>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-star-fill"></i>
 
                 </div>
 
@@ -1170,6 +593,629 @@
 
         </div>
 
+    </div>
+
+
+
+    <!-- FIVE STAR -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="review-summary-card">
+
+            <div class="d-flex justify-content-between align-items-start">
+
+                <div>
+
+                    <div class="summary-label">
+                        5 Star Reviews
+                    </div>
+
+                    <div class="summary-number text-success">
+                        {{ five_star }}
+                    </div>
+
+                </div>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-stars"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ONE STAR -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="review-summary-card">
+
+            <div class="d-flex justify-content-between align-items-start">
+
+                <div>
+
+                    <div class="summary-label">
+                        1 Star Reviews
+                    </div>
+
+                    <div class="summary-number text-danger">
+                        {{ one_star }}
+                    </div>
+
+                </div>
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-star-fill"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     SEARCH / FILTER
+===================================================== -->
+
+<div class="filter-card">
+
+    <div class="row g-3 align-items-center">
+
+        <div class="col-lg-7">
+
+            <div class="search-wrapper">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    id="reviewSearch"
+                    class="form-control review-search"
+                    placeholder="Search customer, food, category or review..."
+                    autocomplete="off">
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-3">
+
+            <select
+                id="ratingFilter"
+                class="form-select rating-filter">
+
+                <option value="all">
+                    All Ratings
+                </option>
+
+                <option value="5">
+                    ★★★★★ 5 Stars
+                </option>
+
+                <option value="4">
+                    ★★★★ 4 Stars
+                </option>
+
+                <option value="3">
+                    ★★★ 3 Stars
+                </option>
+
+                <option value="2">
+                    ★★ 2 Stars
+                </option>
+
+                <option value="1">
+                    ★ 1 Star
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="col-lg-2">
+
+            <button
+                type="button"
+                id="clearReviewFilters"
+                class="clear-filter w-100">
+
+                <i class="bi bi-x-circle me-1"></i>
+
+                Clear
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+
+<div class="row g-4">
+
+
+    <!-- =================================================
+         REVIEW LIST
+    ================================================= -->
+
+    <div class="col-lg-8">
+
+        <div class="reviews-card">
+
+
+            <!-- HEADER -->
+
+            <div class="reviews-header">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h5>
+                            Customer Feedback
+                        </h5>
+
+                        <small>
+                            Latest customer reviews
+                        </small>
+
+                    </div>
+
+                    <span
+                        class="badge rounded-pill"
+                        style="background:#f0f0d9;color:#4f4f1f;"
+                        id="reviewCount">
+
+                        {{ total_reviews }} Reviews
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- REVIEWS -->
+
+            <div id="reviewsContainer">
+
+                {% for review in reviews %}
+
+                <div
+                    class="review-row review-item"
+                    data-rating="{{ review.rating }}"
+                    data-search="
+                        {{ review.customer.user.first_name }}
+                        {{ review.customer.user.last_name }}
+                        {{ review.customer.user.username }}
+                        {{ review.menu.dish_name }}
+                        {{ review.menu.category.name }}
+                        {{ review.comment }}
+                    ">
+
+
+                    <div class="row">
+
+
+                        <!-- CUSTOMER -->
+
+                        <div class="col-md-4">
+
+                            <div class="d-flex align-items-center gap-2">
+
+                                <div class="customer-avatar">
+
+                                    {% if review.customer.user.first_name %}
+
+                                        {{ review.customer.user.first_name|first|upper }}
+
+                                    {% else %}
+
+                                        {{ review.customer.user.username|first|upper }}
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="customer-name">
+
+                                        {% if review.customer.user.first_name or review.customer.user.last_name %}
+
+                                            {{ review.customer.user.first_name }}
+                                            {{ review.customer.user.last_name }}
+
+                                        {% else %}
+
+                                            {{ review.customer.user.username }}
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="customer-username">
+
+                                        @{{ review.customer.user.username }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- FOOD -->
+
+                        <div class="col-md-4 mt-3 mt-md-0">
+
+                            <div class="food-name">
+
+                                <i class="bi bi-egg-fried food-icon"></i>
+
+                                {{ review.menu.dish_name }}
+
+                            </div>
+
+                            <div class="food-category">
+
+                                {{ review.menu.category.name }}
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- RATING -->
+
+                        <div
+                            class="col-md-4
+                                   text-md-end
+                                   mt-3
+                                   mt-md-0">
+
+                            <div class="stars">
+
+                                {% for star in "12345" %}
+
+                                    {% if forloop.counter <= review.rating %}
+
+                                        <i class="bi bi-star-fill"></i>
+
+                                    {% else %}
+
+                                        <i class="bi bi-star"></i>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                                <span class="rating-number">
+
+                                    {{ review.rating }}/5
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="review-date">
+
+                                <i class="bi bi-clock me-1"></i>
+
+                                {{ review.created_at|date:"M d, Y h:i A" }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- COMMENT -->
+
+                    {% if review.comment %}
+
+                        <div class="comment">
+
+                            <i class="bi bi-quote me-1"></i>
+
+                            {{ review.comment }}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="comment text-muted">
+
+                            <i class="bi bi-chat-square-text me-1"></i>
+
+                            Customer did not leave a written comment.
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% empty %}
+
+                <div class="empty-box">
+
+                    <i class="bi bi-star"></i>
+
+                    <h5>
+                        No Reviews Yet
+                    </h5>
+
+                    <p>
+                        Customer reviews will appear here
+                        after customers submit ratings.
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+
+                <!-- SEARCH EMPTY -->
+
+                <div
+                    id="noSearchResult"
+                    class="no-search-result">
+
+                    <i class="bi bi-search"></i>
+
+                    <h6>
+                        No Matching Reviews
+                    </h6>
+
+                    <p>
+                        Try changing your search or rating filter.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         RATING DISTRIBUTION
+    ================================================= -->
+
+    <div class="col-lg-4">
+
+        <div class="distribution-card">
+
+
+            <div class="distribution-title">
+
+                <i
+                    class="bi bi-bar-chart-fill me-2"
+                    style="color:#b8b63b;"></i>
+
+                Rating Distribution
+
+            </div>
+
+
+
+            <!-- 5 STAR -->
+
+            <div class="rating-line">
+
+                <span class="rating-label">
+                    5 ★
+                </span>
+
+                <div class="rating-progress">
+
+                    <div
+                        class="rating-progress-bar"
+                        style="
+                            width:
+                            {% if total_reviews %}
+                                {% widthratio five_star total_reviews 100 %}
+                            {% else %}
+                                0
+                            {% endif %}%;
+                        ">
+                    </div>
+
+                </div>
+
+                <span class="rating-count">
+                    {{ five_star }}
+                </span>
+
+            </div>
+
+
+
+            <!-- 4 STAR -->
+
+            <div class="rating-line">
+
+                <span class="rating-label">
+                    4 ★
+                </span>
+
+                <div class="rating-progress">
+
+                    <div
+                        class="rating-progress-bar"
+                        style="
+                            width:
+                            {% if total_reviews %}
+                                {% widthratio four_star total_reviews 100 %}
+                            {% else %}
+                                0
+                            {% endif %}%;
+                        ">
+                    </div>
+
+                </div>
+
+                <span class="rating-count">
+                    {{ four_star }}
+                </span>
+
+            </div>
+
+
+
+            <!-- 3 STAR -->
+
+            <div class="rating-line">
+
+                <span class="rating-label">
+                    3 ★
+                </span>
+
+                <div class="rating-progress">
+
+                    <div
+                        class="rating-progress-bar"
+                        style="
+                            width:
+                            {% if total_reviews %}
+                                {% widthratio three_star total_reviews 100 %}
+                            {% else %}
+                                0
+                            {% endif %}%;
+                        ">
+                    </div>
+
+                </div>
+
+                <span class="rating-count">
+                    {{ three_star }}
+                </span>
+
+            </div>
+
+
+
+            <!-- 2 STAR -->
+
+            <div class="rating-line">
+
+                <span class="rating-label">
+                    2 ★
+                </span>
+
+                <div class="rating-progress">
+
+                    <div
+                        class="rating-progress-bar"
+                        style="
+                            width:
+                            {% if total_reviews %}
+                                {% widthratio two_star total_reviews 100 %}
+                            {% else %}
+                                0
+                            {% endif %}%;
+                        ">
+                    </div>
+
+                </div>
+
+                <span class="rating-count">
+                    {{ two_star }}
+                </span>
+
+            </div>
+
+
+
+            <!-- 1 STAR -->
+
+            <div class="rating-line">
+
+                <span class="rating-label">
+                    1 ★
+                </span>
+
+                <div class="rating-progress">
+
+                    <div
+                        class="rating-progress-bar"
+                        style="
+                            width:
+                            {% if total_reviews %}
+                                {% widthratio one_star total_reviews 100 %}
+                            {% else %}
+                                0
+                            {% endif %}%;
+                        ">
+                    </div>
+
+                </div>
+
+                <span class="rating-count">
+                    {{ one_star }}
+                </span>
+
+            </div>
+
+
+
+            <!-- OVERALL -->
+
+            <div class="overall-rating">
+
+                <div class="overall-label">
+                    Overall Restaurant Rating
+                </div>
+
+                <div class="overall-value">
+
+                    ★ {{ average_rating|floatformat:1 }}
+
+                    <span
+                        class="fs-6 text-muted">
+                        / 5
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
@@ -1177,6 +1223,126 @@
 </div>
 
 
-</body>
+{% endblock %}
 
-</html>
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput =
+        document.getElementById("reviewSearch");
+
+    const ratingFilter =
+        document.getElementById("ratingFilter");
+
+    const clearButton =
+        document.getElementById("clearReviewFilters");
+
+    const reviews =
+        document.querySelectorAll(".review-item");
+
+    const noResult =
+        document.getElementById("noSearchResult");
+
+    const reviewCount =
+        document.getElementById("reviewCount");
+
+
+    function filterReviews() {
+
+        const searchText =
+            searchInput.value.toLowerCase().trim();
+
+        const selectedRating =
+            ratingFilter.value;
+
+        let visibleCount = 0;
+
+
+        reviews.forEach(function (review) {
+
+            const text =
+                review
+                .getAttribute("data-search")
+                .toLowerCase();
+
+            const rating =
+                review.getAttribute("data-rating");
+
+
+            const matchesSearch =
+                text.includes(searchText);
+
+
+            const matchesRating =
+                selectedRating === "all" ||
+                rating === selectedRating;
+
+
+            if (matchesSearch && matchesRating) {
+
+                review.style.display = "";
+
+                visibleCount++;
+
+            } else {
+
+                review.style.display = "none";
+
+            }
+
+        });
+
+
+        if (visibleCount === 0 && reviews.length > 0) {
+
+            noResult.style.display = "block";
+
+        } else {
+
+            noResult.style.display = "none";
+
+        }
+
+
+        reviewCount.textContent =
+            visibleCount + " Reviews";
+
+    }
+
+
+    searchInput.addEventListener(
+        "input",
+        filterReviews
+    );
+
+
+    ratingFilter.addEventListener(
+        "change",
+        filterReviews
+    );
+
+
+    clearButton.addEventListener(
+        "click",
+        function () {
+
+            searchInput.value = "";
+
+            ratingFilter.value = "all";
+
+            filterReviews();
+
+        }
+    );
+
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,593 +1,954 @@
-```html
+{% extends "dashboard/base.html" %}
+
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% block title %}
 
-    <meta charset="UTF-8">
+    Invoice Management | Hungry Restaurant
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
+{% endblock %}
 
-    <title>Invoices | Hungry Restaurant</title>
 
+{% block navbar_title %}
 
-    <!-- Bootstrap -->
+    Invoice Management
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+{% endblock %}
 
 
-    <!-- Bootstrap Icons -->
+{% block extra_css %}
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-        rel="stylesheet">
+<style>
 
+/* =========================================================
+   INVOICE PAGE
+========================================================= */
 
-    <style>
+.invoice-page {
+    padding-bottom: 30px;
+}
 
-        * {
-            box-sizing: border-box;
-        }
 
+/* =========================================================
+   SUMMARY CARDS
+========================================================= */
 
-        body {
+.invoice-summary-card {
 
-            margin: 0;
+    border: none;
 
-            background: #f6f7f8;
+    border-radius: 16px;
 
-            color: #222;
+    background: #ffffff;
 
-            font-family:
-                "Segoe UI",
-                Arial,
-                sans-serif;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
 
-        }
+    transition: all 0.25s ease;
 
+    height: 100%;
 
-        /* =====================================================
-           NAVBAR
-        ===================================================== */
+}
 
-        .top-navbar {
 
-            background: #d9d75f;
+.invoice-summary-card:hover {
 
-            min-height: 70px;
+    transform: translateY(-4px);
 
-            box-shadow:
-                0 3px 12px
-                rgba(0,0,0,.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
 
-        }
+}
 
 
-        .brand {
+.summary-icon {
 
-            text-decoration: none;
+    width: 48px;
 
-            color: #111;
+    height: 48px;
 
-            font-size: 20px;
+    border-radius: 12px;
 
-            font-weight: 700;
+    background: #f1f1d8;
 
-        }
+    color: #6d6d1f;
 
+    display: flex;
 
-        .brand:hover {
+    align-items: center;
 
-            color: #111;
+    justify-content: center;
 
-        }
+    font-size: 22px;
 
+}
 
-        /* =====================================================
-           PAGE
-        ===================================================== */
 
-        .page {
+.summary-label {
 
-            padding-top: 105px;
+    color: #777;
 
-            padding-bottom: 60px;
+    font-size: 13px;
 
-        }
+    font-weight: 600;
 
+    margin-bottom: 3px;
 
-        .page-title {
+}
 
-            font-size: 28px;
 
-            font-weight: 700;
+.summary-value {
 
-            margin-bottom: 5px;
+    color: #333;
 
-        }
+    font-size: 24px;
 
+    font-weight: 700;
 
-        .page-subtitle {
+}
 
-            color: #777;
 
-            font-size: 13px;
+/* =========================================================
+   PAGE HEADER
+========================================================= */
 
-        }
+.invoice-page-header {
 
+    background: #ffffff;
 
-        /* =====================================================
-           SUMMARY CARDS
-        ===================================================== */
+    border-radius: 16px;
 
-        .summary-card {
+    padding: 22px 24px;
 
-            background: white;
+    margin-bottom: 22px;
 
-            border: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 
-            border-radius: 14px;
+}
 
-            padding: 20px;
 
-            height: 100%;
+.invoice-page-title {
 
-            box-shadow:
-                0 5px 18px
-                rgba(0,0,0,.06);
+    font-size: 23px;
 
-        }
+    font-weight: 700;
 
+    color: #333;
 
-        .summary-label {
+    margin-bottom: 4px;
 
-            color: #888;
+}
 
-            font-size: 12px;
 
-            font-weight: 600;
+.invoice-page-subtitle {
 
-        }
+    color: #777;
 
+    font-size: 14px;
 
-        .summary-number {
+    margin: 0;
 
-            font-size: 27px;
+}
 
-            font-weight: 800;
 
-            margin-top: 5px;
+/* =========================================================
+   FILTER SECTION
+========================================================= */
 
-        }
+.invoice-filter-card {
 
+    background: #ffffff;
 
-        /* =====================================================
-           INVOICE CARD
-        ===================================================== */
+    border-radius: 16px;
 
-        .invoice-card {
+    padding: 20px;
 
-            background: white;
+    margin-bottom: 22px;
 
-            border: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 
-            border-radius: 15px;
+}
 
-            overflow: hidden;
 
-            box-shadow:
-                0 5px 20px
-                rgba(0,0,0,.07);
+.filter-label {
 
-        }
+    font-size: 13px;
 
+    font-weight: 700;
 
-        .invoice-card-header {
+    color: #555;
 
-            padding: 18px 22px;
+    margin-bottom: 7px;
 
-            background: white;
+}
 
-            border-bottom: 1px solid #eee;
 
-        }
+.invoice-search {
 
+    border: 1px solid #dddddd;
 
-        /* =====================================================
-           TABLE
-        ===================================================== */
+    border-radius: 10px;
 
-        .invoice-table {
+    min-height: 44px;
 
-            margin-bottom: 0;
+    padding-left: 42px;
 
-        }
+}
 
 
-        .invoice-table th {
+.invoice-search:focus {
 
-            background: #fafafa;
+    border-color: #b8b63b;
 
-            color: #555;
+    box-shadow: 0 0 0 0.2rem rgba(184, 182, 59, 0.15);
 
-            font-size: 11px;
+}
 
-            font-weight: 700;
 
-            text-transform: uppercase;
+.search-wrapper {
 
-            white-space: nowrap;
+    position: relative;
 
-            padding: 15px;
+}
 
-        }
 
+.search-wrapper i {
 
-        .invoice-table td {
+    position: absolute;
 
-            font-size: 13px;
+    left: 14px;
 
-            vertical-align: middle;
+    top: 50%;
 
-            padding: 15px;
+    transform: translateY(-50%);
 
-        }
+    color: #777;
 
+    z-index: 2;
 
-        .invoice-table tbody tr:hover {
+}
 
-            background: #fffef0;
 
-        }
+.invoice-filter {
 
+    min-height: 44px;
 
-        /* =====================================================
-           INVOICE NUMBER
-        ===================================================== */
+    border-radius: 10px;
 
-        .invoice-number {
+    border: 1px solid #dddddd;
 
-            font-weight: 700;
+}
 
-            color: #222;
 
-        }
+.invoice-filter:focus {
 
+    border-color: #b8b63b;
 
-        /* =====================================================
-           CUSTOMER
-        ===================================================== */
+    box-shadow: 0 0 0 0.2rem rgba(184, 182, 59, 0.15);
 
-        .customer-name {
+}
 
-            font-weight: 600;
 
-        }
+.btn-clear-filters {
 
+    min-height: 44px;
 
-        /* =====================================================
-           TOTAL
-        ===================================================== */
+    border-radius: 10px;
 
-        .invoice-total {
+    background: #eeeeee;
 
-            color: #198754;
+    color: #444;
 
-            font-weight: 800;
+    border: none;
 
-            font-size: 14px;
+    font-weight: 600;
 
-        }
+    padding: 0 18px;
 
+}
 
-        /* =====================================================
-           PAYMENT / ORDER STATUS
-        ===================================================== */
 
-        .status {
+.btn-clear-filters:hover {
 
-            display: inline-block;
+    background: #dddddd;
 
-            padding: 6px 11px;
+    color: #222;
 
-            border-radius: 20px;
+}
 
-            font-size: 10px;
 
-            font-weight: 700;
+/* =========================================================
+   RESULT COUNT
+========================================================= */
 
-        }
+.result-count {
 
+    font-size: 13px;
 
-        .status-paid {
+    color: #777;
 
-            background: #d1e7dd;
+    font-weight: 600;
 
-            color: #0f5132;
+    margin-top: 12px;
 
-        }
+}
 
 
-        .status-pending {
+/* =========================================================
+   TABLE CARD
+========================================================= */
 
-            background: #fff3cd;
+.invoice-table-card {
 
-            color: #856404;
+    background: #ffffff;
 
-        }
+    border-radius: 16px;
 
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
 
-        .status-failed {
+    overflow: hidden;
 
-            background: #f8d7da;
+}
 
-            color: #842029;
 
-        }
+.invoice-table-header {
 
+    padding: 20px 22px;
 
-        .status-delivered {
+    border-bottom: 1px solid #eeeeee;
 
-            background: #d1e7dd;
+    display: flex;
 
-            color: #0f5132;
+    align-items: center;
 
-        }
+    justify-content: space-between;
 
+    gap: 15px;
 
-        .status-cancelled {
+}
 
-            background: #f8d7da;
 
-            color: #842029;
+.invoice-table-title {
 
-        }
+    font-size: 18px;
 
+    font-weight: 700;
 
-        .status-default {
+    color: #333;
 
-            background: #e9ecef;
+    margin: 0;
 
-            color: #495057;
+}
 
-        }
 
+.invoice-table-title i {
 
-        /* =====================================================
-           DOWNLOAD BUTTON
-        ===================================================== */
+    color: #8d8b24;
 
-        .download-btn {
+    margin-right: 7px;
 
-            display: inline-flex;
+}
 
-            align-items: center;
 
-            justify-content: center;
+/* =========================================================
+   TABLE
+========================================================= */
 
-            gap: 6px;
+.invoice-table-wrapper {
 
-            background: #b8b63b;
+    overflow-x: auto;
 
-            color: #111;
+}
 
-            border: none;
 
-            text-decoration: none;
+.invoice-table {
 
-            font-size: 11px;
+    margin: 0;
 
-            font-weight: 700;
+    min-width: 1150px;
 
-            padding: 8px 12px;
+}
 
-            border-radius: 7px;
 
-            transition: .2s ease;
+.invoice-table thead th {
 
-        }
+    background: #4f4f1f;
 
+    color: #ffffff;
 
-        .download-btn:hover {
+    border: none;
 
-            background: #9f9d2d;
+    padding: 15px 14px;
 
-            color: white;
+    font-size: 12px;
 
-        }
+    font-weight: 700;
 
+    white-space: nowrap;
 
-        /* =====================================================
-           EMPTY
-        ===================================================== */
+    vertical-align: middle;
 
-        .empty-box {
+}
 
-            text-align: center;
 
-            padding: 80px 20px;
+.invoice-table thead th i {
 
-        }
+    color: #d9d75f;
 
+    margin-right: 5px;
 
-        .empty-box i {
+}
 
-            font-size: 55px;
 
-            color: #b8b63b;
+.invoice-table tbody td {
 
-        }
+    padding: 15px 14px;
 
+    border-bottom: 1px solid #eeeeee;
 
-        .empty-box h5 {
+    vertical-align: middle;
 
-            margin-top: 15px;
+    color: #444;
 
-            font-weight: 700;
+    font-size: 13px;
 
-        }
+}
 
 
-        .empty-box p {
+.invoice-table tbody tr {
 
-            color: #777;
+    transition: background 0.2s ease;
 
-            font-size: 13px;
+}
 
-        }
 
+.invoice-table tbody tr:hover {
 
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
+    background: #fafaf2;
 
-        @media (max-width: 768px) {
+}
 
-            .page {
 
-                padding-left: 10px;
+.invoice-table tbody tr:last-child td {
 
-                padding-right: 10px;
+    border-bottom: none;
 
-            }
+}
 
 
-            .page-title {
+/* =========================================================
+   INVOICE NUMBER
+========================================================= */
 
-                font-size: 23px;
+.invoice-number {
 
-            }
+    font-weight: 700;
 
+    color: #5e5d18;
 
-            .invoice-table th,
+    white-space: nowrap;
 
-            .invoice-table td {
+}
 
-                padding: 10px;
 
-                font-size: 11px;
+.invoice-number small {
 
-            }
+    display: block;
 
-        }
+    color: #888;
 
-    </style>
+    font-size: 11px;
 
-</head>
+    font-weight: 500;
 
+    margin-top: 3px;
 
-<body>
+}
 
 
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
+/* =========================================================
+   CUSTOMER
+========================================================= */
 
-<nav class="top-navbar fixed-top">
+.customer-name {
 
-    <div class="container-fluid px-4">
+    font-weight: 700;
 
-        <div
-            class="d-flex
-                   justify-content-between
-                   align-items-center"
-            style="min-height:70px;">
+    color: #333;
 
+}
 
-            <!-- Back -->
 
-            <a
-                href="{% url 'dashboard' %}"
-                class="brand">
+.customer-username {
 
-                <i class="bi bi-arrow-left me-2"></i>
+    color: #888;
 
-                Hungry Restaurant
+    font-size: 11px;
 
-            </a>
+    margin-top: 3px;
 
+}
 
-            <!-- Admin -->
 
-            <div>
+/* =========================================================
+   ORDER NUMBER
+========================================================= */
 
-                <i class="bi bi-person-circle fs-4"></i>
+.order-number {
 
-                <span class="ms-2 fw-semibold">
+    font-weight: 700;
 
-                    {{ request.user.first_name }}
+    color: #444;
 
-                    {{ request.user.last_name }}
+}
 
-                </span>
 
-            </div>
+.order-number span {
+
+    color: #999;
+
+    font-weight: 500;
+
+}
+
+
+/* =========================================================
+   PAYMENT METHOD
+========================================================= */
+
+.payment-method {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    font-weight: 600;
+
+}
+
+
+.payment-method i {
+
+    color: #777;
+
+}
+
+
+/* =========================================================
+   AMOUNT
+========================================================= */
+
+.invoice-amount {
+
+    font-weight: 800;
+
+    color: #333;
+
+    white-space: nowrap;
+
+}
+
+
+/* =========================================================
+   PAYMENT STATUS BADGES
+========================================================= */
+
+.payment-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+}
+
+
+.payment-paid {
+
+    background: #dff5e7;
+
+    color: #18763c;
+
+}
+
+
+.payment-pending {
+
+    background: #fff3cd;
+
+    color: #856404;
+
+}
+
+
+.payment-failed {
+
+    background: #f8d7da;
+
+    color: #842029;
+
+}
+
+
+.payment-refunded {
+
+    background: #e2e3e5;
+
+    color: #41464b;
+
+}
+
+
+/* =========================================================
+   TRANSACTION
+========================================================= */
+
+.transaction-id {
+
+    font-family: monospace;
+
+    font-size: 12px;
+
+    color: #555;
+
+    background: #f5f5f5;
+
+    padding: 5px 8px;
+
+    border-radius: 6px;
+
+    white-space: nowrap;
+
+}
+
+
+/* =========================================================
+   DATE
+========================================================= */
+
+.invoice-date {
+
+    color: #555;
+
+    white-space: nowrap;
+
+}
+
+
+.invoice-date i {
+
+    color: #999;
+
+    margin-right: 5px;
+
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.invoice-actions {
+
+    display: flex;
+
+    gap: 7px;
+
+    white-space: nowrap;
+
+}
+
+
+.invoice-action-btn {
+
+    width: 36px;
+
+    height: 36px;
+
+    border-radius: 9px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-decoration: none;
+
+    border: none;
+
+    transition: all 0.2s ease;
+
+}
+
+
+.btn-view-invoice {
+
+    background: #e9edf5;
+
+    color: #34558b;
+
+}
+
+
+.btn-view-invoice:hover {
+
+    background: #d8e0f0;
+
+    color: #263f6a;
+
+    transform: translateY(-2px);
+
+}
+
+
+.btn-download-invoice {
+
+    background: #e9efd5;
+
+    color: #62651e;
+
+}
+
+
+.btn-download-invoice:hover {
+
+    background: #dce6b8;
+
+    color: #4c4f15;
+
+    transform: translateY(-2px);
+
+}
+
+
+/* =========================================================
+   TOOLTIP
+========================================================= */
+
+.invoice-action-btn {
+
+    position: relative;
+
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.invoice-empty {
+
+    padding: 65px 20px;
+
+    text-align: center;
+
+}
+
+
+.invoice-empty-icon {
+
+    width: 76px;
+
+    height: 76px;
+
+    border-radius: 50%;
+
+    background: #f1f1d8;
+
+    color: #77771e;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 32px;
+
+    margin: 0 auto 18px;
+
+}
+
+
+.invoice-empty h5 {
+
+    font-weight: 700;
+
+    color: #444;
+
+    margin-bottom: 8px;
+
+}
+
+
+.invoice-empty p {
+
+    color: #888;
+
+    margin: 0;
+
+}
+
+
+/* =========================================================
+   NO SEARCH RESULT
+========================================================= */
+
+#noSearchResults {
+
+    display: none;
+
+}
+
+
+.no-results {
+
+    padding: 55px 20px;
+
+    text-align: center;
+
+}
+
+
+.no-results i {
+
+    font-size: 40px;
+
+    color: #b8b63b;
+
+    margin-bottom: 12px;
+
+}
+
+
+.no-results h6 {
+
+    font-weight: 700;
+
+    color: #444;
+
+}
+
+
+.no-results p {
+
+    color: #888;
+
+    margin-bottom: 0;
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .invoice-page-header {
+
+        padding: 18px;
+
+    }
+
+    .invoice-page-title {
+
+        font-size: 20px;
+
+    }
+
+    .invoice-filter-card {
+
+        padding: 16px;
+
+    }
+
+    .invoice-table-header {
+
+        padding: 17px;
+
+    }
+
+    .summary-value {
+
+        font-size: 21px;
+
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="invoice-page">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="invoice-page-header">
+
+        <div>
+
+            <h1 class="invoice-page-title">
+
+                <i class="bi bi-receipt-cutoff me-2"></i>
+
+                Invoice Management
+
+            </h1>
+
+            <p class="invoice-page-subtitle">
+
+                View, search and download restaurant invoices.
+
+            </p>
 
         </div>
 
     </div>
 
-</nav>
 
 
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
 
-<!-- =====================================================
-     MAIN PAGE
-===================================================== -->
-
-<div class="container page">
-
-
-    <!-- =================================================
-         HEADER
-    ================================================= -->
-
-    <div class="mb-4">
-
-        <h2 class="page-title">
-
-            <i class="bi bi-receipt me-2"></i>
-
-            Invoice Management
-
-        </h2>
+    <div class="row g-4 mb-4">
 
 
-        <p class="page-subtitle">
-
-            View automatically generated customer invoices
-            and download PDF copies.
-
-        </p>
-
-    </div>
-
-
-
-    <!-- =================================================
-         SUMMARY
-    ================================================= -->
-
-    <div class="row g-3 mb-4">
-
-
-        <!-- Total Invoices -->
+        <!-- TOTAL -->
 
         <div class="col-xl-3 col-md-6">
 
-            <div class="summary-card">
+            <div class="invoice-summary-card p-4">
 
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
+                <div class="d-flex align-items-center gap-3">
 
+                    <div class="summary-icon">
+
+                        <i class="bi bi-receipt"></i>
+
+                    </div>
 
                     <div>
 
@@ -597,8 +958,7 @@
 
                         </div>
 
-
-                        <div class="summary-number">
+                        <div class="summary-value">
 
                             {{ total_invoices }}
 
@@ -606,11 +966,6 @@
 
                     </div>
 
-
-                    <i
-                        class="bi bi-receipt fs-1 text-primary">
-                    </i>
-
                 </div>
 
             </div>
@@ -618,29 +973,29 @@
         </div>
 
 
-        <!-- Delivered -->
+        <!-- DELIVERED -->
 
         <div class="col-xl-3 col-md-6">
 
-            <div class="summary-card">
+            <div class="invoice-summary-card p-4">
 
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
+                <div class="d-flex align-items-center gap-3">
 
+                    <div class="summary-icon">
+
+                        <i class="bi bi-check-circle"></i>
+
+                    </div>
 
                     <div>
 
                         <div class="summary-label">
 
-                            Delivered
+                            Delivered Orders
 
                         </div>
 
-
-                        <div
-                            class="summary-number text-success">
+                        <div class="summary-value">
 
                             {{ delivered_count }}
 
@@ -648,11 +1003,6 @@
 
                     </div>
 
-
-                    <i
-                        class="bi bi-check-circle fs-1 text-success">
-                    </i>
-
                 </div>
 
             </div>
@@ -660,29 +1010,29 @@
         </div>
 
 
-        <!-- Pending -->
+        <!-- PENDING -->
 
         <div class="col-xl-3 col-md-6">
 
-            <div class="summary-card">
+            <div class="invoice-summary-card p-4">
 
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
+                <div class="d-flex align-items-center gap-3">
 
+                    <div class="summary-icon">
+
+                        <i class="bi bi-clock-history"></i>
+
+                    </div>
 
                     <div>
 
                         <div class="summary-label">
 
-                            Pending
+                            Pending Orders
 
                         </div>
 
-
-                        <div
-                            class="summary-number text-warning">
+                        <div class="summary-value">
 
                             {{ pending_count }}
 
@@ -690,11 +1040,6 @@
 
                     </div>
 
-
-                    <i
-                        class="bi bi-clock fs-1 text-warning">
-                    </i>
-
                 </div>
 
             </div>
@@ -702,29 +1047,29 @@
         </div>
 
 
-        <!-- Cancelled -->
+        <!-- CANCELLED -->
 
         <div class="col-xl-3 col-md-6">
 
-            <div class="summary-card">
+            <div class="invoice-summary-card p-4">
 
-                <div
-                    class="d-flex
-                           justify-content-between
-                           align-items-center">
+                <div class="d-flex align-items-center gap-3">
 
+                    <div class="summary-icon">
+
+                        <i class="bi bi-x-circle"></i>
+
+                    </div>
 
                     <div>
 
                         <div class="summary-label">
 
-                            Cancelled
+                            Cancelled Orders
 
                         </div>
 
-
-                        <div
-                            class="summary-number text-danger">
+                        <div class="summary-value">
 
                             {{ cancelled_count }}
 
@@ -732,117 +1077,280 @@
 
                     </div>
 
-
-                    <i
-                        class="bi bi-x-circle fs-1 text-danger">
-                    </i>
-
                 </div>
 
             </div>
 
         </div>
 
+    </div>
+
+
+
+    <!-- =====================================================
+         SEARCH AND FILTERS
+    ====================================================== -->
+
+    <div class="invoice-filter-card">
+
+        <div class="row g-3 align-items-end">
+
+
+            <!-- SEARCH -->
+
+            <div class="col-lg-7 col-md-6">
+
+                <label
+                    for="invoiceSearch"
+                    class="filter-label"
+                >
+
+                    Search Invoice
+
+                </label>
+
+                <div class="search-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        id="invoiceSearch"
+                        class="form-control invoice-search"
+                        placeholder="Search invoice number, order, customer, method, amount..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- PAYMENT STATUS -->
+
+            <div class="col-lg-3 col-md-4">
+
+                <label
+                    for="paymentStatusFilter"
+                    class="filter-label"
+                >
+
+                    Payment Status
+
+                </label>
+
+                <select
+                    id="paymentStatusFilter"
+                    class="form-select invoice-filter"
+                >
+
+                    <option value="all">
+
+                        All Payment Status
+
+                    </option>
+
+                    <option value="paid">
+
+                        Paid
+
+                    </option>
+
+                    <option value="pending">
+
+                        Pending
+
+                    </option>
+
+                    <option value="failed">
+
+                        Failed
+
+                    </option>
+
+                    <option value="refunded">
+
+                        Refunded
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- CLEAR -->
+
+            <div class="col-lg-2 col-md-2">
+
+                <button
+                    type="button"
+                    id="clearInvoiceFilters"
+                    class="btn btn-clear-filters w-100"
+                >
+
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                    Clear
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="result-count">
+
+            Showing
+
+            <span id="visibleInvoiceCount">
+
+                {{ invoices|length }}
+
+            </span>
+
+            of
+
+            {{ invoices|length }}
+
+            invoices
+
+        </div>
 
     </div>
 
 
 
-    <!-- =================================================
+    <!-- =====================================================
          INVOICE TABLE
-    ================================================= -->
+    ====================================================== -->
 
-    <div class="invoice-card">
-
-
-        <!-- Header -->
-
-        <div
-            class="invoice-card-header
-                   d-flex
-                   justify-content-between
-                   align-items-center">
+    <div class="invoice-table-card">
 
 
-            <div>
+        <!-- TABLE HEADER -->
 
-                <h5 class="mb-1">
+        <div class="invoice-table-header">
 
-                    <i class="bi bi-file-earmark-text me-2"></i>
+            <h5 class="invoice-table-title">
 
-                    Customer Invoices
+                <i class="bi bi-file-earmark-text"></i>
 
-                </h5>
+                Invoice Records
 
-
-                <small class="text-muted">
-
-                    All invoices generated from customer orders
-
-                </small>
-
-            </div>
-
-
-            <a
-                href="{% url 'dashboard' %}"
-                class="btn btn-sm btn-outline-dark">
-
-                <i class="bi bi-speedometer2 me-1"></i>
-
-                Dashboard
-
-            </a>
+            </h5>
 
         </div>
 
 
+        {% if invoices %}
 
-        <!-- Table -->
 
-        <div class="table-responsive">
+        <div class="invoice-table-wrapper">
 
-            <table
-                class="table
-                       table-hover
-                       align-middle
-                       invoice-table">
-
+            <table class="table invoice-table">
 
                 <thead>
 
                     <tr>
 
+                        <!-- INVOICE -->
+
                         <th>
+
+                            <i class="bi bi-receipt"></i>
+
                             Invoice
+
                         </th>
 
+
+                        <!-- ORDER -->
+
                         <th>
+
+                            <i class="bi bi-cart-check"></i>
+
                             Order
+
                         </th>
 
+
+                        <!-- CUSTOMER -->
+
                         <th>
+
+                            <i class="bi bi-person"></i>
+
                             Customer
+
                         </th>
 
-                        <th>
-                            Payment
-                        </th>
+
+                        <!-- METHOD -->
 
                         <th>
-                            Total
+
+                            <i class="bi bi-credit-card"></i>
+
+                            Method
+
                         </th>
 
-                        <th>
-                            Order Status
-                        </th>
+
+                        <!-- AMOUNT -->
 
                         <th>
-                            Generated
+
+                            <i class="bi bi-cash-stack"></i>
+
+                            Amount
+
                         </th>
 
+
+                        <!-- PAYMENT STATUS -->
+
                         <th>
-                            Download
+
+                            <i class="bi bi-shield-check"></i>
+
+                            Payment Status
+
+                        </th>
+
+
+                        <!-- TRANSACTION -->
+
+                        <th>
+
+                            <i class="bi bi-upc-scan"></i>
+
+                            Transaction
+
+                        </th>
+
+
+                        <!-- DATE -->
+
+                        <th>
+
+                            <i class="bi bi-calendar3"></i>
+
+                            Date
+
+                        </th>
+
+
+                        <!-- ACTION -->
+
+                        <th class="text-center">
+
+                            <i class="bi bi-gear"></i>
+
+                            Action
+
                         </th>
 
                     </tr>
@@ -856,262 +1364,228 @@
                 {% for invoice in invoices %}
 
 
-                    <tr>
+                <tr
+                    class="invoice-row"
+
+                    data-invoice-number="{{ invoice.invoice_number|default:''|lower }}"
+
+                    data-order-id="{{ invoice.order.id|default:''|lower }}"
+
+                    data-payment-status="{{ invoice.order.payment_status|default:''|lower }}"
+                >
 
 
-                        <!-- =========================
-                             INVOICE
-                        ========================== -->
+                    <!-- INVOICE -->
 
-                        <td>
+                    <td>
 
-                            <span class="invoice-number">
+                        <div class="invoice-number">
 
-                                {{ invoice.invoice_number }}
+                            {{ invoice.invoice_number }}
 
-                            </span>
+                            <small>
 
-                        </td>
+                                Invoice ID #{{ invoice.id }}
 
+                            </small>
 
-                        <!-- =========================
-                             ORDER
-                        ========================== -->
+                        </div>
 
-                        <td>
-
-                            <strong>
-
-                                #{{ invoice.order.id }}
-
-                            </strong>
-
-                        </td>
+                    </td>
 
 
-                        <!-- =========================
-                             CUSTOMER
-                        ========================== -->
+                    <!-- ORDER -->
 
-                        <td>
+                    <td>
 
-                            {% if invoice.order.customer %}
+                        <div class="order-number">
 
-                                <div class="customer-name">
+                            #{{ invoice.order.id }}
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- CUSTOMER -->
+
+                    <td>
+
+                        {% if invoice.order.customer %}
+
+                            <div class="customer-name">
+
+                                {% if invoice.order.customer.user.first_name or invoice.order.customer.user.last_name %}
 
                                     {{ invoice.order.customer.user.first_name }}
 
                                     {{ invoice.order.customer.user.last_name }}
 
-                                </div>
-
-
-                                <small class="text-muted">
-
-                                    @{{ invoice.order.customer.user.username }}
-
-                                </small>
-
-                            {% else %}
-
-                                <span class="text-muted">
-
-                                    Unknown Customer
-
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-
-                        <!-- =========================
-                             PAYMENT
-                        ========================== -->
-
-                        <td>
-
-
-                            {% if invoice.order.payment_method == "COD" %}
-
-                                <div>
-
-                                    <i
-                                        class="bi bi-cash-stack me-1">
-                                    </i>
-
-                                    Cash on Delivery
-
-                                </div>
-
-
-                            {% elif invoice.order.payment_method == "ONLINE" %}
-
-                                <div>
-
-                                    <i
-                                        class="bi bi-credit-card me-1">
-                                    </i>
-
-                                    Online Payment
-
-                                </div>
-
-
-                            {% else %}
-
-                                <div>
-
-                                    {{ invoice.order.payment_method }}
-
-                                </div>
-
-                            {% endif %}
-
-
-                            <div class="mt-1">
-
-
-                                {% if invoice.order.payment_status == "Paid" %}
-
-                                    <span class="status status-paid">
-
-                                        Paid
-
-                                    </span>
-
-
-                                {% elif invoice.order.payment_status == "Pending" %}
-
-                                    <span class="status status-pending">
-
-                                        Pending
-
-                                    </span>
-
-
-                                {% elif invoice.order.payment_status == "Failed" %}
-
-                                    <span class="status status-failed">
-
-                                        Failed
-
-                                    </span>
-
-
                                 {% else %}
 
-                                    <span class="status status-default">
-
-                                        {{ invoice.order.payment_status }}
-
-                                    </span>
+                                    {{ invoice.order.customer.user.username }}
 
                                 {% endif %}
 
                             </div>
 
-                        </td>
 
+                            <div class="customer-username">
 
-                        <!-- =========================
-                             TOTAL
-                        ========================== -->
+                                @{{ invoice.order.customer.user.username }}
 
-                        <td>
+                            </div>
 
-                            <span class="invoice-total">
+                        {% else %}
 
-                                Rs.
+                            <span class="text-muted">
 
-                                {{ invoice.order.total_price|floatformat:2 }}
+                                Guest Customer
 
                             </span>
 
-                        </td>
+                        {% endif %}
+
+                    </td>
 
 
-                        <!-- =========================
-                             ORDER STATUS
-                        ========================== -->
+                    <!-- PAYMENT METHOD -->
 
-                        <td>
+                    <td>
+
+                        <div class="payment-method">
+
+                            {% if invoice.order.payment_method == "ONLINE" %}
+
+                                <i class="bi bi-credit-card"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-cash-coin"></i>
+
+                            {% endif %}
+
+                            {{ invoice.order.get_payment_method_display }}
+
+                        </div>
+
+                    </td>
 
 
-                            {% if invoice.order.order_status == "Delivered" %}
+                    <!-- AMOUNT -->
 
-                                <span class="status status-delivered">
+                    <td>
 
-                                    Delivered
+                        <div class="invoice-amount">
+
+                            Rs. {{ invoice.order.total_price|floatformat:2 }}
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- PAYMENT STATUS -->
+
+                    <td>
+
+                        {% with status=invoice.order.payment_status|lower %}
+
+
+                            {% if status == "paid" %}
+
+                                <span class="payment-badge payment-paid">
+
+                                    <i class="bi bi-check-circle-fill"></i>
+
+                                    Paid
 
                                 </span>
 
 
-                            {% elif invoice.order.order_status == "Pending" %}
+                            {% elif status == "pending" %}
 
-                                <span class="status status-pending">
+                                <span class="payment-badge payment-pending">
+
+                                    <i class="bi bi-clock-fill"></i>
 
                                     Pending
 
                                 </span>
 
 
-                            {% elif invoice.order.order_status == "Preparing" %}
+                            {% elif status == "failed" %}
 
-                                <span class="status status-pending">
+                                <span class="payment-badge payment-failed">
 
-                                    Preparing
+                                    <i class="bi bi-x-circle-fill"></i>
 
-                                </span>
-
-
-                            {% elif invoice.order.order_status == "Ready" %}
-
-                                <span class="status status-pending">
-
-                                    Ready
+                                    Failed
 
                                 </span>
 
 
-                            {% elif invoice.order.order_status == "Out for Delivery" %}
+                            {% elif status == "refunded" %}
 
-                                <span class="status status-pending">
+                                <span class="payment-badge payment-refunded">
 
-                                    Out for Delivery
+                                    <i class="bi bi-arrow-return-left"></i>
 
-                                </span>
-
-
-                            {% elif invoice.order.order_status == "Cancelled" %}
-
-                                <span class="status status-cancelled">
-
-                                    Cancelled
+                                    Refunded
 
                                 </span>
 
 
                             {% else %}
 
-                                <span class="status status-default">
+                                <span class="payment-badge payment-pending">
 
-                                    {{ invoice.order.order_status }}
+                                    {{ invoice.order.payment_status }}
 
                                 </span>
 
                             {% endif %}
 
-                        </td>
+
+                        {% endwith %}
+
+                    </td>
 
 
-                        <!-- =========================
-                             GENERATED
-                        ========================== -->
+                    <!-- TRANSACTION -->
 
-                        <td>
+                    <td>
 
-                            {{ invoice.generated_at|date:"M d, Y" }}
+                        {% if invoice.order.transaction_id %}
+
+                            <span class="transaction-id">
+
+                                {{ invoice.order.transaction_id }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="text-muted">
+
+                                —
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- DATE -->
+
+                    <td>
+
+                        <div class="invoice-date">
+
+                            <i class="bi bi-calendar-event"></i>
+
+                            {{ invoice.generated_at|date:"d M Y" }}
 
                             <br>
 
@@ -1121,77 +1595,52 @@
 
                             </small>
 
-                        </td>
+                        </div>
+
+                    </td>
 
 
-                        <!-- =========================
-                             DOWNLOAD
-                        ========================== -->
+                    <!-- ACTION -->
 
-                        <td>
+                    <td>
+
+                        <div class="invoice-actions justify-content-center">
+
+
+                            <!-- VIEW -->
 
                             <a
-                                href="{% url 'download_invoice' invoice.id %}"
-                                class="download-btn">
+                                href="{% url 'view_invoice' invoice.id %}"
+                                class="invoice-action-btn btn-view-invoice"
+                                title="View Invoice"
+                                data-bs-toggle="tooltip"
+                            >
 
-                                <i class="bi bi-file-earmark-pdf"></i>
-
-                                Download PDF
+                                <i class="bi bi-eye"></i>
 
                             </a>
 
-                        </td>
+
+                            <!-- DOWNLOAD -->
+
+                            <a
+                                href="{% url 'download_invoice' invoice.id %}"
+                                class="invoice-action-btn btn-download-invoice"
+                                title="Download Invoice"
+                                data-bs-toggle="tooltip"
+                            >
+
+                                <i class="bi bi-download"></i>
+
+                            </a>
 
 
-                    </tr>
+                        </div>
+
+                    </td>
 
 
-                {% empty %}
-
-
-                    <tr>
-
-                        <td colspan="8">
-
-
-                            <div class="empty-box">
-
-
-                                <i class="bi bi-receipt"></i>
-
-
-                                <h5>
-
-                                    No Invoices Yet
-
-                                </h5>
-
-
-                                <p>
-
-                                    Invoices will automatically appear
-                                    here when customers place orders.
-
-                                </p>
-
-
-                                <a
-                                    href="{% url 'dashboard' %}"
-                                    class="btn btn-outline-dark mt-2">
-
-                                    <i class="bi bi-arrow-left me-1"></i>
-
-                                    Back to Dashboard
-
-                                </a>
-
-
-                            </div>
-
-
-                        </td>
-
-                    </tr>
+                </tr>
 
 
                 {% endfor %}
@@ -1201,22 +1650,281 @@
 
             </table>
 
+
+            <!-- =================================================
+                 NO SEARCH RESULTS
+            ================================================== -->
+
+            <div
+                id="noSearchResults"
+                class="no-results"
+            >
+
+                <i class="bi bi-search"></i>
+
+                <h6>
+
+                    No invoices found
+
+                </h6>
+
+                <p>
+
+                    Try changing your search text or payment status filter.
+
+                </p>
+
+            </div>
+
         </div>
+
+
+        {% else %}
+
+
+        <!-- =================================================
+             NO INVOICES
+        ================================================== -->
+
+        <div class="invoice-empty">
+
+            <div class="invoice-empty-icon">
+
+                <i class="bi bi-receipt"></i>
+
+            </div>
+
+            <h5>
+
+                No Invoices Available
+
+            </h5>
+
+            <p>
+
+                Invoice records will appear here when orders generate invoices.
+
+            </p>
+
+        </div>
+
+
+        {% endif %}
+
 
     </div>
 
-
 </div>
 
+{% endblock %}
 
-<!-- Bootstrap JS -->
 
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+
+{% block extra_js %}
+
+<script>
+
+/* =========================================================
+   INVOICE SEARCH AND PAYMENT FILTER
+========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const searchInput =
+            document.getElementById(
+                "invoiceSearch"
+            );
+
+
+        const paymentStatusFilter =
+            document.getElementById(
+                "paymentStatusFilter"
+            );
+
+
+        const clearButton =
+            document.getElementById(
+                "clearInvoiceFilters"
+            );
+
+
+        const invoiceRows =
+            document.querySelectorAll(
+                ".invoice-row"
+            );
+
+
+        const visibleInvoiceCount =
+            document.getElementById(
+                "visibleInvoiceCount"
+            );
+
+
+        const noSearchResults =
+            document.getElementById(
+                "noSearchResults"
+            );
+
+
+        function filterInvoices() {
+
+            const searchValue =
+                searchInput.value
+                    .trim()
+                    .toLowerCase();
+
+
+            const selectedPaymentStatus =
+                paymentStatusFilter.value
+                    .toLowerCase();
+
+
+            let visibleCount = 0;
+
+
+            invoiceRows.forEach(
+                function (row) {
+
+
+                    const rowText =
+                        row.innerText
+                            .toLowerCase();
+
+
+                    const rowPaymentStatus =
+                        (
+                            row.dataset.paymentStatus ||
+                            ""
+                        ).toLowerCase();
+
+
+                    const matchesSearch =
+                        rowText.includes(
+                            searchValue
+                        );
+
+
+                    const matchesPaymentStatus =
+                        selectedPaymentStatus === "all" ||
+                        rowPaymentStatus ===
+                            selectedPaymentStatus;
+
+
+                    if (
+                        matchesSearch &&
+                        matchesPaymentStatus
+                    ) {
+
+                        row.style.display = "";
+
+                        visibleCount++;
+
+                    } else {
+
+                        row.style.display = "none";
+
+                    }
+
+                }
+            );
+
+
+            visibleInvoiceCount.textContent =
+                visibleCount;
+
+
+            if (
+                visibleCount === 0 &&
+                invoiceRows.length > 0
+            ) {
+
+                noSearchResults.style.display =
+                    "block";
+
+            } else {
+
+                noSearchResults.style.display =
+                    "none";
+
+            }
+
+        }
+
+
+        /* SEARCH */
+
+        if (searchInput) {
+
+            searchInput.addEventListener(
+                "input",
+                filterInvoices
+            );
+
+        }
+
+
+        /* PAYMENT FILTER */
+
+        if (paymentStatusFilter) {
+
+            paymentStatusFilter.addEventListener(
+                "change",
+                filterInvoices
+            );
+
+        }
+
+
+        /* CLEAR FILTERS */
+
+        if (clearButton) {
+
+            clearButton.addEventListener(
+                "click",
+                function () {
+
+                    searchInput.value = "";
+
+                    paymentStatusFilter.value =
+                        "all";
+
+                    filterInvoices();
+
+                    searchInput.focus();
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           BOOTSTRAP TOOLTIPS
+        ====================================================== */
+
+        const tooltipTriggerList =
+            document.querySelectorAll(
+                '[data-bs-toggle="tooltip"]'
+            );
+
+
+        tooltipTriggerList.forEach(
+            function (tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(
+                    tooltipTriggerEl
+                );
+
+            }
+        );
+
+
+    }
+);
+
 </script>
 
+{% endblock %}
 
-</body>
-
-</html>
-```

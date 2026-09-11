@@ -1,286 +1,695 @@
+{% extends "dashboard/base.html" %}
+
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1">
 
-    <title>Add Menu | Hungry Restaurant</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+{% block title %}
 
-    <style>
+    Add Menu | Hungry Restaurant
 
-        body {
-            background: #f6f7f8;
-        }
+{% endblock %}
 
-        .navbar {
-            background: #d9d75f;
-            min-height: 70px;
-        }
 
-        .page {
-            padding-top: 105px;
-            padding-bottom: 40px;
-        }
+{% block navbar_title %}
 
-        .form-card {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,.08);
-            padding: 30px;
-        }
+    Add Menu
 
-        .form-title {
-            font-weight: 700;
-        }
+{% endblock %}
 
-        .form-label {
-            font-weight: 600;
-            font-size: 14px;
-        }
 
-        .form-control,
-        .form-select {
-            min-height: 46px;
-        }
+{% block extra_css %}
 
-        .form-control:focus,
-        .form-select:focus {
-            border-color: #b8b63b;
-            box-shadow: 0 0 0 3px rgba(184,182,59,.15);
-        }
+<style>
 
-        textarea.form-control {
-            min-height: 120px;
-        }
+/* =========================================================
+   ADD MENU PAGE
+========================================================= */
 
-        .save-btn {
-            background: #b8b63b;
-            color: #000;
-            border: none;
-            font-weight: 700;
-        }
+.add-menu-page {
+    padding-bottom: 40px;
+}
 
-        .save-btn:hover {
-            background: #9f9d2d;
-            color: white;
-        }
 
-        .preview {
-            width: 100%;
-            height: 220px;
-            border-radius: 12px;
-            object-fit: cover;
-            background: #f2f2f2;
-            display: none;
-        }
+/* =========================================================
+   PAGE HEADER
+========================================================= */
 
-    </style>
+.add-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
 
-</head>
+.add-menu-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #222;
+}
 
-<body>
+.add-menu-subtitle {
+    margin-top: 6px;
+    margin-bottom: 0;
+    color: #777;
+    font-size: 14px;
+}
 
-<nav class="navbar fixed-top">
-    <div class="container-fluid px-4">
-        <a href="{% url 'menu_list' %}"
-           class="text-dark text-decoration-none">
-            <i class="bi bi-arrow-left me-2"></i>
+
+/* =========================================================
+   HEADER BUTTON
+========================================================= */
+
+.back-menu-btn {
+    background: #fff;
+    color: #222;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .2s ease;
+}
+
+.back-menu-btn:hover {
+    background: #222;
+    color: #fff;
+}
+
+
+/* =========================================================
+   FORM CARD
+========================================================= */
+
+.form-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .08);
+    padding: 30px;
+}
+
+.form-card-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 5px;
+}
+
+.form-card-subtitle {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.form-label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 7px;
+}
+
+.form-control,
+.form-select {
+    min-height: 46px;
+    border-color: #ddd;
+    border-radius: 8px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #b8b63b;
+    box-shadow: 0 0 0 3px rgba(184, 182, 59, .15);
+}
+
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.field-error {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.non-field-error {
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   IMAGE PREVIEW
+========================================================= */
+
+.image-preview-container {
+    width: 100%;
+    min-height: 220px;
+    border: 1px dashed #ccc;
+    border-radius: 12px;
+    background: #f8f8f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.image-preview-placeholder {
+    text-align: center;
+    color: #999;
+}
+
+.image-preview-placeholder i {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.preview {
+    width: 100%;
+    height: 220px;
+    border-radius: 12px;
+    object-fit: cover;
+    display: none;
+}
+
+
+/* =========================================================
+   AVAILABILITY
+========================================================= */
+
+.availability-box {
+    background: #fafaf2;
+    border: 1px solid #e7e6c4;
+    border-radius: 10px;
+    padding: 15px 18px;
+}
+
+.form-check-input {
+    width: 2.5em;
+    height: 1.25em;
+    cursor: pointer;
+}
+
+.form-check-input:checked {
+    background-color: #b8b63b;
+    border-color: #b8b63b;
+}
+
+.form-check-label {
+    font-weight: 600;
+    margin-left: 5px;
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   FORM BUTTONS
+========================================================= */
+
+.form-actions {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 10px;
+}
+
+.cancel-btn {
+    background: #6c757d;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cancel-btn:hover {
+    background: #5c636a;
+    color: #fff;
+}
+
+.add-menu-btn {
+    background: #b8b63b;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.add-menu-btn:hover {
+    background: #9f9d2d;
+    color: #fff;
+}
+
+
+/* =========================================================
+   SECTION TITLE
+========================================================= */
+
+.form-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 18px;
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="add-menu-page">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="add-menu-header">
+
+        <div>
+
+            <h2 class="add-menu-title">
+
+                Add New Menu Item
+
+            </h2>
+
+            <p class="add-menu-subtitle">
+
+                Add a new food item to your restaurant menu.
+
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'menu_list' %}"
+            class="back-menu-btn"
+        >
+
+            <i class="bi bi-arrow-left"></i>
+
             Back to Menu
-        </a>
 
-        <strong> Hungry Restaurant</strong>
+        </a>
 
     </div>
 
-</nav>
 
 
-<div class="container page">
+    <!-- =====================================================
+         FORM CARD
+    ====================================================== -->
 
-    <div class="row justify-content-center">
-
-        <div class="col-xl-9">
-
-            <div class="form-card">
-
-                <h3 class="form-title mb-1">
-
-                    <i class="bi bi-plus-circle"></i>
-
-                    Add New Menu Item
-
-                </h3>
-
-                <p class="text-muted mb-4">
-
-                    Add a new food item to your restaurant menu.
-
-                </p>
+    <div class="form-card">
 
 
-                <form method="POST"
-                      enctype="multipart/form-data">
-                    {% csrf_token %}
+        <div class="form-card-title">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            Menu Information
+
+        </div>
+
+
+        <p class="form-card-subtitle">
+
+            Enter the details of the food item below.
+
+        </p>
+
+
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            {% csrf_token %}
+
+
+
+            <!-- =================================================
+                 NON FIELD ERRORS
+            ================================================== -->
+
+            {% if form.non_field_errors %}
+
+                <div class="non-field-error">
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
 
                     {{ form.non_field_errors }}
 
+                </div>
 
-                    <div class="row g-4">
+            {% endif %}
 
 
-                        <div class="col-md-6">
 
-                            <label class="form-label">
-                                Restaurant
-                            </label>
+            <div class="row g-4">
 
-                            {{ form.restaurant }}
+
+                <!-- =================================================
+                     RESTAURANT
+                ================================================== -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+
+                        Restaurant
+
+                    </label>
+
+                    {{ form.restaurant }}
+
+                    {% if form.restaurant.errors %}
+
+                        <div class="field-error">
 
                             {{ form.restaurant.errors }}
 
                         </div>
 
+                    {% endif %}
 
-                        <div class="col-md-6">
+                </div>
 
-                            <label class="form-label">
-                                Category
-                            </label>
-                            {{ form.category }}
+
+
+                <!-- =================================================
+                     CATEGORY
+                ================================================== -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+
+                        Category
+
+                    </label>
+
+                    {{ form.category }}
+
+                    {% if form.category.errors %}
+
+                        <div class="field-error">
+
                             {{ form.category.errors }}
+
                         </div>
 
+                    {% endif %}
 
-                        <div class="col-md-8">
+                </div>
 
-                            <label class="form-label">
-                                Dish Name
-                            </label>
 
-                            {{ form.dish_name }}
+
+                <!-- =================================================
+                     DISH NAME
+                ================================================== -->
+
+                <div class="col-md-8">
+
+                    <label class="form-label">
+
+                        Dish Name
+
+                    </label>
+
+                    {{ form.dish_name }}
+
+                    {% if form.dish_name.errors %}
+
+                        <div class="field-error">
 
                             {{ form.dish_name.errors }}
 
                         </div>
 
+                    {% endif %}
 
-                        <div class="col-md-4">
+                </div>
 
-                            <label class="form-label">
-                                Price
-                            </label>
 
-                            {{ form.dish_price }}
+
+                <!-- =================================================
+                     PRICE
+                ================================================== -->
+
+                <div class="col-md-4">
+
+                    <label class="form-label">
+
+                        Price
+
+                    </label>
+
+                    {{ form.dish_price }}
+
+                    {% if form.dish_price.errors %}
+
+                        <div class="field-error">
 
                             {{ form.dish_price.errors }}
 
                         </div>
 
+                    {% endif %}
 
-                        <div class="col-12">
+                </div>
 
-                            <label class="form-label">
-                                Dish Details
-                            </label>
 
-                            {{ form.dish_details }}
+
+                <!-- =================================================
+                     DISH DETAILS
+                ================================================== -->
+
+                <div class="col-12">
+
+                    <label class="form-label">
+
+                        Dish Details
+
+                    </label>
+
+                    {{ form.dish_details }}
+
+                    {% if form.dish_details.errors %}
+
+                        <div class="field-error">
 
                             {{ form.dish_details.errors }}
 
                         </div>
 
+                    {% endif %}
 
-                        <div class="col-md-6">
+                </div>
 
-                            <label class="form-label">
-                                Dish Image
-                            </label>
 
-                            {{ form.dish_image }}
+
+                <!-- =================================================
+                     DISH IMAGE
+                ================================================== -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+
+                        Dish Image
+
+                    </label>
+
+                    {{ form.dish_image }}
+
+                    {% if form.dish_image.errors %}
+
+                        <div class="field-error">
 
                             {{ form.dish_image.errors }}
 
                         </div>
 
+                    {% endif %}
 
-                        <div class="col-md-6">
+                </div>
 
-                            <label class="form-label">
-                                Image Preview
+
+
+                <!-- =================================================
+                     IMAGE PREVIEW
+                ================================================== -->
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+
+                        Image Preview
+
+                    </label>
+
+
+                    <div
+                        class="image-preview-container"
+                        id="previewContainer"
+                    >
+
+                        <div
+                            class="image-preview-placeholder"
+                            id="previewPlaceholder"
+                        >
+
+                            <i class="bi bi-image"></i>
+
+                            <span>
+                                Image preview will appear here
+                            </span>
+
+                        </div>
+
+
+                        <img
+                            id="preview"
+                            class="preview"
+                            alt="Food Preview"
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     AVAILABILITY
+                ================================================== -->
+
+                <div class="col-12">
+
+                    <div class="availability-box">
+
+                        <div class="form-check form-switch">
+
+                            {{ form.is_available }}
+
+                            <label
+                                class="form-check-label"
+                                for="{{ form.is_available.id_for_label }}"
+                            >
+
+                                Food Available
+
                             </label>
 
-                            <img
-                                id="preview"
-                                class="preview"
-                                alt="Food Preview">
-
                         </div>
-
-
-                        <div class="col-12">
-
-                            <div class="form-check form-switch">
-
-                                {{ form.is_available }}
-
-                                <label class="form-check-label">
-
-                                    Food Available
-
-                                </label>
-
-                            </div>
-
-                        </div>
-
 
                     </div>
 
+                </div>
 
-                    <div class="mt-4">
-
-                        <a
-                            href="{% url 'menu_list' %}"
-                            class="btn btn-secondary">
-
-                            Cancel
-
-                        </a>
-
-                        <button
-                            type="submit"
-                            class="btn save-btn px-4">
-
-                            <i class="bi bi-check-lg"></i>
-
-                            Add Menu
-
-                        </button>
-
-                    </div>
-
-                </form>
 
             </div>
 
-        </div>
+
+
+            <!-- =====================================================
+                 FORM ACTIONS
+            ====================================================== -->
+
+            <div class="form-actions">
+
+
+                <a
+                    href="{% url 'menu_list' %}"
+                    class="cancel-btn"
+                >
+
+                    <i class="bi bi-x-lg me-1"></i>
+
+                    Cancel
+
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="add-menu-btn"
+                >
+
+                    <i class="bi bi-check-lg"></i>
+
+                    Add Menu
+
+                </button>
+
+
+            </div>
+
+
+        </form>
 
     </div>
 
 </div>
 
+{% endblock %}
+
+
+
+{% block extra_js %}
 
 <script>
 
+/* =========================================================
+   IMAGE PREVIEW
+========================================================= */
+
 const imageInput =
-    document.querySelector('input[type="file"]');
+    document.querySelector(
+        'input[type="file"]'
+    );
 
 const preview =
-    document.getElementById("preview");
+    document.getElementById(
+        "preview"
+    );
+
+const previewPlaceholder =
+    document.getElementById(
+        "previewPlaceholder"
+    );
+
 
 if (imageInput) {
 
@@ -288,14 +697,50 @@ if (imageInput) {
         "change",
         function () {
 
-            const file = this.files[0];
+            const file =
+                this.files[0];
+
 
             if (file) {
 
+                /*
+                 * Only preview image files.
+                 */
+
+                if (
+                    !file.type.startsWith(
+                        "image/"
+                    )
+                ) {
+
+                    preview.style.display =
+                        "none";
+
+                    previewPlaceholder.style.display =
+                        "block";
+
+                    return;
+
+                }
+
+
                 preview.src =
-                    URL.createObjectURL(file);
+                    URL.createObjectURL(
+                        file
+                    );
 
                 preview.style.display =
+                    "block";
+
+                previewPlaceholder.style.display =
+                    "none";
+
+            } else {
+
+                preview.style.display =
+                    "none";
+
+                previewPlaceholder.style.display =
                     "block";
 
             }
@@ -307,5 +752,4 @@ if (imageInput) {
 
 </script>
 
-</body>
-</html>
+{% endblock %}

@@ -19,114 +19,215 @@
 </head>
 <body>
 
-     <!-- NAVBAR -->
+<!-- ================= NAVBAR ================= -->
 <nav class="navbar navbar-expand-lg navbar-light fixed-top">
     <div class="container">
-        <!-- Logo -->
-        <a class="navbar-brand"href="{% url 'home' %}">
-                <img src="{% static 'images/logo.png' %}" height="42" width="42" alt="Hungry Restaurant Logo" class="brand-logo">
-            <span>Hungry<span class="brand-highlight">Restaurant</span>
-            </span>
 
+        <!-- LOGO -->
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <img
+                src="{% static 'images/logo.png' %}"
+                height="42"
+                width="42"
+                alt="Hungry Restaurant Logo"
+                class="brand-logo"
+            >
+
+            <span>
+                Hungry<span class="brand-highlight">Restaurant</span>
+            </span>
         </a>
 
 
-        <!-- Mobile Button -->
+        <!-- MOBILE TOGGLE -->
         <button
             class="navbar-toggler"
             type="button"
             data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar">
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+
             <span class="navbar-toggler-icon"></span>
         </button>
 
 
-        <!-- Navigation -->
-        <div
-            class="collapse navbar-collapse"
-            id="mainNavbar">
-            <ul class="navbar-nav mx-auto">
+        <!-- NAVBAR CONTENT -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <!-- CENTER NAVIGATION -->
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
 
                 <li class="nav-item">
-                    <a class="nav-link active" href="{% url 'home' %}">Home</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#categories"> Categories</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#foods">Menu </a>
-                </li>
-                
-                  <li class="nav-item">
-                    <a class="nav-link" href="#reviews"> Reviews</a>
+                    <a
+                        class="nav-link active"
+                        href="{% url 'home' %}">
+                        Home
+                    </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'about_restaurant' %}"> About</a>
+                    <a
+                        class="nav-link"
+                        href="#categories">
+                        Categories
+                    </a>
                 </li>
-                <li>
-                <a href="{% url 'notification_list' %}" class="nav-link-custom">
-                <i class="bi bi-bell"></i>Notifications</a>
+
+                <li class="nav-item">
+                    <a
+                        class="nav-link"
+                        href="#foods">
+                        Menu
+                    </a>
                 </li>
+
+                <li class="nav-item">
+                    <a
+                        class="nav-link"
+                        href="#reviews">
+                        Reviews
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a
+                        class="nav-link"
+                        href="{% url 'about_restaurant' %}">
+                        About
+                    </a>
+                </li>
+
             </ul>
 
-            <!-- Right Navigation -->
 
-     <div class="nav-actions">
-    {% if request.user.is_authenticated %}
-        <!-- Cart -->
-        <a href="{% url 'cart' %}"
-            class="cart-btn"
-            title="My Cart">
-            <i class="bi bi-cart3"></i>
-            <span class="cart-count">
-                {{ cart_count|default:"0" }}
-            </span>
-        </a>
+            <!-- RIGHT SIDE ACTIONS -->
+            <div class="nav-actions">
+                {% if request.user.is_authenticated %}
 
-                {% comment %}  profile  {% endcomment %}
+                    <!-- NOTIFICATION -->
+                    <a
+                        href="{% url 'notification_list' %}"
+                        class="icon-btn notification-btn"
+                        title="Notifications">
+                        <i class="bi bi-bell-fill"></i>
+                        {% if unread_notifications > 0 %}
+                            <span class="notification-count">
+                                {{ unread_notifications }}
+                            </span>
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- CART -->
+                    <a
+                        href="{% url 'cart' %}"
+                        class="icon-btn cart-btn"
+                        title="My Cart">
+
+                        <i class="bi bi-cart3"></i>
+
+                        <span class="cart-count">
+                            {{ cart_count|default:"0" }}
+                        </span>
+
+                    </a>
+
+
+                    <!-- PROFILE DROPDOWN -->
                     <div class="dropdown">
+
                         <button
                             class="profile-btn dropdown-toggle"
-                            data-bs-toggle="dropdown">
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
                             <i class="bi bi-person-circle"></i>
+
                             {{ request.user.first_name|default:request.user.username }}
+
                         </button>
 
+
                         <ul class="dropdown-menu dropdown-menu-end">
+
+                            <!-- PROFILE -->
                             <li>
-                                <a class="dropdown-item" href="{% url 'profile' %}">
-                                    <i class="bi bi-person me-2"></i>My Profile </a>
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'profile' %}">
+
+                                    <i class="bi bi-person me-2"></i>
+                                    My Profile
+
+                                </a>
                             </li>
 
 
+                            <!-- ORDERS -->
                             <li>
-                                <a class="dropdown-item"href="{% url 'my_orders' %}">
-                                    <i class="bi bi-bag me-2"></i>My Orders </a>
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'my_orders' %}">
+
+                                    <i class="bi bi-bag me-2"></i>
+                                    My Orders
+
+                                </a>
                             </li>
+
 
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
 
+
+                            <!-- LOGOUT -->
                             <li>
-                                <a class="dropdown-item text-danger" href="{% url 'logout' %}">
-                                    <i class="bi bi-box-arrow-right me-2"></i> Logout  </a>
+                                <a
+                                    class="dropdown-item text-danger"
+                                    href="{% url 'logout' %}">
+
+                                    <i class="bi bi-box-arrow-right me-2"></i>
+                                    Logout
+
+                                </a>
                             </li>
+
                         </ul>
+
                     </div>
 
+
                 {% else %}
-                    <a href="{% url 'login' %}" class="login-btn"> Login</a>
-                    <a href="{% url 'register' %}" class="register-btn">Register </a>
+
+                    <!-- LOGIN -->
+                    <a
+                        href="{% url 'login' %}"
+                        class="login-btn">
+                        Login
+                    </a>
+
+
+                    <!-- REGISTER -->
+                    <a
+                        href="{% url 'register' %}"
+                        class="register-btn">
+                        Register
+                    </a>
+
                 {% endif %}
+
             </div>
+
         </div>
+
     </div>
 </nav>
-
+<!-- ================= END NAVBAR ================= -->
 
 
 <!-- =====================================================
@@ -685,10 +786,7 @@
                         <!-- ================= CUSTOMER ================= -->
 
                         <div class="review-user">
-
-
                             <!-- Avatar -->
-
                             <div class="review-avatar">
 
                                 {% if review.customer.user.first_name %}
@@ -744,24 +842,18 @@
                         <!-- ================= FOOD NAME ================= -->
 
                         <div class="review-food">
-
-                            <i class="bi bi-egg-fried"></i>
-
+                            {% comment %} <i class="bi bi-egg-fried"></i> {% endcomment %}
                             {{ review.menu.dish_name }}
 
                         </div>
-
-
                     </div>
-
-
                 </div>
 
 
             {% empty %}
 
 
-                <!-- ================= NO REVIEWS ================= -->
+                <!-- ================= REVIEWS ================= -->
 
                 <div class="col-12">
 
@@ -835,9 +927,7 @@
 
 
 
-<!-- 
-     FOOTER
- -->
+<!--  FOOTER-->
 
 <footer class="footer">
     <div class="container">

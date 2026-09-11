@@ -64,11 +64,16 @@ def dashboard(request):
     # Only delivered orders
     # =====================================================
 
-    revenue = Order.objects.filter(
-        order_status="Delivered"
-    ).aggregate(
-        total=Sum("total_price")
-    )["total"] or 0
+    revenue = (
+        Order.objects
+        .filter(
+            order_status="Delivered"
+        )
+        .aggregate(
+            total=Sum("total_price")
+        )["total"]
+        or 0
+    )
 
 
     # =====================================================
@@ -107,32 +112,34 @@ def dashboard(request):
     # RECENT ACTIVE ORDERS
     # =====================================================
 
-    recent_orders = Order.objects.filter(
-        order_status__in=[
-            "Pending",
-            "Preparing",
-            "Ready",
-            "Out for Delivery",
-        ]
-    ).select_related(
-        "customer",
-        "customer__user"
-    ).order_by(
-        "-order_date"
-    )[:5]
+    recent_orders = (
+        Order.objects
+        .filter(
+            order_status__in=[
+                "Pending",
+                "Preparing",
+                "Ready",
+                "Out for Delivery",
+            ]
+        )
+        .select_related(
+            "customer",
+            "customer__user"
+        )
+        .prefetch_related(
+            "items",
+            "items__menu"
+        )
+        .order_by(
+            "-order_date"
+        )[:5]
+    )
 
 
     # =====================================================
     # MONTHLY SALES DATA
-    # =====================================================
     #
     # Only DELIVERED orders are counted as sales.
-    #
-    # Example:
-    #
-    # January 2026  -> Rs. 25,000
-    # February 2026 -> Rs. 32,000
-    # March 2026    -> Rs. 41,000
     #
     # =====================================================
 
@@ -362,29 +369,37 @@ def dashboard(request):
     context = {
 
         # -------------------------------------------------
-        # EXISTING DASHBOARD DATA
+        # DASHBOARD DATA
         # -------------------------------------------------
 
-        "today_orders": today_orders,
+        "today_orders":
+            today_orders,
 
-        "revenue": revenue,
+        "revenue":
+            revenue,
 
-        "total_orders": total_orders,
+        "total_orders":
+            total_orders,
 
-        "pending_orders": pending_orders,
+        "pending_orders":
+            pending_orders,
 
-        "total_customers": total_customers,
+        "total_customers":
+            total_customers,
 
-        "total_menu": total_menu,
+        "total_menu":
+            total_menu,
 
-        "recent_orders": recent_orders,
+        "recent_orders":
+            recent_orders,
 
 
         # -------------------------------------------------
         # MATPLOTLIB SALES CHART
         # -------------------------------------------------
 
-        "sales_chart": sales_chart,
+        "sales_chart":
+            sales_chart,
 
     }
 
@@ -397,4 +412,98 @@ def dashboard(request):
         request,
         "dashboard/home.html",
         context
+    )
+
+
+# =========================================================
+# ADMIN ORDER MANAGEMENT
+# =========================================================
+
+@login_required(login_url="login")
+def admin_orders(request):
+
+    # =====================================================
+    # ADMIN CHECK
+    # =====================================================
+
+    customer = Customer.objects.filter(
+        user=request.user
+    ).first()
+
+    if not customer or customer.role != "admin":
+        return redirect("home")
+
+
+    # =====================================================
+    # CURRENT ACTIVE ORDERS
+    #
+    # These orders are still being processed.
+    # =====================================================
+
+    current_orders = (
+        Order.objects
+        .filter(
+            order_status__in=[
+                "Pending",
+                "Preparing",
+                "Ready",
+                "Out for Delivery",
+            ]
+        )
+        .select_related(
+            "customer",
+            "customer__user",
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+        )
+        .order_by(
+            "-order_date"
+        )
+    )
+
+
+    # =====================================================
+    # ORDER HISTORY
+    #
+    # Delivered and cancelled orders.
+    # =====================================================
+
+    history_orders = (
+        Order.objects
+        .filter(
+            order_status__in=[
+                "Delivered",
+                "Cancelled",
+            ]
+        )
+        .select_related(
+            "customer",
+            "customer__user",
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+        )
+        .order_by(
+            "-order_date"
+        )
+    )
+
+
+    # =====================================================
+    # RENDER ADMIN ORDER PAGE
+    # =====================================================
+
+    return render(
+        request,
+        "dashboard/orders.html",
+        {
+            "current_orders":
+                current_orders,
+
+            "history_orders":
+                history_orders,
+        }
     )

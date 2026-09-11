@@ -80,6 +80,178 @@ def invoice_list(request):
 
 
 # =========================================================
+# VIEW INVOICE
+# =========================================================
+
+@login_required(login_url="login")
+def view_invoice(request, invoice_id):
+
+    # =====================================================
+    # GET LOGGED-IN CUSTOMER PROFILE
+    # =====================================================
+
+    customer = Customer.objects.filter(
+        user=request.user
+    ).first()
+
+    if not customer:
+        return redirect("home")
+
+
+    # =====================================================
+    # GET INVOICE
+    # =====================================================
+
+    invoice = get_object_or_404(
+        Invoice.objects.select_related(
+            "order",
+            "order__customer",
+            "order__customer__user",
+        ).prefetch_related(
+            "order__items",
+            "order__items__menu",
+        ),
+        id=invoice_id,
+    )
+
+    order = invoice.order
+
+
+    # =====================================================
+    # CUSTOMER SECURITY
+    # =====================================================
+
+    if customer.role == "customer":
+
+        # Customer can view only their own invoice
+        if order.customer_id != customer.id:
+
+            messages.error(
+                request,
+                "You are not authorized to view this invoice."
+            )
+
+            return redirect("my_orders")
+
+
+        # Invoice can be viewed only after payment
+        if order.payment_status != "Paid":
+
+            messages.warning(
+                request,
+                "Invoice is available only after payment is completed."
+            )
+
+            return redirect("my_orders")
+
+
+    # =====================================================
+    # RESTAURANT ADMIN
+    # =====================================================
+
+    elif customer.role == "admin":
+
+        # Restaurant admin can view invoices
+        pass
+
+
+    # =====================================================
+    # INVALID ROLE
+    # =====================================================
+
+    else:
+
+        return redirect("home")
+
+
+    # =====================================================
+    # CUSTOMER NAME
+    # =====================================================
+
+    customer_name = (
+        f"{order.customer.user.first_name} "
+        f"{order.customer.user.last_name}"
+    ).strip()
+
+    if not customer_name:
+        customer_name = order.customer.user.username
+
+
+    # =====================================================
+    # CALCULATE ITEMS
+    # =====================================================
+
+    items = order.items.all()
+
+    subtotal = 0
+
+    invoice_items = []
+
+    for index, item in enumerate(items, start=1):
+
+        item_total = (
+            item.price *
+            item.quantity
+        )
+
+        subtotal += item_total
+
+        invoice_items.append({
+            "number": index,
+            "name": item.menu.dish_name,
+            "quantity": item.quantity,
+            "price": item.price,
+            "total": item_total,
+        })
+
+
+    # =====================================================
+    # TOTALS
+    # =====================================================
+
+    delivery_charge = 0
+
+    discount = 0
+
+    grand_total = order.total_price
+
+
+    # =====================================================
+    # CONTEXT
+    # =====================================================
+
+    context = {
+
+        "invoice": invoice,
+
+        "order": order,
+
+        "customer_name": customer_name,
+
+        "invoice_items": invoice_items,
+
+        "subtotal": subtotal,
+
+        "delivery_charge": delivery_charge,
+
+        "discount": discount,
+
+        "grand_total": grand_total,
+    }
+
+
+    # =====================================================
+    # RENDER INVOICE
+    # =====================================================
+
+    return render(
+        request,
+        "invoices/view_invoice.html",
+        context
+    )
+
+
+# =========================================================
 # DOWNLOAD RESTAURANT BILL / INVOICE
 # =========================================================
 
@@ -142,6 +314,11 @@ def download_invoice(request, invoice_id):
 
         pass
 
+
+    # =====================================================
+    # INVALID ROLE
+    # =====================================================
+
     else:
 
         return redirect("home")
@@ -175,7 +352,6 @@ def download_invoice(request, invoice_id):
         title=f"{invoice.invoice_number} - Hungry Restaurant",
 
         author="Hungry Restaurant",
-
     )
 
 
@@ -201,7 +377,6 @@ def download_invoice(request, invoice_id):
         alignment=TA_CENTER,
 
         textColor=colors.HexColor("#111111"),
-
     )
 
 
@@ -220,7 +395,6 @@ def download_invoice(request, invoice_id):
         alignment=TA_CENTER,
 
         textColor=colors.HexColor("#666666"),
-
     )
 
 
@@ -239,7 +413,6 @@ def download_invoice(request, invoice_id):
         alignment=TA_CENTER,
 
         textColor=colors.HexColor("#198754"),
-
     )
 
 
@@ -254,7 +427,6 @@ def download_invoice(request, invoice_id):
         fontSize=8.5,
 
         leading=11,
-
     )
 
 
@@ -267,7 +439,6 @@ def download_invoice(request, invoice_id):
         fontSize=8,
 
         textColor=colors.HexColor("#666666"),
-
     )
 
 
@@ -278,7 +449,6 @@ def download_invoice(request, invoice_id):
         parent=normal,
 
         alignment=TA_CENTER,
-
     )
 
 
@@ -289,7 +459,6 @@ def download_invoice(request, invoice_id):
         parent=normal,
 
         alignment=TA_RIGHT,
-
     )
 
 
@@ -300,7 +469,6 @@ def download_invoice(request, invoice_id):
         parent=normal,
 
         fontName="Helvetica-Bold",
-
     )
 
 
@@ -319,7 +487,6 @@ def download_invoice(request, invoice_id):
         alignment=TA_RIGHT,
 
         textColor=colors.HexColor("#198754"),
-
     )
 
 
@@ -466,7 +633,6 @@ def download_invoice(request, invoice_id):
             28 * mm,
             52 * mm,
         ],
-
     )
 
 
@@ -574,7 +740,6 @@ def download_invoice(request, invoice_id):
                 f"Phone: {order.phone or '-'}",
 
                 normal
-
             ),
 
             Paragraph(
@@ -582,7 +747,6 @@ def download_invoice(request, invoice_id):
                 order.delivery_address or "-",
 
                 normal
-
             ),
 
         ],
@@ -598,7 +762,6 @@ def download_invoice(request, invoice_id):
             80 * mm,
             80 * mm,
         ],
-
     )
 
 
@@ -697,13 +860,18 @@ def download_invoice(request, invoice_id):
 
 
     for index, item in enumerate(
+
         order.items.all(),
+
         start=1
+
     ):
 
         item_total = (
+
             item.price *
             item.quantity
+
         )
 
 
@@ -753,7 +921,6 @@ def download_invoice(request, invoice_id):
         ],
 
         repeatRows=1,
-
     )
 
 
@@ -899,7 +1066,6 @@ def download_invoice(request, invoice_id):
         ],
 
         hAlign="RIGHT",
-
     )
 
 
@@ -992,7 +1158,6 @@ def download_invoice(request, invoice_id):
             35 * mm,
             45 * mm,
         ],
-
     )
 
 
@@ -1168,7 +1333,6 @@ def download_invoice(request, invoice_id):
         pdf,
 
         content_type="application/pdf"
-
     )
 
 
@@ -1181,4 +1345,3 @@ def download_invoice(request, invoice_id):
 
 
     return response
-

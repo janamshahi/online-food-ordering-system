@@ -1,0 +1,844 @@
+{% extends "dashboard/base.html" %}
+
+{% load static %}
+
+
+{% block title %}
+    View Monthly Report | Hungry Restaurant
+{% endblock %}
+
+
+{% block navbar_title %}
+    Monthly Sales Report
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================================
+       PAGE HEADER
+    ===================================================== */
+
+    .report-header {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 24px;
+        border: 1px solid #e5e5d8;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .report-header h2 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 6px;
+    }
+
+    .report-header p {
+        margin: 0;
+        color: #777777;
+        font-size: 14px;
+    }
+
+
+    /* =====================================================
+       ACTION BUTTONS
+    ===================================================== */
+
+    .report-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-download {
+        background: #b8b63b;
+        color: #ffffff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 9px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .btn-download:hover {
+        background: #9f9d2f;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .btn-back {
+        background: #f1f1e7;
+        color: #4f4f1f;
+        border: 1px solid #d9d75f;
+        padding: 10px 18px;
+        border-radius: 9px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background: #d9d75f;
+        color: #333333;
+    }
+
+
+    /* =====================================================
+       SUMMARY CARDS
+    ===================================================== */
+
+    .summary-card {
+        background: #ffffff;
+        border: 1px solid #e5e5d8;
+        border-radius: 15px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .summary-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #f0f0d9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+
+    .summary-icon i {
+        font-size: 22px;
+        color: #4f4f1f;
+    }
+
+    .summary-label {
+        font-size: 13px;
+        color: #777777;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-size: 25px;
+        font-weight: 700;
+        color: #333333;
+    }
+
+
+    /* =====================================================
+       REPORT INFORMATION
+    ===================================================== */
+
+    .info-card {
+        background: #ffffff;
+        border: 1px solid #e5e5d8;
+        border-radius: 15px;
+        padding: 22px;
+        margin-top: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .info-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 18px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #777777;
+        font-size: 14px;
+    }
+
+    .info-value {
+        color: #333333;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+
+    /* =====================================================
+       ORDERS TABLE
+    ===================================================== */
+
+    .orders-card {
+        background: #ffffff;
+        border: 1px solid #e5e5d8;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .orders-title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #333333;
+        margin-bottom: 18px;
+    }
+
+    .table-responsive {
+        border-radius: 10px;
+        overflow-x: auto;
+    }
+
+    .orders-table {
+        width: 100%;
+        min-width: 750px;
+        margin-bottom: 0;
+        border-collapse: collapse;
+    }
+
+    .orders-table thead th {
+        background: #4f4f1f;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 14px 12px;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .orders-table thead th i {
+        color: #d9d75f;
+        margin-right: 5px;
+    }
+
+    .orders-table tbody td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #eeeeee;
+        color: #555555;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .orders-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .orders-table tbody tr:hover {
+        background: #fafaf3;
+    }
+
+
+    /* =====================================================
+       ORDER ID
+    ===================================================== */
+
+    .order-id {
+        font-weight: 700;
+        color: #4f4f1f;
+    }
+
+
+    /* =====================================================
+       CUSTOMER
+    ===================================================== */
+
+    .customer-name {
+        font-weight: 600;
+        color: #333333;
+    }
+
+    .customer-username {
+        display: block;
+        font-size: 11px;
+        color: #999999;
+        margin-top: 2px;
+    }
+
+
+    /* =====================================================
+       PAYMENT BADGE
+    ===================================================== */
+
+    .payment-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #f0f0d9;
+        color: #4f4f1f;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+
+    /* =====================================================
+       AMOUNT
+    ===================================================== */
+
+    .amount {
+        font-weight: 700;
+        color: #333333;
+        white-space: nowrap;
+    }
+
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+        color: #777777;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #d9d75f;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h5 {
+        color: #444444;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+
+    /* =====================================================
+       MOBILE RESPONSIVE
+    ===================================================== */
+
+    @media (max-width: 768px) {
+
+        .report-header {
+            padding: 18px;
+        }
+
+        .report-header h2 {
+            font-size: 21px;
+        }
+
+        .report-actions {
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .btn-download,
+        .btn-back {
+            flex: 1;
+            text-align: center;
+        }
+
+        .summary-card {
+            padding: 18px;
+        }
+
+        .summary-value {
+            font-size: 21px;
+        }
+
+        .info-card,
+        .orders-card {
+            padding: 17px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<!-- =====================================================
+     PAGE HEADER
+===================================================== -->
+
+<div class="report-header">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-7">
+
+            <h2>
+                <i class="bi bi-bar-chart-line-fill"
+                   style="color:#b8b63b;"></i>
+
+                Monthly Sales Report
+            </h2>
+
+            <p>
+                Detailed sales information for
+                <strong>
+                    {{ report.month }}/{{ report.year }}
+                </strong>
+            </p>
+
+        </div>
+
+
+        <div class="col-lg-5">
+
+            <div class="report-actions justify-content-lg-end">
+
+                <!-- BACK -->
+
+                <a href="{% url 'monthly_reports' %}"
+                   class="btn-back">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Reports
+
+                </a>
+
+
+                <!-- DOWNLOAD -->
+
+                <a href="{% url 'download_monthly_report' report.year report.month %}"
+                   class="btn-download">
+
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                    Download PDF
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     SUMMARY CARDS
+===================================================== -->
+
+<div class="row g-4">
+
+
+    <!-- TOTAL ORDERS -->
+
+    <div class="col-md-6 col-xl-4">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+
+                <i class="bi bi-cart-check-fill"></i>
+
+            </div>
+
+            <div class="summary-label">
+                Total Delivered Orders
+            </div>
+
+            <div class="summary-value">
+
+                {{ report.total_orders }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TOTAL SALES -->
+
+    <div class="col-md-6 col-xl-4">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+
+                <i class="bi bi-currency-rupee"></i>
+
+            </div>
+
+            <div class="summary-label">
+                Total Sales
+            </div>
+
+            <div class="summary-value">
+
+                Rs. {{ report.total_sales|floatformat:2 }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- REPORT PERIOD -->
+
+    <div class="col-md-12 col-xl-4">
+
+        <div class="summary-card">
+
+            <div class="summary-icon">
+
+                <i class="bi bi-calendar3"></i>
+
+            </div>
+
+            <div class="summary-label">
+                Report Period
+            </div>
+
+            <div class="summary-value">
+
+                {{ report.month }}/{{ report.year }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     REPORT INFORMATION
+===================================================== -->
+
+<div class="info-card">
+
+    <div class="info-title">
+
+        <i class="bi bi-info-circle-fill"
+           style="color:#b8b63b;"></i>
+
+        Report Information
+
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Report Month
+                </span>
+
+                <span class="info-value">
+                    {{ report.month }}/{{ report.year }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Total Orders
+                </span>
+
+                <span class="info-value">
+                    {{ report.total_orders }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Total Sales
+                </span>
+
+                <span class="info-value">
+                    Rs. {{ report.total_sales|floatformat:2 }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6">
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Generated On
+                </span>
+
+                <span class="info-value">
+
+                    {% if report.generated_at %}
+                        {{ report.generated_at|date:"d M Y, h:i A" }}
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     DELIVERED ORDERS
+===================================================== -->
+
+<div class="orders-card">
+
+    <div class="orders-title">
+
+        <i class="bi bi-receipt-cutoff"
+           style="color:#b8b63b;"></i>
+
+        Delivered Orders
+
+    </div>
+
+
+    {% if orders %}
+
+        <div class="table-responsive">
+
+            <table class="orders-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            <i class="bi bi-hash"></i>
+                            Order
+                        </th>
+
+                        <th>
+                            <i class="bi bi-person-fill"></i>
+                            Customer
+                        </th>
+
+                        <th>
+                            <i class="bi bi-calendar-event"></i>
+                            Date
+                        </th>
+
+                        <th>
+                            <i class="bi bi-credit-card-fill"></i>
+                            Payment
+                        </th>
+
+                        <th class="text-end">
+                            <i class="bi bi-currency-rupee"></i>
+                            Amount
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+
+                        <!-- ORDER -->
+
+                        <td>
+
+                            <span class="order-id">
+                                #{{ order.id }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- CUSTOMER -->
+
+                        <td>
+
+                            <span class="customer-name">
+
+                                {% if order.customer.user.first_name or order.customer.user.last_name %}
+
+                                    {{ order.customer.user.first_name }}
+                                    {{ order.customer.user.last_name }}
+
+                                {% else %}
+
+                                    {{ order.customer.user.username }}
+
+                                {% endif %}
+
+                            </span>
+
+                            <span class="customer-username">
+
+                                @{{ order.customer.user.username }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- DATE -->
+
+                        <td>
+
+                            {% if order.order_date %}
+
+                                {{ order.order_date|date:"d M Y" }}
+
+                                <small class="d-block text-muted">
+
+                                    {{ order.order_date|date:"h:i A" }}
+
+                                </small>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- PAYMENT -->
+
+                        <td>
+
+                            <span class="payment-badge">
+
+                                {% if order.get_payment_method_display %}
+
+                                    {{ order.get_payment_method_display }}
+
+                                {% else %}
+
+                                    {{ order.payment_method|default:"N/A" }}
+
+                                {% endif %}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- AMOUNT -->
+
+                        <td class="text-end">
+
+                            <span class="amount">
+
+                                Rs. {{ order.total_price|floatformat:2 }}
+
+                            </span>
+
+                        </td>
+
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-receipt"></i>
+
+            <h5>
+                No Delivered Orders
+            </h5>
+
+            <p>
+                There are no delivered orders recorded for this month.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script>
+
+    /*
+    =====================================================
+    SIMPLE PAGE ENHANCEMENT
+    =====================================================
+    */
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const tableRows = document.querySelectorAll(
+            ".orders-table tbody tr"
+        );
+
+        tableRows.forEach(function (row) {
+
+            row.addEventListener("mouseenter", function () {
+                row.style.transition = "background 0.2s ease";
+            });
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

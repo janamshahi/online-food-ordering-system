@@ -44,12 +44,15 @@ def checkout(request):
 
     if request.method == "GET":
 
-        cart_items = Cart.objects.filter(
-            customer=customer
-        ).select_related(
-            "menu"
+        cart_items = (
+            Cart.objects
+            .filter(
+                customer=customer
+            )
+            .select_related(
+                "menu"
+            )
         )
-
 
         if not cart_items.exists():
 
@@ -198,7 +201,8 @@ def checkout(request):
             # -------------------------------------------------
 
             cart_items = list(
-                Cart.objects.select_for_update()
+                Cart.objects
+                .select_for_update()
                 .filter(
                     customer=customer
                 )
@@ -418,9 +422,13 @@ def order_success(request, order_id):
     # LOAD ORDER ITEMS
     # -----------------------------------------------------
 
-    order_items = order.items.select_related(
-        "menu"
-    ).all()
+    order_items = (
+        order.items
+        .select_related(
+            "menu"
+        )
+        .all()
+    )
 
 
     # -----------------------------------------------------
@@ -513,12 +521,18 @@ def admin_orders(request):
     # ONLY RESTAURANT ADMIN
     # -----------------------------------------------------
 
-    admin_customer = Customer.objects.select_related(
-        "restaurant"
-    ).filter(
-        user=request.user,
-        role="admin"
-    ).first()
+    admin_customer = (
+        Customer.objects
+        .select_related(
+            "restaurant"
+        )
+        .filter(
+            user=request.user,
+            role="admin"
+        )
+        .first()
+    )
+
 
     if not admin_customer:
 
@@ -533,13 +547,29 @@ def admin_orders(request):
 
 
     # =====================================================
-    # GET ORDERS
+    # CHECK RESTAURANT ASSIGNMENT
     # =====================================================
 
-    # Orders belonging to the admin's assigned restaurant.
-    # Since OrderItem points to Menu and Menu points to
-    # Restaurant, filtering through items__menu__restaurant
-    # keeps different restaurants separated.
+    if not admin_customer.restaurant:
+
+        messages.error(
+            request,
+            "Your admin account has no restaurant assigned."
+        )
+
+        return redirect(
+            "home"
+        )
+
+
+    # =====================================================
+    # ORDER FILTER
+    #
+    # OrderItem -> Menu -> Restaurant
+    #
+    # This ensures the restaurant admin only sees
+    # orders containing menu items from their restaurant.
+    # =====================================================
 
     order_filter = {
         "items__menu__restaurant":
@@ -547,77 +577,61 @@ def admin_orders(request):
     }
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # CURRENT ORDERS
-    # -----------------------------------------------------
+    # =====================================================
 
-    current_orders = Order.objects.filter(
-
-        order_status__in=[
-
-            "Pending",
-
-            "Preparing",
-
-            "Ready",
-
-            "Out for Delivery",
-
-        ],
-
-        **order_filter
-
-    ).select_related(
-
-        "customer",
-
-        "customer__user"
-
-    ).prefetch_related(
-
-        "items",
-
-        "items__menu"
-
-    ).distinct().order_by(
-
-        "-order_date"
-
+    current_orders = (
+        Order.objects
+        .filter(
+            order_status__in=[
+                "Pending",
+                "Preparing",
+                "Ready",
+                "Out for Delivery",
+            ],
+            **order_filter
+        )
+        .select_related(
+            "customer",
+            "customer__user",
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+        )
+        .distinct()
+        .order_by(
+            "-order_date"
+        )
     )
 
 
-    # -----------------------------------------------------
-    # HISTORY
-    # -----------------------------------------------------
+    # =====================================================
+    # ORDER HISTORY
+    # =====================================================
 
-    history_orders = Order.objects.filter(
-
-        order_status__in=[
-
-            "Delivered",
-
-            "Cancelled",
-
-        ],
-
-        **order_filter
-
-    ).select_related(
-
-        "customer",
-
-        "customer__user"
-
-    ).prefetch_related(
-
-        "items",
-
-        "items__menu"
-
-    ).distinct().order_by(
-
-        "-order_date"
-
+    history_orders = (
+        Order.objects
+        .filter(
+            order_status__in=[
+                "Delivered",
+                "Cancelled",
+            ],
+            **order_filter
+        )
+        .select_related(
+            "customer",
+            "customer__user",
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+        )
+        .distinct()
+        .order_by(
+            "-order_date"
+        )
     )
 
 
@@ -636,14 +650,17 @@ def admin_orders(request):
     }
 
 
+    # =====================================================
+    # IMPORTANT
+    #
+    # Use dashboard/orders.html instead of
+    # orders/admin_orders.html
+    # =====================================================
+
     return render(
-
         request,
-
-        "orders/admin_orders.html",
-
+        "dashboard/orders.html",
         context
-
     )
 
 
@@ -658,23 +675,50 @@ def update_order_status(request, order_id):
     # ONLY RESTAURANT ADMIN
     # -----------------------------------------------------
 
-    admin_customer = Customer.objects.select_related(
-        "restaurant"
-    ).filter(
-        user=request.user,
-        role="admin"
-    ).first()
+    admin_customer = (
+        Customer.objects
+        .select_related(
+            "restaurant"
+        )
+        .filter(
+            user=request.user,
+            role="admin"
+        )
+        .first()
+    )
+
 
     if not admin_customer:
+
+        messages.error(
+            request,
+            "You are not authorized to update orders."
+        )
 
         return redirect(
             "home"
         )
 
 
-    # -----------------------------------------------------
+    # =====================================================
+    # CHECK RESTAURANT
+    # =====================================================
+
+    if not admin_customer.restaurant:
+
+        messages.error(
+            request,
+            "Your admin account has no restaurant assigned."
+        )
+
+        return redirect(
+            "home"
+        )
+
+
+    # =====================================================
     # GET ORDER
-    # -----------------------------------------------------
+    # =====================================================
 
     order = get_object_or_404(
 
@@ -688,35 +732,26 @@ def update_order_status(request, order_id):
 
 
     # =====================================================
-    # SECURITY:
-    # MAKE SURE ORDER BELONGS TO ADMIN'S RESTAURANT
+    # SECURITY CHECK
+    #
+    # Verify that this order belongs to the restaurant
+    # managed by the logged-in admin.
     # =====================================================
 
-    if admin_customer.restaurant:
-
-        order_belongs_to_restaurant = (
-            order.items.filter(
-                menu__restaurant=admin_customer.restaurant
-            ).exists()
+    order_belongs_to_restaurant = (
+        order.items
+        .filter(
+            menu__restaurant=admin_customer.restaurant
         )
-
-        if not order_belongs_to_restaurant:
-
-            messages.error(
-                request,
-                "You are not authorized to update this order."
-            )
-
-            return redirect(
-                "admin_orders"
-            )
+        .exists()
+    )
 
 
-    else:
+    if not order_belongs_to_restaurant:
 
         messages.error(
             request,
-            "Your account has no restaurant assigned."
+            "You are not authorized to update this order."
         )
 
         return redirect(
@@ -724,9 +759,9 @@ def update_order_status(request, order_id):
         )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # ONLY POST
-    # -----------------------------------------------------
+    # =====================================================
 
     if request.method != "POST":
 
@@ -735,9 +770,9 @@ def update_order_status(request, order_id):
         )
 
 
-    # -----------------------------------------------------
-    # NEW STATUS
-    # -----------------------------------------------------
+    # =====================================================
+    # GET NEW STATUS
+    # =====================================================
 
     new_status = request.POST.get(
         "order_status",
@@ -745,9 +780,9 @@ def update_order_status(request, order_id):
     ).strip()
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # VALID STATUSES
-    # -----------------------------------------------------
+    # =====================================================
 
     valid_statuses = [
 
@@ -766,9 +801,9 @@ def update_order_status(request, order_id):
     ]
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # VALIDATE STATUS
-    # -----------------------------------------------------
+    # =====================================================
 
     if new_status not in valid_statuses:
 
@@ -782,23 +817,23 @@ def update_order_status(request, order_id):
         )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # OLD STATUS
-    # -----------------------------------------------------
+    # =====================================================
 
     old_status = order.order_status
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # UPDATE ORDER STATUS
-    # -----------------------------------------------------
+    # =====================================================
 
     order.order_status = new_status
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # GET PAYMENT
-    # -----------------------------------------------------
+    # =====================================================
 
     payment = Payment.objects.filter(
         order=order
@@ -824,7 +859,11 @@ def update_order_status(request, order_id):
 
                 payment.payment_status = "Paid"
 
-                payment.save()
+                payment.save(
+                    update_fields=[
+                        "payment_status"
+                    ]
+                )
 
 
         # -------------------------------------------------
@@ -833,8 +872,8 @@ def update_order_status(request, order_id):
 
         elif order.payment_method == "ONLINE":
 
-            # Online payment becomes Paid only after
-            # successful gateway confirmation.
+            # Online payment is considered paid only if
+            # the payment record has already been confirmed.
 
             if (
                 payment
@@ -851,7 +890,7 @@ def update_order_status(request, order_id):
 
     elif new_status == "Cancelled":
 
-        # Do not overwrite already-paid payment.
+        # Do not overwrite a payment that was already paid.
 
         if order.payment_status != "Paid":
 
@@ -862,7 +901,11 @@ def update_order_status(request, order_id):
 
                 payment.payment_status = "Failed"
 
-                payment.save()
+                payment.save(
+                    update_fields=[
+                        "payment_status"
+                    ]
+                )
 
 
     # =====================================================
@@ -920,6 +963,10 @@ def update_order_status(request, order_id):
         }
 
 
+        # -------------------------------------------------
+        # CREATE NOTIFICATION
+        # -------------------------------------------------
+
         Notification.objects.create(
 
             customer=order.customer,
@@ -949,7 +996,7 @@ def update_order_status(request, order_id):
 
 
     # =====================================================
-    # ADMIN SUCCESS
+    # ADMIN SUCCESS MESSAGE
     # =====================================================
 
     messages.success(
@@ -961,6 +1008,10 @@ def update_order_status(request, order_id):
 
     )
 
+
+    # =====================================================
+    # RETURN TO ADMIN ORDERS
+    # =====================================================
 
     return redirect(
         "admin_orders"
@@ -984,6 +1035,7 @@ def my_orders(request):
         role="customer"
     ).first()
 
+
     if not customer:
 
         return redirect(
@@ -995,63 +1047,49 @@ def my_orders(request):
     # CURRENT ORDERS
     # =====================================================
 
-    current_orders = Order.objects.filter(
-
-        customer=customer
-
-    ).exclude(
-
-        order_status__in=[
-
-            "Delivered",
-
-            "Cancelled",
-
-        ]
-
-    ).prefetch_related(
-
-        "items",
-
-        "items__menu",
-
-        "invoice",
-
-    ).order_by(
-
-        "-order_date"
-
+    current_orders = (
+        Order.objects
+        .filter(
+            customer=customer
+        )
+        .exclude(
+            order_status__in=[
+                "Delivered",
+                "Cancelled",
+            ]
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+            "invoice",
+        )
+        .order_by(
+            "-order_date"
+        )
     )
 
 
     # =====================================================
-    # HISTORY
+    # ORDER HISTORY
     # =====================================================
 
-    history_orders = Order.objects.filter(
-
-        customer=customer,
-
-        order_status__in=[
-
-            "Delivered",
-
-            "Cancelled",
-
-        ]
-
-    ).prefetch_related(
-
-        "items",
-
-        "items__menu",
-
-        "invoice",
-
-    ).order_by(
-
-        "-order_date"
-
+    history_orders = (
+        Order.objects
+        .filter(
+            customer=customer,
+            order_status__in=[
+                "Delivered",
+                "Cancelled",
+            ]
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+            "invoice",
+        )
+        .order_by(
+            "-order_date"
+        )
     )
 
 
@@ -1069,6 +1107,10 @@ def my_orders(request):
 
     }
 
+
+    # =====================================================
+    # RENDER CUSTOMER ORDERS
+    # =====================================================
 
     return render(
 

@@ -1,217 +1,960 @@
+{% extends "dashboard/base.html" %}
+
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Categories | Hungry Restaurant</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body {
-            background: #f6f7f8;
-            font-family: "Segoe UI", Arial, sans-serif;
-        }
-        .navbar {
-            background: #d9d75f;
-            min-height: 70px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.12);
-        }
-        .page {
-            padding-top: 105px;
-            padding-bottom: 50px;
-        }
-        .category-card {
-            background: white;
-            border: none;
-            border-radius: 14px;
-            box-shadow: 0 5px 20px rgba(0,0,0,.07);
-            overflow: hidden;
-        }
-        .category-image {
-            width: 100%;
-            height: 150px;
-            object-fit: cover;
-        }
-        .category-placeholder {
-            width: 100%;
-            height: 150px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f1f1f1;
-            color: #aaa;
-            font-size: 45px;
-        }
-        .category-body {
-            padding: 18px;
-        }
-        .category-title {
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-        .btn-add {
-            background: #b8b63b;
-            color: #000;
-            border: none;
-            font-weight: 600;
-        }
-        .btn-add:hover {
-            background: #9f9d2d;
-            color: white;
-        }
-        .action-btn {
-            width: 35px;
-            height: 35px;
-            border-radius: 7px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
-</head>
 
-<body>
+{% block title %}
 
-<nav class="navbar fixed-top">
-    <div class="container-fluid px-4">
-        <a href="{% url 'dashboard' %}" class="text-dark text-decoration-none fw-bold">
-            <i class="bi bi-arrow-left me-2"></i> Hungry Restaurant
-        </a>
-        <strong>Category Management</strong>
+Categories | Hungry Restaurant
+
+{% endblock %}
+
+{% block navbar_title %}
+
+Category Management
+
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+/* =========================================================
+   CATEGORY PAGE
+========================================================= */
+
+.category-page {
+    padding-bottom: 40px;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.category-title-main {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #222;
+}
+
+.category-subtitle {
+    margin-top: 6px;
+    margin-bottom: 0;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   ADD CATEGORY BUTTON
+========================================================= */
+
+.add-category-btn {
+    background: #b8b63b;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .2s ease;
+}
+
+.add-category-btn:hover {
+    background: #9f9d2d;
+    color: #fff;
+}
+
+
+/* =========================================================
+   CATEGORY CARD
+========================================================= */
+
+.category-card {
+    background: #fff;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .10);
+}
+
+
+/* =========================================================
+   CATEGORY IMAGE
+========================================================= */
+
+.category-image {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+}
+
+.category-placeholder {
+    width: 100%;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f1f1;
+    color: #aaa;
+    font-size: 50px;
+}
+
+
+/* =========================================================
+   CATEGORY BODY
+========================================================= */
+
+.category-body {
+    padding: 18px;
+}
+
+.category-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+    margin: 0;
+}
+
+.category-label {
+    font-size: 13px;
+    color: #888;
+    margin-top: 5px;
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.action-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.edit-btn {
+    color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.edit-btn:hover {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.delete-btn {
+    color: #dc3545;
+    border-color: #dc3545;
+}
+
+.delete-btn:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+
+/* =========================================================
+   CATEGORY COUNT
+========================================================= */
+
+.category-count {
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 14px;
+    color: #666;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .05);
+}
+
+.category-count strong {
+    color: #222;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-category {
+    background: #fff;
+    border-radius: 14px;
+    padding: 60px 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
+}
+
+.empty-category i {
+    font-size: 55px;
+    color: #aaa;
+}
+
+.empty-category h5 {
+    margin-top: 18px;
+    font-weight: 700;
+    color: #333;
+}
+
+.empty-category p {
+    color: #888;
+}
+
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal-content {
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .18);
+}
+
+.modal-header {
+    background: #d9d75f;
+    border-bottom: none;
+    padding: 18px 22px;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+}
+
+.modal-body {
+    padding: 22px;
+}
+
+.modal-footer {
+    border-top: 1px solid #eee;
+    padding: 15px 22px;
+}
+
+.modal .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.modal .form-control {
+    min-height: 45px;
+    border-radius: 8px;
+    border-color: #ddd;
+}
+
+.modal .form-control:focus {
+    border-color: #b8b63b;
+    box-shadow: 0 0 0 3px rgba(184, 182, 59, .15);
+}
+
+
+/* =========================================================
+   MODAL BUTTONS
+========================================================= */
+
+.modal-cancel-btn {
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-weight: 600;
+}
+
+.modal-save-btn {
+    background: #b8b63b;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-weight: 700;
+}
+
+.modal-save-btn:hover {
+    background: #9f9d2d;
+    color: #fff;
+}
+
+
+/* =========================================================
+   CURRENT IMAGE
+========================================================= */
+
+.current-image-box {
+    background: #f7f7f7;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.current-image-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.current-category-image {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+.category-message {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .05);
+}
+
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="category-page">
+
+```
+<!-- =====================================================
+     PAGE HEADER
+====================================================== -->
+
+<div class="category-header">
+
+    <div>
+
+        <h2 class="category-title-main">
+
+            Food Categories
+
+        </h2>
+
+        <p class="category-subtitle">
+
+            Manage your restaurant food categories.
+
+        </p>
+
     </div>
-</nav>
 
-<div class="container page">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold">Food Categories</h2>
-            <p class="text-muted mb-0">Manage your restaurant food categories.</p>
+
+    <button
+        type="button"
+        class="add-category-btn"
+        data-bs-toggle="modal"
+        data-bs-target="#addCategoryModal"
+    >
+
+        <i class="bi bi-plus-lg"></i>
+
+        Add Category
+
+    </button>
+
+</div>
+
+
+
+<!-- =====================================================
+     SUCCESS MESSAGES
+====================================================== -->
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div
+            class="alert alert-success category-message alert-dismissible fade show"
+            role="alert"
+        >
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            {{ message }}
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
+
         </div>
-        <button class="btn btn-add px-4" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-            <i class="bi bi-plus-lg"></i> Add Category
-        </button>
+
+    {% endfor %}
+
+{% endif %}
+
+
+
+<!-- =====================================================
+     CATEGORY COUNT
+====================================================== -->
+
+<div class="d-flex justify-content-end mb-4">
+
+    <div class="category-count">
+
+        <i class="bi bi-grid me-1"></i>
+
+        Total Categories:
+
+        <strong>
+
+            {{ categories|length }}
+
+        </strong>
+
     </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+</div>
 
-    <!-- Categories -->
-    <div class="row g-4">
-        {% for category in categories %}
-            <div class="col-xl-3 col-lg-4 col-md-6">
-                <div class="category-card">
-                    {% if category.image %}
-                        <img src="{{ category.image.url }}" class="category-image" alt="{{ category.name }}">
-                    {% else %}
-                        <div class="category-placeholder">
-                            <i class="bi bi-grid"></i>
-                        </div>
-                    {% endif %}
 
-                    <div class="category-body">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="category-title">{{ category.name }}</h5>
-                            <div>
-                                <!-- Edit Button triggers individual modal -->
-                                <button type="button" 
-                                        class="btn btn-outline-primary action-btn" 
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#editCategoryModal{{ category.id }}">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
 
-                                <!-- Delete Button linked to category delete URL -->
-                                <a href="{% url 'category_delete' category.id %}" 
-                                     class="btn btn-outline-danger action-btn"
-                                     onclick="return confirm('Are you sure you want to delete {{ category.name }}?');">
-                                    <i class="bi bi-trash"></i>
-                                </a>
+<!-- =====================================================
+     CATEGORIES
+====================================================== -->
+
+<div class="row g-4">
+
+
+    {% for category in categories %}
+
+
+        <div class="col-xl-3 col-lg-4 col-md-6">
+
+
+            <div class="category-card">
+
+
+                <!-- =================================================
+                     CATEGORY IMAGE
+                ================================================== -->
+
+                {% if category.image %}
+
+                    <img
+                        src="{{ category.image.url }}"
+                        class="category-image"
+                        alt="{{ category.name }}"
+                    >
+
+                {% else %}
+
+                    <div class="category-placeholder">
+
+                        <i class="bi bi-grid"></i>
+
+                    </div>
+
+                {% endif %}
+
+
+
+                <!-- =================================================
+                     CATEGORY BODY
+                ================================================== -->
+
+                <div class="category-body">
+
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+
+                        <div>
+
+                            <h5 class="category-title">
+
+                                {{ category.name }}
+
+                            </h5>
+
+                            <div class="category-label">
+
+                                <i class="bi bi-tag me-1"></i>
+
+                                Food Category
+
                             </div>
+
                         </div>
-                        <small class="text-muted">Food Category</small>
+
+
+
+                        <!-- =================================================
+                             ACTION BUTTONS
+                        ================================================== -->
+
+                        <div class="d-flex gap-2">
+
+
+                            <!-- EDIT -->
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-primary action-btn edit-btn"
+                                data-bs-toggle="modal"
+                                data-bs-target="#editCategoryModal{{ category.id }}"
+                                title="Edit Category"
+                            >
+
+                                <i class="bi bi-pencil"></i>
+
+                            </button>
+
+
+
+                            <!-- DELETE -->
+
+                            <a
+                                href="{% url 'category_delete' category.id %}"
+                                class="btn btn-outline-danger action-btn delete-btn"
+                                title="Delete Category"
+                                onclick="return confirm('Are you sure you want to delete {{ category.name }}?');"
+                            >
+
+                                <i class="bi bi-trash"></i>
+
+                            </a>
+
+
+                        </div>
+
+
                     </div>
+
+
                 </div>
+
+
             </div>
 
-            <!-- Edit Category  -->
-          <div class="modal fade" id="editCategoryModal{{ category.id }}" tabindex="-1">
-              <div class="modal-dialog">
-                  <div class="modal-content">
-                      <form method="POST" action="{% url 'category_edit' category.id %}" enctype="multipart/form-data">
-                          {% csrf_token %}
-                          <div class="modal-header">
-                              <h5 class="modal-title">Edit Category: {{ category.name }}</h5>
-                              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                          </div>
-                          <div class="modal-body">
-                              <div class="mb-3">
-                                  <label class="form-label">Category Name</label>
-                                  <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
-                              </div>
-                              <div class="mb-3">
-                                  <label class="form-label">Category Image (Leave blank to keep current)</label>
-                                  <input type="file" name="image" class="form-control" accept="image/*">
-                              </div>
-                          </div>
-                          <div class="modal-footer">
-                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                              <button type="submit" class="btn btn-add">
-                                  <i class="bi bi-check-lg"></i> Update Category
-                              </button>
-                        </div>
-                    </form>
-              </div>
-            </div>
-          </div>
-        {% empty %}
-            <div class="col-12">
-                <div class="text-center py-5">
-                    <i class="bi bi-grid fs-1 text-muted"></i>
-                    <h5 class="mt-3">No Categories Found</h5>
-                    <p class="text-muted">Add your first food category.</p>
-                </div>
-          </div>
-        {% endfor %}
-    </div>
-</div>
 
-<!-- Add Category Modal -->
-<div class="modal fade" id="addCategoryModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form method="POST" action="{% url 'category_add' %}" enctype="multipart/form-data">
-                {% csrf_token %}
-                <div class="modal-header">
-                    <h5 class="modal-title">Add Category</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Category Name</label>
-                        <input type="text" name="name" class="form-control" placeholder="e.g. Pizza" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Category Image</label>
-                        <input type="file" name="image" class="form-control" accept="image/*">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-add">
-                        <i class="bi bi-check-lg"></i> Add Category
-                    </button>
-                </div>
-            </form>
         </div>
-    </div>
+
+
+
+        <!-- =====================================================
+             EDIT CATEGORY MODAL
+        ====================================================== -->
+
+        <div
+            class="modal fade"
+            id="editCategoryModal{{ category.id }}"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+
+
+                    <form
+                        method="POST"
+                        action="{% url 'category_edit' category.id %}"
+                        enctype="multipart/form-data"
+                    >
+
+                        {% csrf_token %}
+
+
+                        <!-- MODAL HEADER -->
+
+                        <div class="modal-header">
+
+                            <h5 class="modal-title">
+
+                                <i class="bi bi-pencil-square me-2"></i>
+
+                                Edit Category:
+                                {{ category.name }}
+
+                            </h5>
+
+
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                            ></button>
+
+                        </div>
+
+
+
+                        <!-- MODAL BODY -->
+
+                        <div class="modal-body">
+
+
+                            <!-- CATEGORY NAME -->
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Category Name
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    class="form-control"
+                                    value="{{ category.name }}"
+                                    required
+                                >
+
+                            </div>
+
+
+
+                            <!-- CURRENT IMAGE -->
+
+                            {% if category.image %}
+
+                                <div class="current-image-box">
+
+                                    <div class="current-image-label">
+
+                                        Current Category Image
+
+                                    </div>
+
+                                    <img
+                                        src="{{ category.image.url }}"
+                                        class="current-category-image"
+                                        alt="{{ category.name }}"
+                                    >
+
+                                </div>
+
+                            {% endif %}
+
+
+
+                            <!-- NEW IMAGE -->
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Category Image
+
+                                </label>
+
+                                <input
+                                    type="file"
+                                    name="image"
+                                    class="form-control"
+                                    accept="image/*"
+                                >
+
+                                <small class="text-muted">
+
+                                    Leave blank to keep current image.
+
+                                </small>
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- MODAL FOOTER -->
+
+                        <div class="modal-footer">
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary modal-cancel-btn"
+                                data-bs-dismiss="modal"
+                            >
+
+                                Cancel
+
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                class="modal-save-btn"
+                            >
+
+                                <i class="bi bi-check-lg me-1"></i>
+
+                                Update Category
+
+                            </button>
+
+                        </div>
+
+
+                    </form>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    {% empty %}
+
+
+        <!-- =================================================
+             EMPTY STATE
+        ================================================== -->
+
+        <div class="col-12">
+
+            <div class="empty-category">
+
+                <i class="bi bi-grid"></i>
+
+                <h5>
+
+                    No Categories Found
+
+                </h5>
+
+                <p>
+
+                    Add your first food category.
+
+                </p>
+
+
+                <button
+                    type="button"
+                    class="add-category-btn mt-2"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addCategoryModal"
+                >
+
+                    <i class="bi bi-plus-lg"></i>
+
+                    Add Category
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+    {% endfor %}
+
+
+</div>
+```
+
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+<!-- =========================================================
+     ADD CATEGORY MODAL
+========================================================= -->
 
-</html>
+<div
+    class="modal fade"
+    id="addCategoryModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+```
+<div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+
+        <form
+            method="POST"
+            action="{% url 'category_add' %}"
+            enctype="multipart/form-data"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- MODAL HEADER -->
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+
+                    <i class="bi bi-plus-circle me-2"></i>
+
+                    Add Category
+
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+            </div>
+
+
+
+            <!-- MODAL BODY -->
+
+            <div class="modal-body">
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Category Name
+
+                    </label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        class="form-control"
+                        placeholder="e.g. Pizza"
+                        required
+                    >
+
+                </div>
+
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+
+                        Category Image
+
+                    </label>
+
+                    <input
+                        type="file"
+                        name="image"
+                        class="form-control"
+                        accept="image/*"
+                    >
+
+                    <small class="text-muted">
+
+                        Upload an image for this food category.
+
+                    </small>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- MODAL FOOTER -->
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary modal-cancel-btn"
+                    data-bs-dismiss="modal"
+                >
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="modal-save-btn"
+                >
+
+                    <i class="bi bi-check-lg me-1"></i>
+
+                    Add Category
+
+                </button>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+```
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+/* =========================================================
+   AUTO CLOSE SUCCESS MESSAGES
+========================================================= */
+
+setTimeout(function () {
+
+    const alerts =
+        document.querySelectorAll(
+            ".category-message"
+        );
+
+    alerts.forEach(function (alert) {
+
+        const bsAlert =
+            bootstrap.Alert.getOrCreateInstance(
+                alert
+            );
+
+        bsAlert.close();
+
+    });
+
+}, 4000);
+
+</script>
+
+{% endblock %}

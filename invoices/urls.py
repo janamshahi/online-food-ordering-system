@@ -16,5 +16,7 @@ urlpatterns = [
         views.download_invoice,
         name="download_invoice"
     ),
+    
+    path( "view/<int:invoice_id>/", views.view_invoice, name="view_invoice" ),
 
 ]
