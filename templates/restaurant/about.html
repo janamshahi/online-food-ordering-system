@@ -2,185 +2,888 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
+
     <title>About {{ restaurant.name }}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" 
-    integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" 
-    crossorigin="anonymous" referrerpolicy="no-referrer">
+
+    <!-- Bootstrap 5 -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+
+    <!-- Bootstrap Icons -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+
+    <!-- Font Awesome -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+        integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer">
+
+
+    <!-- Google Font -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+
     <style>
+
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
             background: #f7f7f2;
-            font-family: "Segoe UI", Arial, sans-serif;
+            font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+            color: #333;
+            overflow-x: hidden;
         }
+
+        a {
+            text-decoration: none;
+        }
+
+
+        /* =====================================================
+           NAVBAR - SAME STYLE AS HOME PAGE
+        ===================================================== */
 
         .navbar {
-            background: #d9d75f;
-            min-height: 65px;
+            background: #b4c64f;
+            padding: 8px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
         }
 
-        .about-page {
-            padding-top: 100px;
-            padding-bottom: 50px;
+
+        /* LOGO */
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #222 !important;
         }
 
-        .about-card {
-            background: white;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 8px 25px rgba(0,0,0,.08);
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
         }
 
-        .restaurant-image {
-            width: 100%;
-            height: 260px;
-            object-fit: cover;
+
+        /* NAVIGATION */
+
+        .navbar-nav {
+            gap: 2px;
         }
 
-        .restaurant-placeholder {
-            width: 100%;
-            height: 260px;
-            background: #eeeeee;
+        .navbar-nav .nav-link {
+            color: #222 !important;
+            font-weight: 500;
+            font-size: 13px;
+            padding: 8px 10px !important;
+            transition: 0.2s ease;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: #fff !important;
+        }
+
+        .navbar-nav .nav-link.active {
+            color: #fff !important;
+            font-weight: 600;
+        }
+
+
+        /* =====================================================
+           NAVBAR ICONS
+        ===================================================== */
+
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-left: 10px;
+        }
+
+        .icon-btn {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.55);
+            color: #222;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #aaa;
-            font-size: 60px;
+            position: relative;
+            transition: 0.2s ease;
         }
 
-        .about-body {
-            padding: 30px;
+        .icon-btn:hover {
+            background: #fff;
+            color: #222;
+            transform: translateY(-1px);
         }
 
-        .about-title {
-            font-size: 28px;
+        .icon-btn i {
+            font-size: 16px;
+        }
+
+
+        /* NOTIFICATION / CART COUNT */
+
+        .notification-count,
+        .cart-count {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+
+            min-width: 18px;
+            height: 18px;
+
+            border-radius: 50%;
+
+            background: #dc3545;
+            color: #fff;
+
+            font-size: 9px;
             font-weight: 700;
-            margin-bottom: 8px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 2px 4px;
         }
 
-        .about-text {
-            color: #777;
-            font-size: 14px;
-            line-height: 1.8;
-            margin-bottom: 25px;
-        }
 
-        .info-box {
-            background: #fafafa;
-            border: 1px solid #eeeeee;
-            border-radius: 10px;
-            padding: 14px 16px;
-            height: 100%;
-        }
+        /* =====================================================
+           PROFILE BUTTON
+        ===================================================== */
 
-        .info-box i {
-            color: #9f9d2d;
-            font-size: 20px;
-            margin-right: 8px;
-        }
-
-        .info-label {
-            display: block;
-            color: #888;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-        }
-
-        .info-value {
-            color: #333;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .back-btn {
-            background: #b8b63b;
-            color: #000;
-            font-weight: 600;
+        .profile-btn {
             border: none;
-        }
-
-        .back-btn:hover {
-            background: #9f9d2d;
-            color: white;
-        }
-
-        .status {
-            display: inline-block;
-            background: #dff3e3;
-            color: #218838;
-            padding: 5px 12px;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.55);
+            color: #222;
+            border-radius: 22px;
+            padding: 7px 11px;
             font-size: 12px;
             font-weight: 600;
         }
 
-        @media (max-width: 768px) {
+        .profile-btn:hover {
+            background: #fff;
+        }
+
+
+        /* DROPDOWN */
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            padding: 7px;
+        }
+
+        .dropdown-item {
+            border-radius: 7px;
+            font-size: 12px;
+            padding: 8px 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f0f1dc;
+        }
+
+
+        /* =====================================================
+           ABOUT PAGE
+        ===================================================== */
+
+        .about-page {
+            padding-top: 95px;
+            padding-bottom: 45px;
+        }
+
+
+        /* =====================================================
+           ABOUT CARD
+        ===================================================== */
+
+        .about-card {
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 7px 22px rgba(0, 0, 0, 0.07);
+        }
+
+
+        /* =====================================================
+           RESTAURANT IMAGE
+        ===================================================== */
+
+        .restaurant-image {
+            width: 100%;
+            height: 270px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .restaurant-placeholder {
+            width: 100%;
+            height: 270px;
+
+            background: #eeeeee;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #aaa;
+            font-size: 55px;
+        }
+
+
+        /* =====================================================
+           ABOUT BODY
+        ===================================================== */
+
+        .about-body {
+            padding: 25px 28px 28px;
+        }
+
+
+        .about-title {
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            color: #222;
+        }
+
+
+        .about-text {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+
+        /* =====================================================
+           INFORMATION BOX
+        ===================================================== */
+
+        .info-box {
+            background: #fafafa;
+            border: 1px solid #eeeeee;
+            border-radius: 9px;
+            padding: 12px 14px;
+            height: 100%;
+            transition: 0.2s ease;
+        }
+
+        .info-box:hover {
+            border-color: #d9d75f;
+            transform: translateY(-1px);
+        }
+
+
+        .info-label {
+            display: flex;
+            align-items: center;
+
+            color: #888;
+
+            font-size: 10px;
+            font-weight: 600;
+
+            margin-bottom: 4px;
+
+            text-transform: uppercase;
+        }
+
+
+        .info-box i {
+            color: #9f9d2d;
+            font-size: 17px;
+            margin-right: 7px;
+        }
+
+
+        .info-value {
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+        ===================================================== */
+
+        .back-btn {
+            background: #b8b63b;
+            color: #000;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            padding: 8px 17px;
+            border-radius: 7px;
+        }
+
+        .back-btn:hover {
+            background: #9f9d2d;
+            color: #fff;
+        }
+
+
+        /* =====================================================
+           STATUS
+        ===================================================== */
+
+        .status {
+            display: inline-block;
+
+            background: #dff3e3;
+            color: #218838;
+
+            padding: 5px 12px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+
+        /* =====================================================
+           MOBILE NAVBAR
+        ===================================================== */
+
+        @media (max-width: 991px) {
+
+            .navbar-collapse {
+                background: #b4c64f;
+                padding: 8px 0;
+                margin-top: 6px;
+            }
+
+            .navbar-nav {
+                gap: 0;
+            }
+
+            .navbar-nav .nav-link {
+                padding: 7px 10px !important;
+            }
+
+            .nav-icons {
+                margin: 8px 0 2px;
+            }
 
             .about-page {
-                padding-top: 85px;
+                padding-top: 90px;
             }
+
+        }
+
+
+        /* =====================================================
+           MOBILE ABOUT PAGE
+        ===================================================== */
+
+        @media (max-width: 768px) {
 
             .restaurant-image,
             .restaurant-placeholder {
-                height: 210px;
+                height: 220px;
             }
 
             .about-body {
-                padding: 22px;
+                padding: 20px;
             }
 
             .about-title {
                 font-size: 23px;
             }
+
+            .about-text {
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+        }
+
+
+        @media (max-width: 576px) {
+
+            .navbar-brand {
+                font-size: 17px;
+            }
+
+            .brand-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .about-page {
+                padding-top: 82px;
+                padding-bottom: 30px;
+            }
+
+            .restaurant-image,
+            .restaurant-placeholder {
+                height: 190px;
+            }
+
+            .about-body {
+                padding: 18px;
+            }
+
+            .about-title {
+                font-size: 21px;
+            }
+
+            .info-box {
+                padding: 11px 12px;
+            }
+
+            .info-value {
+                font-size: 12px;
+            }
+
         }
 
     </style>
 
 </head>
 
+
 <body>
 
-<!-- ================= NAVBAR ================= -->
 
-<nav class="navbar fixed-top">
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-light">
+
     <div class="container">
+
+
+        <!-- LOGO -->
+
         <a
-            href="{% url 'home' %}"
-            class="navbar-brand fw-bold text-dark">
-            🍽 Hungry Restaurant
+            class="navbar-brand"
+            href="{% url 'home' %}">
+
+            <img
+                src="{% static 'images/logo.png' %}"
+                width="42"
+                height="42"
+                alt="Hungry Restaurant Logo"
+                class="brand-logo">
+
+            <span>
+                Hungry Restaurant
+            </span>
+
         </a>
 
 
+        <!-- MOBILE MENU BUTTON -->
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+
+        <!-- NAVIGATION -->
+
+        <div
+            class="collapse navbar-collapse"
+            id="mainNavbar">
+
+
+            <!-- MAIN LINKS -->
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+
+                <!-- HOME -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}">
+
+                        <i class="fa-solid fa-house me-1"></i>
+                        Home
+
+                    </a>
+
+                </li>
+
+
+                <!-- CATEGORIES -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#categories">
+
+                        Categories
+
+                    </a>
+
+                </li>
+
+
+                <!-- MENU -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#foods">
+
+                        Menu
+
+                    </a>
+
+                </li>
+
+
+                <!-- REVIEWS -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#reviews">
+
+                        Reviews
+
+                    </a>
+
+                </li>
+
+
+                <!-- CONTACT -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#contact">
+
+                        Contact
+
+                    </a>
+
+                </li>
+
+
+                <!-- ABOUT -->
+
+                <li class="nav-item">
+
                     <a
                         class="nav-link active"
-                        href="{% url 'home' %}">
-                         <i class="fa-solid fa-house"></i>
-                        Home
+                        href="{% url 'about_restaurant' %}">
+
+                        About
+
                     </a>
-    </div>    
+
+                </li>
+
+
+            </ul>
+
+
+            <!-- =================================================
+                 RIGHT SIDE
+            ================================================= -->
+
+            <div class="nav-icons">
+
+
+                {% if request.user.is_authenticated %}
+
+
+                    <!-- NOTIFICATIONS -->
+
+                    <a
+                        href="{% url 'notification_list' %}"
+                        class="icon-btn notification-btn"
+                        title="Notifications">
+
+                        <i class="bi bi-bell-fill"></i>
+
+
+                        {% if unread_notifications > 0 %}
+
+                            <span class="notification-count">
+
+                                {{ unread_notifications }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- CART -->
+
+                    <a
+                        href="{% url 'cart' %}"
+                        class="icon-btn"
+                        title="Cart">
+
+                        <i class="bi bi-cart3"></i>
+
+
+                        {% if cart_count > 0 %}
+
+                            <span class="cart-count">
+
+                                {{ cart_count }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- PROFILE -->
+
+                    <div class="dropdown">
+
+                        <button
+                            class="profile-btn dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                            <i class="bi bi-person-circle me-1"></i>
+
+                            {{ request.user.first_name|default:request.user.username }}
+
+                        </button>
+
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+
+                            <!-- PROFILE -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'profile' %}">
+
+                                    <i class="bi bi-person me-2"></i>
+
+                                    My Profile
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- ORDERS -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'my_orders' %}">
+
+                                    <i class="bi bi-bag me-2"></i>
+
+                                    My Orders
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- CART -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'cart' %}">
+
+                                    <i class="bi bi-cart3 me-2"></i>
+
+                                    My Cart
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- NOTIFICATIONS -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'notification_list' %}">
+
+                                    <i class="bi bi-bell me-2"></i>
+
+                                    Notifications
+
+                                </a>
+
+                            </li>
+
+
+                            <li>
+
+                                <hr class="dropdown-divider">
+
+                            </li>
+
+
+                            <!-- LOGOUT -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item text-danger"
+                                    href="{% url 'logout' %}">
+
+                                    <i class="bi bi-box-arrow-right me-2"></i>
+
+                                    Logout
+
+                                </a>
+
+                            </li>
+
+
+                        </ul>
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <!-- LOGIN -->
+
+                    <a
+                        href="{% url 'login' %}"
+                        class="icon-btn"
+                        title="Login">
+
+                        <i class="bi bi-box-arrow-in-right"></i>
+
+                    </a>
+
+
+                    <!-- REGISTER -->
+
+                    <a
+                        href="{% url 'register' %}"
+                        class="profile-btn">
+
+                        Register
+
+                    </a>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+    </div>
+
 </nav>
 
 
 
-
-<!-- ================= ABOUT PAGE ================= -->
+<!-- =====================================================
+     ABOUT PAGE
+===================================================== -->
 
 <div class="container about-page">
+
+
     <div class="row justify-content-center">
+
+
         <div class="col-lg-9">
+
+
             <div class="about-card">
 
 
-                <!-- Restaurant Image -->
+                <!-- =================================================
+                     RESTAURANT IMAGE
+                ================================================= -->
 
                 {% if restaurant.image %}
+
                     <img
                         src="{{ restaurant.image.url }}"
                         alt="{{ restaurant.name }}"
@@ -189,43 +892,64 @@
                 {% else %}
 
                     <div class="restaurant-placeholder">
+
                         <i class="bi bi-shop"></i>
+
                     </div>
 
                 {% endif %}
 
 
-                <!-- Details -->
+
+                <!-- =================================================
+                     RESTAURANT DETAILS
+                ================================================= -->
 
                 <div class="about-body">
-                    <h1 class="about-title mt-3">
+
+
+                    <h1 class="about-title">
+
                         {{ restaurant.name }}
+
                     </h1>
 
+
                     <p class="about-text">
+
                         Welcome to {{ restaurant.name }}.
                         Enjoy delicious food, freshly prepared meals,
                         and convenient service from our restaurant.
+
                     </p>
 
 
-                    <!-- Restaurant Information -->
+                    <!-- =================================================
+                         RESTAURANT INFORMATION
+                    ================================================= -->
 
                     <div class="row g-3">
 
-                        <!-- Address -->
+
+                        <!-- ADDRESS -->
 
                         <div class="col-md-6">
 
                             <div class="info-box">
 
                                 <span class="info-label">
+
                                     <i class="bi bi-geo-alt"></i>
+
                                     Address
+
                                 </span>
 
+
                                 <span class="info-value">
+
                                     {{ restaurant.address }}
+
                                 </span>
 
                             </div>
@@ -233,19 +957,25 @@
                         </div>
 
 
-                        <!-- Email -->
+                        <!-- EMAIL -->
 
                         <div class="col-md-6">
 
                             <div class="info-box">
 
                                 <span class="info-label">
+
                                     <i class="bi bi-envelope"></i>
+
                                     Email
+
                                 </span>
 
+
                                 <span class="info-value">
+
                                     {{ restaurant.email }}
+
                                 </span>
 
                             </div>
@@ -253,17 +983,25 @@
                         </div>
 
 
-                        <!-- Opening Time -->
+                        <!-- OPENING TIME -->
 
                         <div class="col-md-6">
+
                             <div class="info-box">
+
                                 <span class="info-label">
+
                                     <i class="bi bi-clock"></i>
+
                                     Opening Time
+
                                 </span>
 
+
                                 <span class="info-value">
+
                                     {{ restaurant.open_time|time:"g:i A" }}
+
                                 </span>
 
                             </div>
@@ -271,19 +1009,25 @@
                         </div>
 
 
-                        <!-- Closing Time -->
+                        <!-- CLOSING TIME -->
 
                         <div class="col-md-6">
 
                             <div class="info-box">
 
                                 <span class="info-label">
+
                                     <i class="bi bi-clock-history"></i>
+
                                     Closing Time
+
                                 </span>
 
+
                                 <span class="info-value">
+
                                     {{ restaurant.close_time|time:"g:i A" }}
+
                                 </span>
 
                             </div>
@@ -291,16 +1035,53 @@
                         </div>
 
 
-                    <div class="mt-4">
+                    </div>
+
+
+                    <!-- =================================================
+                         BACK BUTTON
+                    ================================================= -->
+
+                    <div class="mt-3">
+
                         <a
                             href="{% url 'home' %}"
-                            class="btn back-btn px-4">
-                            <i class="bi bi-arrow-left me-1"></i>Back to Home </a>
+                            class="btn back-btn">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+
+                            Back to Home
+
+                        </a>
+
                     </div>
+
+
                 </div>
+
+
             </div>
+
+
         </div>
+
+
     </div>
+
+
 </div>
+
+
+
+<!-- =====================================================
+     BOOTSTRAP JS
+===================================================== -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
 </body>
+
 </html>

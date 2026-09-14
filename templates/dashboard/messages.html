@@ -1,0 +1,684 @@
+{% extends "dashboard/base.html" %}
+
+{% load static %}
+
+{% block title %}
+Customer Messages | Hungry Restaurant
+{% endblock %}
+
+{% block navbar_title %}
+Customer Messages
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+<!-- =====================================================
+     PAGE HEADER
+====================================================== -->
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+
+            <i class="bi bi-chat-left-text me-2"></i>
+
+            Customer Messages
+
+        </h2>
+
+        <p class="text-muted mb-0">
+
+            Messages received from customers.
+
+        </p>
+
+    </div>
+
+
+    <!-- MESSAGE SUMMARY -->
+
+    <div class="message-summary">
+
+        <span class="badge bg-dark px-3 py-2">
+
+            <i class="bi bi-envelope me-1"></i>
+
+            {{ messages_count }}
+
+            Unread
+
+        </span>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     MESSAGES TABLE
+====================================================== -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white border-0 py-3">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h5 class="fw-bold mb-0">
+
+                <i class="bi bi-inbox me-2"></i>
+
+                Customer Inbox
+
+            </h5>
+
+            <span class="text-muted small">
+
+                All customer messages
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        {% if contact_messages %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <!-- =================================================
+                         TABLE HEADER
+                    ================================================== -->
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th class="px-3">
+                                Customer
+                            </th>
+
+                            <th>
+                                Email
+                            </th>
+
+                            <th>
+                                Phone
+                            </th>
+
+                            <th>
+                                Subject
+                            </th>
+
+                            <th style="min-width: 250px;">
+                                Message
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th class="text-center">
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <!-- =================================================
+                         TABLE BODY
+                    ================================================== -->
+
+                    <tbody>
+
+                        {% for message in contact_messages %}
+
+                            <tr
+                                {% if not message.is_read %}
+                                    class="table-warning"
+                                {% endif %}
+                            >
+
+                                <!-- =====================================
+                                     CUSTOMER
+                                ====================================== -->
+
+                                <td class="px-3">
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <div
+                                            class="rounded-circle d-flex align-items-center justify-content-center"
+                                            style="
+                                                width: 38px;
+                                                height: 38px;
+                                                background: #d9d75f;
+                                                font-weight: 700;
+                                            ">
+
+                                            {{ message.name|first|upper }}
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <strong>
+
+                                                {{ message.name }}
+
+                                            </strong>
+
+                                            {% if not message.is_read %}
+
+                                                <span
+                                                    class="badge bg-danger ms-1"
+                                                    style="font-size: 9px;">
+
+                                                    NEW
+
+                                                </span>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     EMAIL
+                                ====================================== -->
+
+                                <td>
+
+                                    <a
+                                        href="mailto:{{ message.email }}"
+                                        class="text-decoration-none">
+
+                                        <i class="bi bi-envelope me-1"></i>
+
+                                        {{ message.email }}
+
+                                    </a>
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     PHONE
+                                ====================================== -->
+
+                                <td>
+
+                                    {% if message.phone %}
+
+                                        <a
+                                            href="tel:{{ message.phone }}"
+                                            class="text-decoration-none">
+
+                                            <i class="bi bi-telephone me-1"></i>
+
+                                            {{ message.phone }}
+
+                                        </a>
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+
+                                            Not provided
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     SUBJECT
+                                ====================================== -->
+
+                                <td>
+
+                                    <strong>
+
+                                        {{ message.subject }}
+
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     MESSAGE
+                                ====================================== -->
+
+                                <td style="min-width: 250px; max-width: 400px;">
+
+                                    <div
+                                        class="text-truncate"
+                                        style="max-width: 380px;"
+                                        title="{{ message.message }}">
+
+                                        {{ message.message|truncatechars:100 }}
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     DATE
+                                ====================================== -->
+
+                                <td>
+
+                                    <span class="text-nowrap">
+
+                                        {{ message.created_at|date:"d M Y" }}
+
+                                    </span>
+
+                                    <br>
+
+                                    <small class="text-muted text-nowrap">
+
+                                        {{ message.created_at|time:"h:i A" }}
+
+                                    </small>
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     STATUS
+                                ====================================== -->
+
+                                <td>
+
+                                    {% if message.is_read %}
+
+                                        <span class="badge bg-success">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+
+                                            Read
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-warning text-dark">
+
+                                            <i class="bi bi-envelope-fill me-1"></i>
+
+                                            New
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- =====================================
+                                     ACTION
+                                ====================================== -->
+
+                                <td class="text-center">
+
+                                    {% if not message.is_read %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'mark_message_read' message.id %}">
+
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm btn-outline-success"
+                                                title="Mark this message as read">
+
+                                                <i class="bi bi-check2"></i>
+
+                                                Mark Read
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="text-muted small">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+
+                                            Completed
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <!-- =====================================================
+                 EMPTY STATE
+            ====================================================== -->
+
+            <div class="text-center py-5">
+
+                <i
+                    class="bi bi-chat-left-text"
+                    style="
+                        font-size: 55px;
+                        color: #b8b63b;
+                    ">
+                </i>
+
+
+                <h4 class="mt-3 fw-bold">
+
+                    No Customer Messages
+
+                </h4>
+
+
+                <p class="text-muted mb-0">
+
+                    Customer messages will appear here when submitted.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<!-- =====================================================
+     COLOR CSS
+====================================================== -->
+
+<style>
+
+    /* =====================================================
+       TABLE HEADER
+    ====================================================== */
+
+    .table th {
+
+        font-size: 13px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+
+        background-color: #d9d75f;
+
+        color: #333333;
+
+        border-color: #b8b63b;
+
+    }
+
+
+    /* =====================================================
+       TABLE BODY
+    ====================================================== */
+
+    .table td {
+
+        font-size: 13px;
+
+        vertical-align: middle;
+
+        color: #333333;
+
+        border-color: #e5e5d5;
+
+    }
+
+
+    /* =====================================================
+       TABLE HOVER
+    ====================================================== */
+
+    .table-hover tbody tr:hover {
+
+        background-color: #f7f7d9;
+
+    }
+
+
+    /* =====================================================
+       UNREAD MESSAGE
+    ====================================================== */
+
+    .table-warning {
+
+        --bs-table-bg: #fff8d8;
+
+        --bs-table-hover-bg: #fff2b8;
+
+        color: #333333;
+
+    }
+
+
+    /* =====================================================
+       CUSTOMER AVATAR
+    ====================================================== */
+
+    .rounded-circle {
+
+        background-color: #d9d75f !important;
+
+        color: #333333;
+
+    }
+
+
+    /* =====================================================
+       EMAIL & PHONE LINKS
+    ====================================================== */
+
+    .table a {
+
+        color: #6f6d18;
+
+    }
+
+
+    .table a:hover {
+
+        color: #333333;
+
+        text-decoration: underline !important;
+
+    }
+
+
+    /* =====================================================
+       READ STATUS
+    ====================================================== */
+
+    .badge.bg-success {
+
+        background-color: #6f7f28 !important;
+
+        color: #ffffff;
+
+    }
+
+
+    /* =====================================================
+       NEW STATUS
+    ====================================================== */
+
+    .badge.bg-warning {
+
+        background-color: #d9d75f !important;
+
+        color: #333333 !important;
+
+    }
+
+
+    /* =====================================================
+       NEW CUSTOMER LABEL
+    ====================================================== */
+
+    .badge.bg-danger {
+
+        background-color: #8f3f3f !important;
+
+        color: #ffffff;
+
+    }
+
+
+    /* =====================================================
+       MESSAGE SUMMARY
+    ====================================================== */
+
+    .message-summary .badge {
+
+        font-size: 13px;
+
+        border-radius: 20px;
+
+        background-color: #333333 !important;
+
+        color: #d9d75f;
+
+    }
+
+
+    /* =====================================================
+       MARK READ BUTTON
+    ====================================================== */
+
+    .btn-outline-success {
+
+        white-space: nowrap;
+
+        color: #6f6d18;
+
+        border-color: #b8b63b;
+
+    }
+
+
+    .btn-outline-success:hover {
+
+        background-color: #b8b63b;
+
+        border-color: #b8b63b;
+
+        color: #ffffff;
+
+    }
+
+
+    /* =====================================================
+       CARD
+    ====================================================== */
+
+    .card {
+
+        background-color: #ffffff;
+
+        border-color: #e5e5d5;
+
+    }
+
+
+    .card-header {
+
+        background-color: #f7f7f2 !important;
+
+        color: #333333;
+
+    }
+
+
+    /* =====================================================
+       EMPTY MESSAGE ICON
+    ====================================================== */
+
+    .bi-chat-left-text {
+
+        color: #b8b63b;
+
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ====================================================== */
+
+    @media (max-width: 768px) {
+
+        .message-summary {
+
+            width: 100%;
+
+        }
+
+
+        .message-summary .badge {
+
+            display: inline-block;
+
+        }
+
+
+        .card-header .text-muted {
+
+            display: none;
+
+        }
+
+    }
+
+</style>
+
+{% endblock %}

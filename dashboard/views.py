@@ -507,3 +507,69 @@ def admin_orders(request):
                 history_orders,
         }
     )
+
+#  customer massage
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from accounts.models import Customer
+from home.models import ContactMessage
+
+
+@login_required(login_url="login")
+def customer_messages(request):
+
+    customer = get_object_or_404(
+        Customer,
+        user=request.user
+    )
+
+    if customer.role != "admin":
+        return redirect("home")
+
+
+    contact_messages = ContactMessage.objects.all()
+
+
+    context = {
+
+        "contact_messages": contact_messages,
+
+        "messages_count": contact_messages.count(),
+
+    }
+
+
+    return render(
+        request,
+        "dashboard/messages.html",
+        context
+    )
+
+@login_required(login_url="login")
+def mark_message_read(request, message_id):
+
+    customer = get_object_or_404(
+        Customer,
+        user=request.user
+    )
+
+    if customer.role != "admin":
+        return redirect("home")
+
+
+    if request.method == "POST":
+
+        message = get_object_or_404(
+            ContactMessage,
+            id=message_id
+        )
+
+        message.is_read = True
+
+        message.save(
+            update_fields=["is_read"]
+        )
+
+
+    return redirect("customer_messages")

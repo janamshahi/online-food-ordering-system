@@ -1,20 +1,61 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1">
-    <title>My Cart | Hungry Restaurant</title>
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
+
+    <title>My Cart | Hungry Restaurant</title>
+
+
+    <!-- =====================================================
+         BOOTSTRAP
+    ====================================================== -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+
+    <!-- =====================================================
+         BOOTSTRAP ICONS
+    ====================================================== -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+
+    <!-- =====================================================
+         GOOGLE FONT
+    ====================================================== -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
 
     <style>
+
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
         * {
             box-sizing: border-box;
         }
+
+
+        html {
+            scroll-behavior: smooth;
+        }
+
 
         body {
 
@@ -23,6 +64,7 @@
             background: #f7f7f2;
 
             font-family:
+                "Poppins",
                 "Segoe UI",
                 Arial,
                 sans-serif;
@@ -38,35 +80,247 @@
 
         .navbar {
 
-            background: #d9d75f;
+            background: #b4c64f;
 
-            min-height: 70px;
+            padding: 8px 0;
 
-            box-shadow:
-                0 3px 12px
-                rgba(0, 0, 0, .10);
+            position: fixed;
+
+            top: 0;
+            left: 0;
+            right: 0;
 
             z-index: 9999;
+
+            box-shadow:
+                0 2px 12px
+                rgba(0, 0, 0, .08);
 
         }
 
 
+        /* =====================================================
+           NAVBAR BRAND
+        ===================================================== */
+
         .navbar-brand {
 
-            color: #000 !important;
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            color: #222 !important;
 
             font-size: 20px;
+
+            font-weight: 700;
+
+            text-decoration: none;
+
+            white-space: nowrap;
+
+        }
+
+
+        .brand-logo {
+
+            width: 42px;
+
+            height: 42px;
+
+            object-fit: contain;
+
+        }
+
+
+        /* =====================================================
+           NAVIGATION LINKS
+        ===================================================== */
+
+        .navbar-nav .nav-link {
+
+            color: #222 !important;
+
+            font-size: 13px;
+
+            font-weight: 500;
+
+            padding:
+                8px 10px !important;
+
+            transition:
+                .2s ease;
+
+        }
+
+
+        .navbar-nav .nav-link:hover {
+
+            color: #fff !important;
+
+        }
+
+
+        /* =====================================================
+           ACTIVE CART PAGE
+        ===================================================== */
+
+        .navbar-nav .nav-link.active {
+
+            color: #fff !important;
 
             font-weight: 700;
 
         }
 
 
-        .continue-btn {
+        /* =====================================================
+           RIGHT SIDE ICONS
+        ===================================================== */
 
-            border-radius: 8px;
+        .nav-icons {
 
-            font-weight: 600;
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            margin-left: 10px;
+
+        }
+
+
+        /* =====================================================
+           ICON BUTTON
+        ===================================================== */
+
+        .icon-btn {
+
+            width: 37px;
+
+            height: 37px;
+
+            border-radius: 50%;
+
+            background:
+                rgba(255, 255, 255, .55);
+
+            color: #222;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            position: relative;
+
+            text-decoration: none;
+
+            transition:
+                .2s ease;
+
+        }
+
+
+        .icon-btn:hover {
+
+            background: #fff;
+
+            color: #222;
+
+            transform:
+                translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           ACTIVE CART ICON
+        ===================================================== */
+
+        .active-cart {
+
+            background: #fff;
+
+            color: #222;
+
+        }
+
+
+        /* =====================================================
+           NOTIFICATION / CART COUNT
+        ===================================================== */
+
+        .notification-count,
+        .cart-count {
+
+            position: absolute;
+
+            top: -3px;
+
+            right: -3px;
+
+            min-width: 18px;
+
+            height: 18px;
+
+            border-radius: 50%;
+
+            background: #dc3545;
+
+            color: #fff;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding:
+                2px 4px;
+
+        }
+
+
+        /* =====================================================
+           MOBILE NAVBAR BUTTON
+        ===================================================== */
+
+        .navbar-toggler {
+
+            border: none;
+
+            padding:
+                6px 9px;
+
+            background:
+                rgba(255, 255, 255, .55);
+
+            border-radius: 7px;
+
+        }
+
+
+        .navbar-toggler:focus {
+
+            box-shadow: none;
+
+        }
+
+
+        .navbar-toggler i {
+
+            font-size: 22px;
+
+            color: #222;
 
         }
 
@@ -77,7 +331,7 @@
 
         .page {
 
-            padding-top: 110px;
+            padding-top: 105px;
 
             padding-bottom: 60px;
 
@@ -85,7 +339,7 @@
 
 
         /* =====================================================
-           MESSAGES
+           DJANGO MESSAGES
         ===================================================== */
 
         .cart-message {
@@ -96,11 +350,11 @@
 
             margin-bottom: 20px;
 
-            font-size: 14px;
+            font-size: 13px;
 
             box-shadow:
                 0 4px 12px
-                rgba(0, 0, 0, 0.06);
+                rgba(0, 0, 0, .06);
 
         }
 
@@ -126,11 +380,17 @@
         }
 
 
+        /* =====================================================
+           CART HEADER
+        ===================================================== */
+
         .cart-header {
 
-            padding: 22px 25px;
+            padding:
+                20px 25px;
 
-            border-bottom: 1px solid #eee;
+            border-bottom:
+                1px solid #eee;
 
         }
 
@@ -141,12 +401,16 @@
 
             font-weight: 700;
 
+            font-size: 20px;
+
         }
 
 
         .cart-header small {
 
             color: #777;
+
+            font-size: 11px;
 
         }
 
@@ -157,9 +421,11 @@
 
         .cart-item {
 
-            padding: 20px 25px;
+            padding:
+                20px 25px;
 
-            border-bottom: 1px solid #eee;
+            border-bottom:
+                1px solid #eee;
 
         }
 
@@ -170,6 +436,10 @@
 
         }
 
+
+        /* =====================================================
+           FOOD IMAGE
+        ===================================================== */
 
         .cart-image {
 
@@ -204,14 +474,20 @@
 
             font-size: 25px;
 
+            flex-shrink: 0;
+
         }
 
+
+        /* =====================================================
+           DISH NAME
+        ===================================================== */
 
         .dish-name {
 
             font-weight: 700;
 
-            font-size: 15px;
+            font-size: 14px;
 
             margin-bottom: 3px;
 
@@ -222,7 +498,7 @@
 
             color: #888;
 
-            font-size: 11px;
+            font-size: 10px;
 
         }
 
@@ -237,16 +513,16 @@
 
             font-weight: 700;
 
-            font-size: 15px;
+            font-size: 14px;
 
         }
 
 
         .item-subtotal {
 
-            color: #333;
+            color: #555;
 
-            font-size: 12px;
+            font-size: 10px;
 
             margin-top: 4px;
 
@@ -254,7 +530,7 @@
 
 
         /* =====================================================
-           QUANTITY
+           QUANTITY CONTROL
         ===================================================== */
 
         .quantity-control {
@@ -263,7 +539,7 @@
 
             align-items: center;
 
-            gap: 10px;
+            gap: 8px;
 
             background: #f5f5f5;
 
@@ -296,7 +572,8 @@
 
             font-weight: 700;
 
-            transition: .2s;
+            transition:
+                .2s ease;
 
         }
 
@@ -312,17 +589,19 @@
 
         .quantity-control span {
 
-            min-width: 20px;
+            min-width: 22px;
 
             text-align: center;
 
             font-weight: 700;
 
+            font-size: 13px;
+
         }
 
 
         /* =====================================================
-           REMOVE
+           REMOVE BUTTON
         ===================================================== */
 
         .remove-btn {
@@ -332,6 +611,9 @@
             text-decoration: none;
 
             font-size: 18px;
+
+            transition:
+                .2s ease;
 
         }
 
@@ -344,20 +626,20 @@
 
 
         /* =====================================================
-           SUMMARY
+           ORDER SUMMARY
         ===================================================== */
 
         .summary-card {
 
-            background: white;
+            background: #fff;
 
             border-radius: 14px;
 
             box-shadow:
                 0 5px 20px
-                rgba(0,0,0,.07);
+                rgba(0, 0, 0, .07);
 
-            padding: 25px;
+            padding: 24px;
 
             position: sticky;
 
@@ -369,6 +651,8 @@
         .summary-card h5 {
 
             font-weight: 700;
+
+            font-size: 17px;
 
         }
 
@@ -383,14 +667,14 @@
 
             margin-bottom: 12px;
 
-            font-size: 14px;
+            font-size: 13px;
 
         }
 
 
         .summary-total {
 
-            font-size: 25px;
+            font-size: 24px;
 
             font-weight: 800;
 
@@ -398,6 +682,10 @@
 
         }
 
+
+        /* =====================================================
+           CHECKOUT BUTTON
+        ===================================================== */
 
         .checkout-btn {
 
@@ -415,13 +703,16 @@
 
             font-weight: 700;
 
-            padding: 12px;
+            padding: 11px;
 
             border-radius: 9px;
 
             text-decoration: none;
 
-            transition: .3s;
+            font-size: 13px;
+
+            transition:
+                .3s ease;
 
         }
 
@@ -443,7 +734,8 @@
 
             text-align: center;
 
-            padding: 80px 20px;
+            padding:
+                70px 20px;
 
         }
 
@@ -463,8 +755,21 @@
 
             font-weight: 700;
 
+            font-size: 20px;
+
         }
 
+
+        .empty-cart p {
+
+            font-size: 12px;
+
+        }
+
+
+        /* =====================================================
+           BROWSE BUTTON
+        ===================================================== */
 
         .browse-btn {
 
@@ -476,9 +781,12 @@
 
             font-weight: 600;
 
-            padding: 10px 20px;
+            padding:
+                9px 18px;
 
             border-radius: 8px;
+
+            font-size: 12px;
 
         }
 
@@ -493,7 +801,56 @@
 
 
         /* =====================================================
-           RESPONSIVE
+           RESPONSIVE TABLET
+        ===================================================== */
+
+        @media (max-width: 991px) {
+
+            .navbar-collapse {
+
+                background: #b4c64f;
+
+                margin-top: 8px;
+
+                padding:
+                    10px 0 12px;
+
+                border-radius:
+                    0 0 12px 12px;
+
+            }
+
+
+            .navbar-nav {
+
+                margin-left: 0 !important;
+
+                margin-right: 0 !important;
+
+            }
+
+
+            .navbar-nav .nav-link {
+
+                padding:
+                    9px 15px !important;
+
+            }
+
+
+            .nav-icons {
+
+                margin-left: 15px;
+
+                margin-top: 8px;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE MOBILE
         ===================================================== */
 
         @media (max-width: 768px) {
@@ -501,6 +858,8 @@
             .page {
 
                 padding-top: 95px;
+
+                padding-bottom: 40px;
 
             }
 
@@ -525,8 +884,19 @@
 
             }
 
+
+            .remove-btn {
+
+                font-size: 17px;
+
+            }
+
         }
 
+
+        /* =====================================================
+           SMALL MOBILE
+        ===================================================== */
 
         @media (max-width: 576px) {
 
@@ -546,11 +916,51 @@
             }
 
 
-            .continue-btn {
+            .brand-logo {
 
-                font-size: 12px;
+                width: 38px;
 
-                padding: 7px 10px;
+                height: 38px;
+
+            }
+
+
+            .cart-image,
+            .cart-placeholder {
+
+                width: 75px;
+
+                height: 65px;
+
+            }
+
+
+            .dish-name {
+
+                font-size: 13px;
+
+            }
+
+
+            .price {
+
+                font-size: 13px;
+
+            }
+
+
+            .cart-header {
+
+                padding:
+                    18px;
+
+            }
+
+
+            .empty-cart {
+
+                padding:
+                    60px 15px;
 
             }
 
@@ -568,28 +978,249 @@
      NAVBAR
 ===================================================== -->
 
-<nav class="navbar fixed-top">
+<nav class="navbar navbar-expand-lg fixed-top">
 
     <div class="container">
 
-        <a
-            href="{% url 'home' %}"
-            class="navbar-brand">
 
-            🍽 Hungry Restaurant
+        <!-- =================================================
+             LOGO
+        ================================================== -->
+
+        <a
+            class="navbar-brand"
+            href="{% url 'home' %}">
+
+            <img
+                src="{% static 'images/logo.png' %}"
+                alt="Hungry Restaurant Logo"
+                class="brand-logo">
+
+            <span>
+                Hungry Restaurant
+            </span>
 
         </a>
 
 
-        <a
-            href="{% url 'home' %}"
-            class="btn btn-outline-dark continue-btn">
+        <!-- =================================================
+             MOBILE MENU BUTTON
+        ================================================== -->
 
-            <i class="bi bi-arrow-left me-1"></i>
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
 
-            Continue Shopping
+            <i class="bi bi-list"></i>
 
-        </a>
+        </button>
+
+
+        <!-- =================================================
+             NAVIGATION
+        ================================================== -->
+
+        <div
+            class="collapse navbar-collapse"
+            id="mainNavbar">
+
+
+            <ul
+                class="navbar-nav mx-auto mb-2 mb-lg-0">
+
+
+                <!-- HOME -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}">
+
+                        Home
+
+                    </a>
+
+                </li>
+
+
+                <!-- CATEGORIES -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#categories">
+
+                        Categories
+
+                    </a>
+
+                </li>
+
+
+                <!-- MENU -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#foods">
+
+                        Menu
+
+                    </a>
+
+                </li>
+
+
+                <!-- REVIEWS -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#reviews">
+
+                        Reviews
+
+                    </a>
+
+                </li>
+
+
+                <!-- CONTACT -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'home' %}#contact">
+
+                        Contact
+
+                    </a>
+
+                </li>
+
+
+                <!-- ABOUT -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link"
+                        href="{% url 'about_restaurant' %}">
+
+                        About
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+
+            <!-- =================================================
+                 RIGHT SIDE ICONS
+            ================================================== -->
+
+            <div class="nav-icons">
+
+
+                {% if request.user.is_authenticated %}
+
+
+                    <!-- =========================================
+                         NOTIFICATION
+                    ========================================== -->
+
+                    <a
+                        href="{% url 'notification_list' %}"
+                        class="icon-btn"
+                        title="Notifications">
+
+                        <i class="bi bi-bell-fill"></i>
+
+
+                        {% if unread_notifications > 0 %}
+
+                            <span class="notification-count">
+
+                                {{ unread_notifications }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- =========================================
+                         CART
+                    ========================================== -->
+
+                    <a
+                        href="{% url 'cart' %}"
+                        class="icon-btn active-cart"
+                        title="My Cart">
+
+                        <i class="bi bi-cart-fill"></i>
+
+
+                        {% if cart_count > 0 %}
+
+                            <span class="cart-count">
+
+                                {{ cart_count }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </a>
+
+
+                {% else %}
+
+
+                    <!-- =========================================
+                         LOGIN
+                    ========================================== -->
+
+                    <a
+                        href="{% url 'login' %}"
+                        class="icon-btn"
+                        title="Login">
+
+                        <i class="bi bi-person-fill"></i>
+
+                    </a>
+
+
+                    <!-- =========================================
+                         REGISTER
+                    ========================================== -->
+
+                    <a
+                        href="{% url 'register' %}"
+                        class="register-btn">
+
+                        Register
+
+                    </a>
+
+
+                {% endif %}
+
+            </div>
+
+        </div>
 
     </div>
 
@@ -606,7 +1237,7 @@
 
     <!-- =================================================
          DJANGO MESSAGES
-    ================================================= -->
+    ================================================== -->
 
     {% if messages %}
 
@@ -634,19 +1265,25 @@
 
 
 
+    <!-- =================================================
+         MAIN CART ROW
+    ================================================== -->
+
     <div class="row g-4">
 
 
         <!-- =================================================
              CART ITEMS
-        ================================================= -->
+        ================================================== -->
 
         <div class="col-lg-8">
 
             <div class="cart-card">
 
 
-                <!-- Header -->
+                <!-- =================================================
+                     CART HEADER
+                ================================================== -->
 
                 <div class="cart-header">
 
@@ -658,9 +1295,11 @@
 
                     </h4>
 
+
                     <small>
 
                         {{ cart_count }}
+
                         item{{ cart_count|pluralize }}
 
                     </small>
@@ -670,30 +1309,39 @@
 
 
                 <!-- =================================================
-                     ITEMS
-                ================================================= -->
+                     CART ITEMS
+                ================================================== -->
 
                 {% if cart_items %}
 
 
                     {% for item in cart_items %}
 
+
                         <div class="cart-item">
 
 
-                            <div class="row align-items-center g-3">
+                            <div
+                                class="row
+                                       align-items-center
+                                       g-3">
 
 
-                                <!-- ==============================
+                                <!-- =================================
                                      FOOD
-                                =============================== -->
+                                ================================== -->
 
-                                <div class="col-lg-5 col-md-6">
+                                <div
+                                    class="col-lg-5
+                                           col-md-6">
 
                                     <div
                                         class="d-flex
                                                align-items-center
                                                gap-3">
+
+
+                                        <!-- FOOD IMAGE -->
 
                                         {% if item.menu.dish_image %}
 
@@ -704,25 +1352,32 @@
 
                                         {% else %}
 
-                                            <div class="cart-placeholder">
+                                            <div
+                                                class="cart-placeholder">
 
-                                                <i class="bi bi-image"></i>
+                                                <i
+                                                    class="bi bi-image">
+                                                </i>
 
                                             </div>
 
                                         {% endif %}
 
 
+                                        <!-- FOOD DETAILS -->
+
                                         <div>
 
-                                            <div class="dish-name">
+                                            <div
+                                                class="dish-name">
 
                                                 {{ item.menu.dish_name }}
 
                                             </div>
 
 
-                                            <div class="dish-details">
+                                            <div
+                                                class="dish-details">
 
                                                 {{ item.menu.category.name }}
 
@@ -736,23 +1391,26 @@
 
 
 
-                                <!-- ==============================
+                                <!-- =================================
                                      PRICE
-                                =============================== -->
+                                ================================== -->
 
-                                <div class="col-lg-2 col-md-3">
+                                <div
+                                    class="col-lg-2
+                                           col-md-3">
 
                                     <div class="price">
 
-                                        Rs. {{ item.menu.dish_price }}
+                                        Rs.
+                                        {{ item.menu.dish_price }}
 
                                     </div>
 
 
-                                    <div class="item-subtotal">
+                                    <div
+                                        class="item-subtotal">
 
                                         Rs.
-
                                         {{ item.menu.dish_price|floatformat:2 }}
 
                                         ×
@@ -765,26 +1423,32 @@
 
 
 
-                                <!-- ==============================
+                                <!-- =================================
                                      QUANTITY
-                                =============================== -->
+                                ================================== -->
 
-                                <div class="col-lg-3 col-md-3">
+                                <div
+                                    class="col-lg-3
+                                           col-md-3">
 
-                                    <div class="quantity-control">
+                                    <div
+                                        class="quantity-control">
 
-                                        <!-- Minus -->
+
+                                        <!-- MINUS -->
 
                                         <a
                                             href="{% url 'decrease_quantity' item.id %}"
                                             title="Decrease quantity">
 
-                                            <i class="bi bi-dash"></i>
+                                            <i
+                                                class="bi bi-dash">
+                                            </i>
 
                                         </a>
 
 
-                                        <!-- Quantity -->
+                                        <!-- QUANTITY -->
 
                                         <span>
 
@@ -793,13 +1457,15 @@
                                         </span>
 
 
-                                        <!-- Plus -->
+                                        <!-- PLUS -->
 
                                         <a
                                             href="{% url 'increase_quantity' item.id %}"
                                             title="Increase quantity">
 
-                                            <i class="bi bi-plus"></i>
+                                            <i
+                                                class="bi bi-plus">
+                                            </i>
 
                                         </a>
 
@@ -809,11 +1475,13 @@
 
 
 
-                                <!-- ==============================
+                                <!-- =================================
                                      REMOVE
-                                =============================== -->
+                                ================================== -->
 
-                                <div class="col-lg-2 text-end">
+                                <div
+                                    class="col-lg-2
+                                           text-end">
 
                                     <a
                                         href="{% url 'remove_from_cart' item.id %}"
@@ -821,16 +1489,18 @@
                                         title="Remove item"
                                         onclick="return confirm('Remove this item from cart?');">
 
-                                        <i class="bi bi-trash"></i>
+                                        <i
+                                            class="bi bi-trash">
+                                        </i>
 
                                     </a>
 
                                 </div>
 
-
                             </div>
 
                         </div>
+
 
                     {% endfor %}
 
@@ -841,11 +1511,14 @@
 
                     <!-- =================================================
                          EMPTY CART
-                    ================================================= -->
+                    ================================================== -->
 
                     <div class="empty-cart">
 
-                        <i class="bi bi-cart-x"></i>
+
+                        <i
+                            class="bi bi-cart-x">
+                        </i>
 
 
                         <h4>
@@ -858,13 +1531,22 @@
                         <p class="text-muted">
 
                             Add some delicious food to get started.
+
                         </p>
-                        
-                        <a href="{% url 'customer_menu' %}"
+
+
+                        <a
+                            href="{% url 'customer_menu' %}"
                             class="btn browse-btn">
-                            <i class="bi bi-shop me-1"></i>
+
+                            <i
+                                class="bi bi-shop me-1">
+                            </i>
+
                             Browse Food
+
                         </a>
+
                     </div>
 
 
@@ -878,40 +1560,54 @@
 
         <!-- =================================================
              ORDER SUMMARY
-        ================================================= -->
+        ================================================== -->
 
         <div class="col-lg-4">
 
+
             <div class="summary-card">
+
+
+                <!-- SUMMARY TITLE -->
 
                 <h5 class="mb-4">
 
-                    <i class="bi bi-receipt me-2"></i>
+                    <i
+                        class="bi bi-receipt me-2">
+                    </i>
 
                     Order Summary
 
                 </h5>
 
 
-                <!-- Items -->
+
+                <!-- ITEMS -->
 
                 <div class="summary-row">
 
                     <span>
+
                         Items
+
                     </span>
 
+
                     <span>
+
                         {{ cart_count }}
+
                     </span>
 
                 </div>
 
 
+
                 <hr>
 
 
-                <!-- Total -->
+
+                <!-- TOTAL -->
 
                 <div
                     class="d-flex
@@ -919,10 +1615,14 @@
                            align-items-center">
 
                     <strong>
+
                         Total
+
                     </strong>
 
-                    <span class="summary-total">
+
+                    <span
+                        class="summary-total">
 
                         Rs. {{ total }}
 
@@ -931,7 +1631,10 @@
                 </div>
 
 
-                <!-- Checkout -->
+
+                <!-- =================================================
+                     CHECKOUT
+                ================================================== -->
 
                 {% if cart_items %}
 
@@ -939,7 +1642,9 @@
                         href="{% url 'checkout' %}"
                         class="checkout-btn mt-4">
 
-                        <i class="bi bi-credit-card me-2"></i>
+                        <i
+                            class="bi bi-credit-card me-2">
+                        </i>
 
                         Proceed to Checkout
 
@@ -951,18 +1656,20 @@
 
         </div>
 
-
     </div>
 
 </div>
 
 
 
-<!-- Bootstrap JS -->
+<!-- =====================================================
+     BOOTSTRAP JAVASCRIPT
+===================================================== -->
 
 <script
     src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
 </script>
+
 
 
 <!-- =====================================================
@@ -971,21 +1678,21 @@
 
 <script>
 
-setTimeout(function () {
+    setTimeout(function () {
 
-    const alerts =
-        document.querySelectorAll(".cart-message");
+        const alerts =
+            document.querySelectorAll(".cart-message");
 
-    alerts.forEach(function (alert) {
+        alerts.forEach(function (alert) {
 
-        const bsAlert =
-            bootstrap.Alert.getOrCreateInstance(alert);
+            const bsAlert =
+                bootstrap.Alert.getOrCreateInstance(alert);
 
-        bsAlert.close();
+            bsAlert.close();
 
-    });
+        });
 
-}, 4000);
+    }, 4000);
 
 </script>
 

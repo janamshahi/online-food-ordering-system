@@ -13,9 +13,7 @@ from .models import Customer
 from menu.models import Menu, Category
 
 
-# =========================================================
 # LOGOUT
-# =========================================================
 
 def logout_view(request):
 
@@ -27,9 +25,8 @@ def logout_view(request):
     return redirect("login")
 
 
-# =========================================================
+
 # LOGIN
-# =========================================================
 
 def login_view(request):
 
@@ -50,9 +47,7 @@ def login_view(request):
             ""
         )
 
-        # -------------------------------------------------
         # AUTHENTICATE USER
-        # -------------------------------------------------
 
         user = authenticate(
             request,
@@ -70,9 +65,7 @@ def login_view(request):
             return redirect("login")
 
 
-        # -------------------------------------------------
         # GET CUSTOMER PROFILE
-        # -------------------------------------------------
 
         try:
 
@@ -90,9 +83,7 @@ def login_view(request):
             return redirect("login")
 
 
-        # -------------------------------------------------
         # CHECK ROLE
-        # -------------------------------------------------
 
         if customer.role != role:
 

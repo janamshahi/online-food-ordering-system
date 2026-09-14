@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -10,26 +9,43 @@
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1">
+        content="width=device-width, initial-scale=1.0">
 
     <title>My Orders | Hungry Restaurant</title>
 
 
-    <!-- Bootstrap -->
+    <!-- =====================================================
+         BOOTSTRAP
+    ====================================================== -->
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet">
 
 
-    <!-- Bootstrap Icons -->
+    <!-- =====================================================
+         BOOTSTRAP ICONS
+    ====================================================== -->
 
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
         rel="stylesheet">
 
 
+    <!-- =====================================================
+         GOOGLE FONT
+    ====================================================== -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+
     <style>
+
+        /* =====================================================
+           GLOBAL
+        ====================================================== */
 
         * {
             box-sizing: border-box;
@@ -45,6 +61,7 @@
             color: #222;
 
             font-family:
+                "Poppins",
                 "Segoe UI",
                 Arial,
                 sans-serif;
@@ -53,45 +70,389 @@
 
 
         /* =====================================================
-           NAVBAR
-        ===================================================== */
+           CUSTOMER NAVBAR
+        ====================================================== */
 
-        .navbar {
+        .customer-navbar {
 
-            min-height: 70px;
+            min-height: 66px;
 
             background: #d9d75f;
 
             box-shadow:
                 0 3px 12px
-                rgba(0,0,0,.10);
+                rgba(0, 0, 0, .12);
+
+            z-index: 9999;
 
         }
 
 
+        .customer-navbar .container {
+
+            min-height: 66px;
+
+        }
+
+
+        /* =====================================================
+           BRAND
+        ====================================================== */
+
         .brand {
 
-            text-decoration: none;
+            display: flex;
 
-            color: #111;
+            align-items: center;
+
+            gap: 8px;
+
+            color: #111 !important;
+
+            text-decoration: none;
 
             font-size: 19px;
 
             font-weight: 700;
+
+            white-space: nowrap;
 
         }
 
 
         .brand:hover {
 
-            color: #111;
+            color: #111 !important;
+
+        }
+
+
+        .brand-logo {
+
+            width: 40px;
+
+            height: 40px;
+
+            object-fit: contain;
+
+        }
+
+
+        /* =====================================================
+           NAVIGATION LINKS
+        ====================================================== */
+
+        .navbar-nav {
+
+            gap: 2px;
+
+        }
+
+
+        .nav-link-custom {
+
+            color: #111 !important;
+
+            text-decoration: none;
+
+            padding: 8px 11px !important;
+
+            border-radius: 8px;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            transition: .2s ease;
+
+        }
+
+
+        .nav-link-custom:hover {
+
+            background:
+                rgba(255, 255, 255, .45);
+
+            color: #111 !important;
+
+        }
+
+
+        .nav-link-custom.active {
+
+            background: #b8b63b;
+
+            color: #111 !important;
+
+        }
+
+
+        /* =====================================================
+           NAVBAR ACTIONS
+        ====================================================== */
+
+        .nav-actions {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+        }
+
+
+        /* =====================================================
+           ICON BUTTON
+        ====================================================== */
+
+        .icon-btn {
+
+            width: 37px;
+
+            height: 37px;
+
+            border-radius: 50%;
+
+            background:
+                rgba(255, 255, 255, .55);
+
+            color: #222;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            position: relative;
+
+            text-decoration: none;
+
+            transition: .2s ease;
+
+        }
+
+
+        .icon-btn:hover {
+
+            background: #b8b63b;
+
+            color: #fff;
+
+        }
+
+
+        .icon-btn i {
+
+            font-size: 16px;
+
+        }
+
+
+        /* =====================================================
+           NOTIFICATION / CART COUNT
+        ====================================================== */
+
+        .notification-count,
+        .cart-count {
+
+            position: absolute;
+
+            top: -3px;
+
+            right: -3px;
+
+            min-width: 18px;
+
+            height: 18px;
+
+            padding: 2px 4px;
+
+            border-radius: 50%;
+
+            background: #dc3545;
+
+            color: #fff;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+        /* =====================================================
+           PROFILE BUTTON
+        ====================================================== */
+
+        .profile-btn {
+
+            border: none;
+
+            background:
+                rgba(255, 255, 255, .55);
+
+            color: #222;
+
+            border-radius: 8px;
+
+            padding: 8px 11px;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            transition: .2s ease;
+
+        }
+
+
+        .profile-btn:hover,
+        .profile-btn:focus {
+
+            background: #b8b63b;
+
+            color: #fff;
+
+            box-shadow: none;
+
+        }
+
+
+        .profile-btn i {
+
+            font-size: 15px;
+
+        }
+
+
+        /* =====================================================
+           DROPDOWN
+        ====================================================== */
+
+        .dropdown-menu {
+
+            border: none;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 8px 25px
+                rgba(0, 0, 0, .12);
+
+            padding: 7px;
+
+            margin-top: 8px !important;
+
+        }
+
+
+        .dropdown-item {
+
+            font-size: 11px;
+
+            padding: 8px 10px;
+
+            border-radius: 6px;
+
+        }
+
+
+        .dropdown-item:hover {
+
+            background: #f3f2d2;
+
+        }
+
+
+        .dropdown-item i {
+
+            width: 18px;
+
+        }
+
+
+        /* =====================================================
+           REGISTER BUTTON
+        ====================================================== */
+
+        .register-btn {
+
+            background: #222;
+
+            color: #fff;
+
+            text-decoration: none;
+
+            border-radius: 8px;
+
+            padding: 8px 12px;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            transition: .2s ease;
+
+        }
+
+
+        .register-btn:hover {
+
+            background: #000;
+
+            color: #fff;
+
+        }
+
+
+        /* =====================================================
+           NAVBAR TOGGLER
+        ====================================================== */
+
+        .navbar-toggler {
+
+            border:
+                1px solid
+                rgba(0, 0, 0, .25);
+
+            padding: 5px 8px;
+
+        }
+
+
+        .navbar-toggler:focus {
+
+            box-shadow: none;
+
+        }
+
+
+        .navbar-toggler-icon {
+
+            width: 1.1em;
+
+            height: 1.1em;
 
         }
 
 
         /* =====================================================
            PAGE
-        ===================================================== */
+        ====================================================== */
 
         .page {
 
@@ -124,7 +485,7 @@
 
         /* =====================================================
            TABS
-        ===================================================== */
+        ====================================================== */
 
         .order-tabs {
 
@@ -159,7 +520,6 @@
 
 
         .order-tabs .btn.active,
-
         .order-tabs .btn:hover {
 
             background: #b8b63b;
@@ -168,14 +528,14 @@
 
             box-shadow:
                 0 2px 8px
-                rgba(0,0,0,.10);
+                rgba(0, 0, 0, .10);
 
         }
 
 
         /* =====================================================
            CURRENT ORDER CARD
-        ===================================================== */
+        ====================================================== */
 
         .order-card {
 
@@ -189,7 +549,7 @@
 
             box-shadow:
                 0 6px 22px
-                rgba(0,0,0,.06);
+                rgba(0, 0, 0, .06);
 
             margin-bottom: 20px;
 
@@ -202,7 +562,8 @@
 
             background: #fafafa;
 
-            border-bottom: 1px solid #eee;
+            border-bottom:
+                1px solid #eee;
 
         }
 
@@ -229,7 +590,7 @@
 
         /* =====================================================
            STATUS
-        ===================================================== */
+        ====================================================== */
 
         .status {
 
@@ -302,7 +663,7 @@
 
         /* =====================================================
            ORDER ITEMS
-        ===================================================== */
+        ====================================================== */
 
         .order-items {
 
@@ -321,7 +682,8 @@
 
             padding: 12px 0;
 
-            border-bottom: 1px solid #eee;
+            border-bottom:
+                1px solid #eee;
 
         }
 
@@ -366,7 +728,7 @@
 
         /* =====================================================
            ORDER FOOTER
-        ===================================================== */
+        ====================================================== */
 
         .order-footer {
 
@@ -374,7 +736,8 @@
 
             background: #fcfcfc;
 
-            border-top: 1px solid #eee;
+            border-top:
+                1px solid #eee;
 
         }
 
@@ -418,7 +781,7 @@
 
         /* =====================================================
            INVOICE BUTTON
-        ===================================================== */
+        ====================================================== */
 
         .invoice-btn {
 
@@ -471,7 +834,7 @@
 
         /* =====================================================
            HISTORY CARD
-        ===================================================== */
+        ====================================================== */
 
         .history-card {
 
@@ -481,7 +844,7 @@
 
             box-shadow:
                 0 5px 18px
-                rgba(0,0,0,.05);
+                rgba(0, 0, 0, .05);
 
             margin-bottom: 15px;
 
@@ -494,14 +857,14 @@
 
             box-shadow:
                 0 8px 25px
-                rgba(0,0,0,.08);
+                rgba(0, 0, 0, .08);
 
         }
 
 
         /* =====================================================
            EMPTY
-        ===================================================== */
+        ====================================================== */
 
         .empty-box {
 
@@ -515,7 +878,7 @@
 
             box-shadow:
                 0 5px 18px
-                rgba(0,0,0,.05);
+                rgba(0, 0, 0, .05);
 
         }
 
@@ -563,8 +926,69 @@
 
 
         /* =====================================================
-           RESPONSIVE
-        ===================================================== */
+           RESPONSIVE NAVBAR
+        ====================================================== */
+
+        @media (max-width: 991px) {
+
+            .customer-navbar .container {
+
+                padding-top: 8px;
+
+                padding-bottom: 8px;
+
+            }
+
+
+            .navbar-collapse {
+
+                background: #d9d75f;
+
+                padding:
+                    10px 0
+                    12px;
+
+            }
+
+
+            .navbar-nav {
+
+                gap: 2px;
+
+            }
+
+
+            .nav-link-custom {
+
+                padding:
+                    8px 10px !important;
+
+            }
+
+
+            .nav-actions {
+
+                margin-top: 8px;
+
+                justify-content: flex-start;
+
+                padding: 0 2px;
+
+            }
+
+
+            .page {
+
+                padding-top: 115px;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE PAGE
+        ====================================================== */
 
         @media (max-width: 768px) {
 
@@ -574,15 +998,15 @@
 
             }
 
+
             .order-header,
-
             .order-items,
-
             .order-footer {
 
                 padding: 16px;
 
             }
+
 
             .order-tabs {
 
@@ -592,19 +1016,72 @@
 
             }
 
+
             .order-tabs .btn {
 
                 flex: 1;
 
-                padding: 8px 10px;
+                padding:
+                    8px 10px;
 
                 font-size: 11px;
 
             }
 
+
             .invoice-btn {
 
                 width: 100%;
+
+            }
+
+        }
+
+
+        @media (max-width: 576px) {
+
+            .brand {
+
+                font-size: 16px;
+
+            }
+
+
+            .brand-logo {
+
+                width: 36px;
+
+                height: 36px;
+
+            }
+
+
+            .nav-actions {
+
+                flex-wrap: wrap;
+
+            }
+
+
+            .page {
+
+                padding-top: 115px;
+
+            }
+
+
+            .item-row {
+
+                align-items: flex-start;
+
+                gap: 10px;
+
+            }
+
+
+            .item-subtotal {
+
+                white-space: nowrap;
 
             }
 
@@ -619,32 +1096,357 @@
 
 
 <!-- =====================================================
-     NAVBAR
-===================================================== -->
+     CUSTOMER NAVBAR
+====================================================== -->
 
-<nav class="navbar fixed-top">
+<nav class="navbar navbar-expand-lg customer-navbar fixed-top">
 
     <div class="container">
 
 
-        <a
-            href="{% url 'home' %}"
-            class="brand">
+        <!-- =================================================
+             LOGO / BRAND
+        ================================================== -->
 
-            🍽 Hungry Restaurant
+        <a
+            class="navbar-brand brand"
+            href="{% url 'home' %}">
+
+            <img
+                src="{% static 'images/logo.png' %}"
+                class="brand-logo"
+                alt="Hungry Restaurant Logo">
+
+            <span>
+                Hungry Restaurant
+            </span>
 
         </a>
 
 
-        <a
-            href="{% url 'home' %}"
-            class="btn btn-outline-dark btn-sm">
+        <!-- =================================================
+             MOBILE TOGGLER
+        ================================================== -->
 
-            <i class="bi bi-arrow-left me-1"></i>
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#customerNavbar"
+            aria-controls="customerNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
 
-            Home
+            <span class="navbar-toggler-icon"></span>
 
-        </a>
+        </button>
+
+
+        <!-- =================================================
+             NAVIGATION
+        ================================================== -->
+
+        <div
+            class="collapse navbar-collapse"
+            id="customerNavbar">
+
+
+            <ul
+                class="navbar-nav mx-auto mb-2 mb-lg-0">
+
+
+                <!-- HOME -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link nav-link-custom"
+                        href="{% url 'home' %}">
+
+                        Home
+
+                    </a>
+
+                </li>
+
+
+                <!-- CATEGORIES -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link nav-link-custom"
+                        href="{% url 'home' %}#categories">
+
+                        Categories
+
+                    </a>
+
+                </li>
+
+
+                <!-- MENU -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link nav-link-custom"
+                        href="{% url 'customer_menu' %}">
+
+                        Menu
+
+                    </a>
+
+                </li>
+
+
+                <!-- REVIEWS -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link nav-link-custom"
+                        href="{% url 'home' %}#reviews">
+
+                        Reviews
+
+                    </a>
+
+                </li>
+
+
+                <!-- CONTACT -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link nav-link-custom"
+                        href="{% url 'home' %}#contact">
+
+                        Contact
+
+                    </a>
+
+                </li>
+
+
+                <!-- ABOUT -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link nav-link-custom"
+                        href="{% url 'about_restaurant' %}">
+
+                        About
+
+                    </a>
+
+                </li>
+
+
+            </ul>
+
+
+            <!-- =================================================
+                 NAVBAR ACTIONS
+            ================================================== -->
+
+            <div class="nav-actions">
+
+
+                {% if request.user.is_authenticated %}
+
+
+                    <!-- =================================================
+                         NOTIFICATIONS
+                    ================================================== -->
+
+                    <a
+                        href="{% url 'notification_list' %}"
+                        class="icon-btn"
+                        title="Notifications">
+
+                        <i class="bi bi-bell-fill"></i>
+
+
+                        {% if unread_notifications > 0 %}
+
+                            <span class="notification-count">
+
+                                {{ unread_notifications }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- =================================================
+                         CART
+                    ================================================== -->
+
+                    <a
+                        href="{% url 'cart' %}"
+                        class="icon-btn"
+                        title="Cart">
+
+                        <i class="bi bi-cart3"></i>
+
+
+                        {% if cart_count > 0 %}
+
+                            <span class="cart-count">
+
+                                {{ cart_count }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- =================================================
+                         PROFILE DROPDOWN
+                    ================================================== -->
+
+                    <div class="dropdown">
+
+
+                        <button
+                            class="profile-btn dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+
+                            <i
+                                class="bi bi-person-circle">
+                            </i>
+
+
+                            <span>
+
+                                {{ request.user.first_name|default:request.user.username }}
+
+                            </span>
+
+
+                        </button>
+
+
+                        <ul
+                            class="dropdown-menu dropdown-menu-end">
+
+
+                            <!-- MY PROFILE -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'profile' %}">
+
+                                    <i
+                                        class="bi bi-person me-2">
+                                    </i>
+
+                                    My Profile
+
+                                </a>
+
+                            </li>
+
+
+                            <!-- MY ORDERS -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'my_orders' %}">
+
+                                    <i
+                                        class="bi bi-bag-check me-2">
+                                    </i>
+
+                                    My Orders
+
+                                </a>
+
+                            </li>
+
+
+                            <li>
+
+                                <hr class="dropdown-divider">
+
+                            </li>
+
+
+                            <!-- LOGOUT -->
+
+                            <li>
+
+                                <a
+                                    class="dropdown-item text-danger"
+                                    href="{% url 'logout' %}">
+
+                                    <i
+                                        class="bi bi-box-arrow-right me-2">
+                                    </i>
+
+                                    Logout
+
+                                </a>
+
+                            </li>
+
+
+                        </ul>
+
+                    </div>
+
+
+                {% else %}
+
+
+                    <!-- =================================================
+                         LOGIN
+                    ================================================== -->
+
+                    <a
+                        href="{% url 'login' %}"
+                        class="icon-btn"
+                        title="Login">
+
+                        <i class="bi bi-person"></i>
+
+                    </a>
+
+
+                    <!-- =================================================
+                         REGISTER
+                    ================================================== -->
+
+                    <a
+                        href="{% url 'register' %}"
+                        class="register-btn">
+
+                        Register
+
+                    </a>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
 
     </div>
 
@@ -654,14 +1456,14 @@
 
 <!-- =====================================================
      PAGE
-===================================================== -->
+====================================================== -->
 
 <div class="container page">
 
 
     <!-- =================================================
          TITLE
-    ================================================= -->
+    ================================================== -->
 
     <div class="mb-4">
 
@@ -686,12 +1488,14 @@
 
     <!-- =================================================
          TABS
-    ================================================= -->
+    ================================================== -->
 
     <div
         class="order-tabs"
         role="group">
 
+
+        <!-- CURRENT -->
 
         <button
             type="button"
@@ -707,6 +1511,8 @@
 
         </button>
 
+
+        <!-- HISTORY -->
 
         <button
             type="button"
@@ -729,7 +1535,7 @@
 
     <!-- =================================================
          CURRENT ORDERS
-    ================================================= -->
+    ================================================== -->
 
     <div id="current-section">
 
@@ -823,6 +1629,7 @@
 
                             {% endif %}
 
+
                         </div>
 
                     </div>
@@ -878,11 +1685,13 @@
 
                     {% empty %}
 
+
                         <div class="text-muted small">
 
                             No items found for this order.
 
                         </div>
+
 
                     {% endfor %}
 
@@ -1007,11 +1816,14 @@
                                     href="{% url 'download_invoice' order.invoice.id %}"
                                     class="invoice-btn">
 
-                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    <i
+                                        class="bi bi-file-earmark-pdf">
+                                    </i>
 
                                     Download Invoice
 
                                 </a>
+
 
                             {% else %}
 
@@ -1081,7 +1893,7 @@
 
     <!-- =================================================
          ORDER HISTORY
-    ================================================= -->
+    ================================================== -->
 
     <div
         id="history-section"
@@ -1100,6 +1912,7 @@
                     <!-- ORDER -->
 
                     <div class="col-lg-2 col-md-6">
+
 
                         <div class="fw-bold">
 
@@ -1123,6 +1936,7 @@
                             {{ order.order_date|date:"M d, Y h:i A" }}
 
                         </small>
+
 
                     </div>
 
@@ -1180,6 +1994,7 @@
                             Rs. {{ order.total_price }}
 
                         </strong>
+
 
                     </div>
 
@@ -1288,11 +2103,14 @@
                                     href="{% url 'download_invoice' order.invoice.id %}"
                                     class="invoice-btn">
 
-                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    <i
+                                        class="bi bi-file-earmark-pdf">
+                                    </i>
 
                                     Download Invoice
 
                                 </a>
+
 
                             {% else %}
 
@@ -1306,6 +2124,7 @@
 
 
                         </div>
+
 
                     </div>
 
@@ -1353,8 +2172,18 @@
 
 
 <!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
+     BOOTSTRAP JAVASCRIPT
+====================================================== -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+
+<!-- =====================================================
+     TAB JAVASCRIPT
+====================================================== -->
 
 <script>
 
@@ -1365,15 +2194,18 @@ function switchTab(tabName) {
             "current-section"
         );
 
+
     const historySection =
         document.getElementById(
             "history-section"
         );
 
+
     const currentBtn =
         document.getElementById(
             "current-tab-btn"
         );
+
 
     const historyBtn =
         document.getElementById(
@@ -1383,37 +2215,47 @@ function switchTab(tabName) {
 
     if (tabName === "current") {
 
+
         currentSection.style.display =
             "block";
 
+
         historySection.style.display =
             "none";
+
 
         currentBtn.classList.add(
             "active"
         );
 
+
         historyBtn.classList.remove(
             "active"
         );
+
 
     }
 
     else {
 
+
         currentSection.style.display =
             "none";
 
+
         historySection.style.display =
             "block";
+
 
         historyBtn.classList.add(
             "active"
         );
 
+
         currentBtn.classList.remove(
             "active"
         );
+
 
     }
 
@@ -1425,4 +2267,3 @@ function switchTab(tabName) {
 </body>
 
 </html>
-

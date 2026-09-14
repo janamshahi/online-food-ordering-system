@@ -328,7 +328,7 @@ def checkout(request):
 
 
             # =================================================
-            # CREATE CUSTOMER NOTIFICATION
+            # CREATE INITIAL CUSTOMER NOTIFICATION
             # =================================================
 
             Notification.objects.create(
@@ -651,10 +651,7 @@ def admin_orders(request):
 
 
     # =====================================================
-    # IMPORTANT
-    #
-    # Use dashboard/orders.html instead of
-    # orders/admin_orders.html
+    # RENDER DASHBOARD ORDERS
     # =====================================================
 
     return render(
@@ -717,12 +714,28 @@ def update_order_status(request, order_id):
 
 
     # =====================================================
+    # ONLY POST
+    # =====================================================
+
+    if request.method != "POST":
+
+        return redirect(
+            "admin_orders"
+        )
+
+
+    # =====================================================
     # GET ORDER
+    #
+    # We lock the order row so two simultaneous updates
+    # cannot create conflicting status notifications.
     # =====================================================
 
     order = get_object_or_404(
 
-        Order.objects.prefetch_related(
+        Order.objects
+        .select_for_update()
+        .prefetch_related(
             "items__menu"
         ),
 
@@ -753,17 +766,6 @@ def update_order_status(request, order_id):
             request,
             "You are not authorized to update this order."
         )
-
-        return redirect(
-            "admin_orders"
-        )
-
-
-    # =====================================================
-    # ONLY POST
-    # =====================================================
-
-    if request.method != "POST":
 
         return redirect(
             "admin_orders"
@@ -825,174 +827,197 @@ def update_order_status(request, order_id):
 
 
     # =====================================================
-    # UPDATE ORDER STATUS
+    # DO NOT CREATE NOTIFICATION IF STATUS IS SAME
     # =====================================================
 
-    order.order_status = new_status
+    if old_status == new_status:
+
+        messages.info(
+            request,
+            f"Order #{order.id} is already "
+            f"{new_status}."
+        )
+
+        return redirect(
+            "admin_orders"
+        )
 
 
     # =====================================================
-    # GET PAYMENT
+    # STATUS MESSAGES
     # =====================================================
 
-    payment = Payment.objects.filter(
-        order=order
-    ).first()
+    status_messages = {
+
+        "Pending":
+            (
+                f"Your order #{order.id} has been "
+                f"received and is waiting for processing."
+            ),
+
+        "Preparing":
+            (
+                f"Your order #{order.id} is now being "
+                f"prepared by the restaurant."
+            ),
+
+        "Ready":
+            (
+                f"Your order #{order.id} is ready "
+                f"for delivery."
+            ),
+
+        "Out for Delivery":
+            (
+                f"Your order #{order.id} is now "
+                f"out for delivery."
+            ),
+
+        "Delivered":
+            (
+                f"Your order #{order.id} has been "
+                f"delivered. Thank you for ordering "
+                f"from Hungry Restaurant!"
+            ),
+
+        "Cancelled":
+            (
+                f"Your order #{order.id} has "
+                f"been cancelled."
+            ),
+
+    }
 
 
     # =====================================================
-    # DELIVERED
+    # UPDATE + NOTIFICATION ATOMICALLY
     # =====================================================
 
-    if new_status == "Delivered":
+    with transaction.atomic():
 
         # -------------------------------------------------
-        # CASH ON DELIVERY
+        # UPDATE ORDER STATUS
         # -------------------------------------------------
 
-        if order.payment_method == "COD":
-
-            order.payment_status = "Paid"
-
-
-            if payment:
-
-                payment.payment_status = "Paid"
-
-                payment.save(
-                    update_fields=[
-                        "payment_status"
-                    ]
-                )
+        order.order_status = new_status
 
 
         # -------------------------------------------------
-        # ONLINE PAYMENT
+        # GET PAYMENT
         # -------------------------------------------------
 
-        elif order.payment_method == "ONLINE":
+        payment = Payment.objects.filter(
+            order=order
+        ).first()
 
-            # Online payment is considered paid only if
-            # the payment record has already been confirmed.
 
-            if (
-                payment
-                and
-                payment.payment_status == "Paid"
-            ):
+        # =================================================
+        # DELIVERED
+        # =================================================
+
+        if new_status == "Delivered":
+
+            # ---------------------------------------------
+            # CASH ON DELIVERY
+            # ---------------------------------------------
+
+            if order.payment_method == "COD":
 
                 order.payment_status = "Paid"
 
 
-    # =====================================================
-    # CANCELLED
-    # =====================================================
+                if payment:
 
-    elif new_status == "Cancelled":
+                    payment.payment_status = "Paid"
 
-        # Do not overwrite a payment that was already paid.
-
-        if order.payment_status != "Paid":
-
-            order.payment_status = "Failed"
+                    payment.save(
+                        update_fields=[
+                            "payment_status"
+                        ]
+                    )
 
 
-            if payment:
+            # ---------------------------------------------
+            # ONLINE PAYMENT
+            # ---------------------------------------------
 
-                payment.payment_status = "Failed"
+            elif order.payment_method == "ONLINE":
 
-                payment.save(
-                    update_fields=[
-                        "payment_status"
-                    ]
-                )
+                # Online payment is considered paid only
+                # if the payment record has already been
+                # confirmed.
+
+                if (
+                    payment
+                    and
+                    payment.payment_status == "Paid"
+                ):
+
+                    order.payment_status = "Paid"
 
 
-    # =====================================================
-    # SAVE ORDER
-    # =====================================================
+        # =================================================
+        # CANCELLED
+        # =================================================
 
-    order.save()
+        elif new_status == "Cancelled":
+
+            # Do not overwrite a payment that was already paid.
+
+            if order.payment_status != "Paid":
+
+                order.payment_status = "Failed"
 
 
-    # =====================================================
-    # CUSTOMER NOTIFICATION
-    # =====================================================
+                if payment:
 
-    if old_status != new_status:
+                    payment.payment_status = "Failed"
 
-        status_messages = {
-
-            "Pending":
-                (
-                    f"Your order #{order.id} has been "
-                    f"received and is waiting for processing."
-                ),
-
-            "Preparing":
-                (
-                    f"Your order #{order.id} is now being "
-                    f"prepared by the restaurant."
-                ),
-
-            "Ready":
-                (
-                    f"Your order #{order.id} is ready "
-                    f"for delivery."
-                ),
-
-            "Out for Delivery":
-                (
-                    f"Your order #{order.id} is now "
-                    f"out for delivery."
-                ),
-
-            "Delivered":
-                (
-                    f"Your order #{order.id} has been "
-                    f"delivered. Thank you for ordering "
-                    f"from Hungry Restaurant!"
-                ),
-
-            "Cancelled":
-                (
-                    f"Your order #{order.id} has "
-                    f"been cancelled."
-                ),
-
-        }
+                    payment.save(
+                        update_fields=[
+                            "payment_status"
+                        ]
+                    )
 
 
         # -------------------------------------------------
-        # CREATE NOTIFICATION
+        # SAVE ORDER
         # -------------------------------------------------
 
-        Notification.objects.create(
+        order.save()
 
-            customer=order.customer,
 
-            order=order,
+        # =================================================
+        # CREATE CUSTOMER NOTIFICATION
+        # =================================================
 
-            title=(
-                f"Order #{order.id} - "
-                f"{new_status}"
-            ),
+        if order.customer:
 
-            message=status_messages.get(
+            Notification.objects.create(
 
-                new_status,
+                customer=order.customer,
 
-                (
-                    f"Your order #{order.id} "
-                    f"status has changed to "
-                    f"{new_status}."
-                )
+                order=order,
 
-            ),
+                title=(
+                    f"Order #{order.id} - "
+                    f"{new_status}"
+                ),
 
-            notification_type="order_status",
+                message=status_messages.get(
+                    new_status,
+                    (
+                        f"Your order #{order.id} "
+                        f"status has changed to "
+                        f"{new_status}."
+                    )
+                ),
 
-        )
+                notification_type="order_status",
+
+                is_read=False,
+
+            )
 
 
     # =====================================================
@@ -1004,7 +1029,7 @@ def update_order_status(request, order_id):
         request,
 
         f"Order #{order.id} status changed "
-        f"to {new_status}."
+        f"from {old_status} to {new_status}."
 
     )
 
