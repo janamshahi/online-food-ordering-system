@@ -30,9 +30,7 @@ import base64
 @login_required(login_url="login")
 def dashboard(request):
 
-    # =====================================================
     # ADMIN CHECK
-    # =====================================================
 
     customer = Customer.objects.filter(
         user=request.user

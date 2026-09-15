@@ -177,7 +177,6 @@ Restaurant Dashboard
     <!-- CUSTOMERS -->
 
     <div class="col-md-6">
-
         <div class="card h-100">
 
             <div class="card-body">
@@ -231,7 +230,7 @@ Restaurant Dashboard
 
                         <h3 class="fw-bold mb-0">
                             {{ total_menu }}
-                        </h3>
+                        </h3>  
 
                     </div>
 
@@ -251,18 +250,17 @@ Restaurant Dashboard
      RECENT ACTIVE ORDERS
 ====================================================== -->
 
-<div class="card mb-4">
-
-
+<div class="card recent-orders-card mb-4">
+    <!-- HEADER -->
     <div class="card-header">
 
         <div class="d-flex justify-content-between align-items-center">
 
-            <h5 class="mb-0">
+            <h5 class="recent-orders-title mb-0">
                 Recent Active Orders
             </h5>
 
-            <span class="badge bg-secondary">
+            <span class="badge recent-orders-count">
                 {{ recent_orders|length }} Orders
             </span>
 
@@ -271,6 +269,8 @@ Restaurant Dashboard
     </div>
 
 
+    <!-- BODY -->
+
     <div class="card-body p-0">
 
 
@@ -278,15 +278,17 @@ Restaurant Dashboard
 
             <div class="table-responsive">
 
-                <table class="table align-middle mb-0">
+                <table class="table recent-orders-table align-middle mb-0">
 
+
+                    <!-- TABLE HEADER -->
 
                     <thead>
 
                         <tr>
 
                             <th>
-                                Order ID
+                                ID
                             </th>
 
                             <th>
@@ -310,21 +312,22 @@ Restaurant Dashboard
                     </thead>
 
 
-                    <tbody>
+                    <!-- TABLE BODY -->
 
+                    <tbody>
 
                         {% for order in recent_orders %}
 
                         <tr>
 
 
-                            <!-- ORDER ID -->
+                            <!-- ID -->
 
                             <td>
 
-                                <strong>
+                                <span class="recent-order-id">
                                     #{{ order.id }}
-                                </strong>
+                                </span>
 
                             </td>
 
@@ -335,11 +338,15 @@ Restaurant Dashboard
 
                                 {% if order.customer %}
 
-                                    {{ order.customer.user.username }}
+                                    <span class="recent-order-customer">
+                                        {{ order.customer.user.username }}
+                                    </span>
 
                                 {% else %}
 
-                                    Guest
+                                    <span class="text-muted">
+                                        Guest
+                                    </span>
 
                                 {% endif %}
 
@@ -350,9 +357,9 @@ Restaurant Dashboard
 
                             <td>
 
-                                <strong>
+                                <span class="recent-order-amount">
                                     Rs. {{ order.total_price|floatformat:2 }}
-                                </strong>
+                                </span>
 
                             </td>
 
@@ -361,57 +368,55 @@ Restaurant Dashboard
 
                             <td>
 
-
                                 {% if order.order_status == "Pending" %}
 
-                                    <span class="badge bg-warning text-dark">
+                                    <span class="recent-order-status status-pending">
                                         Pending
                                     </span>
 
 
                                 {% elif order.order_status == "Preparing" %}
 
-                                    <span class="badge bg-primary">
+                                    <span class="recent-order-status status-preparing">
                                         Preparing
                                     </span>
 
 
                                 {% elif order.order_status == "Ready" %}
 
-                                    <span class="badge bg-info text-dark">
+                                    <span class="recent-order-status status-ready">
                                         Ready
                                     </span>
 
 
                                 {% elif order.order_status == "Out for Delivery" %}
 
-                                    <span class="badge bg-secondary">
+                                    <span class="recent-order-status status-out">
                                         Out for Delivery
                                     </span>
 
 
                                 {% elif order.order_status == "Delivered" %}
 
-                                    <span class="badge bg-success">
+                                    <span class="recent-order-status status-delivered">
                                         Delivered
                                     </span>
 
 
                                 {% elif order.order_status == "Cancelled" %}
 
-                                    <span class="badge bg-danger">
+                                    <span class="recent-order-status status-cancelled">
                                         Cancelled
                                     </span>
 
 
                                 {% else %}
 
-                                    <span class="badge bg-secondary">
+                                    <span class="recent-order-status status-pending">
                                         {{ order.order_status }}
                                     </span>
 
                                 {% endif %}
-
 
                             </td>
 
@@ -422,11 +427,17 @@ Restaurant Dashboard
 
                                 {% if order.order_date %}
 
-                                    {{ order.order_date|date:"M d, Y h:i A" }}
+                                    <span class="recent-order-date">
+
+                                        {{ order.order_date|date:"M d, Y h:i A" }}
+
+                                    </span>
 
                                 {% else %}
 
-                                    —
+                                    <span class="text-muted">
+                                        —
+                                    </span>
 
                                 {% endif %}
 
@@ -436,7 +447,6 @@ Restaurant Dashboard
                         </tr>
 
                         {% endfor %}
-
 
                     </tbody>
 
@@ -465,8 +475,6 @@ Restaurant Dashboard
 
 
     </div>
-
-</div>
 
 </div>
 

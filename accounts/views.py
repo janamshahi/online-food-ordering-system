@@ -11,24 +11,113 @@ from django.shortcuts import render, redirect
 
 from .models import Customer
 from menu.models import Menu, Category
+from django.shortcuts import render, redirect, get_object_or_404
+import uuid
+from django.contrib.auth.models import User
+from django.contrib import messages
+from django.shortcuts import render, redirect
 
+from .forms import ForgotPasswordForm, ResetPasswordForm
 
+# =========================================================
 # LOGOUT
+# =========================================================
 
 def logout_view(request):
 
-    # Clear old messages
+    # -----------------------------------------------------
+    # CHECK USER ROLE BEFORE LOGOUT
+    # -----------------------------------------------------
+
+    is_admin = False
+
+    if request.user.is_authenticated:
+
+        try:
+
+            customer = Customer.objects.get(
+                user=request.user
+            )
+
+            if customer.role == "admin":
+
+                is_admin = True
+
+        except Customer.DoesNotExist:
+
+            is_admin = False
+
+
+    # -----------------------------------------------------
+    # CLEAR OLD MESSAGES
+    # -----------------------------------------------------
+
     list(messages.get_messages(request))
+
+
+    # -----------------------------------------------------
+    # LOGOUT USER
+    # -----------------------------------------------------
 
     logout(request)
 
+
+    # -----------------------------------------------------
+    # ROLE-BASED REDIRECT
+    # -----------------------------------------------------
+
+    if is_admin:
+
+        # Restaurant Admin → Admin Dashboard Login
+        return redirect("restaurant_login")
+
+
+    # Customer → Customer Login
     return redirect("login")
 
 
+# =========================================================
+# CUSTOMER LOGIN
+# =========================================================
 
-# LOGIN
+def customer_login_view(request):
 
-def login_view(request):
+    # -----------------------------------------------------
+    # IF USER IS ALREADY LOGGED IN
+    # -----------------------------------------------------
+
+    if request.user.is_authenticated:
+
+        try:
+
+            customer = Customer.objects.get(
+                user=request.user
+            )
+
+            # Admin should go to dashboard
+            if customer.role == "admin":
+
+                return redirect("dashboard")
+
+            # Customer should go to home
+            return redirect("home")
+
+        except Customer.DoesNotExist:
+
+            # If profile doesn't exist, logout
+            logout(request)
+
+            messages.error(
+                request,
+                "User profile not found."
+            )
+
+            return redirect("login")
+
+
+    # -----------------------------------------------------
+    # POST - CUSTOMER LOGIN
+    # -----------------------------------------------------
 
     if request.method == "POST":
 
@@ -42,18 +131,35 @@ def login_view(request):
             ""
         )
 
-        role = request.POST.get(
-            "role",
-            ""
-        )
 
+        # -------------------------------------------------
+        # EMPTY FIELD CHECK
+        # -------------------------------------------------
+
+        if not username or not password:
+
+            messages.error(
+                request,
+                "Please enter your username and password."
+            )
+
+            return redirect("login")
+
+
+        # -------------------------------------------------
         # AUTHENTICATE USER
+        # -------------------------------------------------
 
         user = authenticate(
             request,
             username=username,
             password=password
         )
+
+
+        # -------------------------------------------------
+        # INVALID LOGIN
+        # -------------------------------------------------
 
         if user is None:
 
@@ -65,7 +171,9 @@ def login_view(request):
             return redirect("login")
 
 
+        # -------------------------------------------------
         # GET CUSTOMER PROFILE
+        # -------------------------------------------------
 
         try:
 
@@ -77,26 +185,29 @@ def login_view(request):
 
             messages.error(
                 request,
-                "User profile not found."
-            )
-
-            return redirect("login")
-
-
-        # CHECK ROLE
-
-        if customer.role != role:
-
-            messages.error(
-                request,
-                "You selected the wrong login role."
+                "Customer profile not found."
             )
 
             return redirect("login")
 
 
         # -------------------------------------------------
-        # LOGIN
+        # CHECK CUSTOMER ROLE
+        # -------------------------------------------------
+
+        if customer.role != "customer":
+
+            messages.error(
+                request,
+                "This account is a Restaurant Admin account. "
+                "Please use Restaurant Admin Login."
+            )
+
+            return redirect("login")
+
+
+        # -------------------------------------------------
+        # LOGIN CUSTOMER
         # -------------------------------------------------
 
         login(
@@ -106,23 +217,272 @@ def login_view(request):
 
 
         # -------------------------------------------------
-        # REDIRECT BASED ON ROLE
+        # REMEMBER ME
         # -------------------------------------------------
 
-        if customer.role == "admin":
+        if request.POST.get("remember"):
 
-            return redirect(
-                "dashboard"
+            # Keep logged in for 14 days
+            request.session.set_expiry(
+                60 * 60 * 24 * 14
             )
 
-        return redirect(
-            "home"
-        )
+        else:
 
+            # Session expires when browser closes
+            request.session.set_expiry(0)
+
+
+        # -------------------------------------------------
+        # REDIRECT CUSTOMER TO HOME
+        # -----------------------------------------------------
+
+        return redirect("home")
+
+
+    # -----------------------------------------------------
+    # GET - CUSTOMER LOGIN PAGE
+    # -----------------------------------------------------
 
     return render(
         request,
         "accounts/login.html"
+    )
+
+
+# =========================================================
+# RESTAURANT ADMIN LOGIN
+# =========================================================
+
+def restaurant_login_view(request):
+
+    # -----------------------------------------------------
+    # IF USER IS ALREADY LOGGED IN
+    # -----------------------------------------------------
+
+    if request.user.is_authenticated:
+
+        try:
+
+            customer = Customer.objects.select_related(
+                "restaurant",
+                "user"
+            ).get(
+                user=request.user
+            )
+
+            # -------------------------------------------------
+            # ADMIN
+            # -------------------------------------------------
+
+            if customer.role == "admin":
+
+                # Make sure restaurant is assigned
+                if customer.restaurant is not None:
+
+                    return redirect("dashboard")
+
+                else:
+
+                    logout(request)
+
+                    messages.error(
+                        request,
+                        "No restaurant has been assigned to this admin account."
+                    )
+
+                    return redirect(
+                        "restaurant_login"
+                    )
+
+
+            # -------------------------------------------------
+            # CUSTOMER
+            # -------------------------------------------------
+
+            messages.info(
+                request,
+                "You are logged in as a customer."
+            )
+
+            return redirect("home")
+
+
+        except Customer.DoesNotExist:
+
+            logout(request)
+
+            messages.error(
+                request,
+                "User profile not found."
+            )
+
+            return redirect(
+                "restaurant_login"
+            )
+
+
+    # -----------------------------------------------------
+    # POST - ADMIN LOGIN
+    # -----------------------------------------------------
+
+    if request.method == "POST":
+
+        username = request.POST.get(
+            "username",
+            ""
+        ).strip()
+
+        password = request.POST.get(
+            "password",
+            ""
+        )
+
+
+        # -------------------------------------------------
+        # EMPTY FIELD CHECK
+        # -------------------------------------------------
+
+        if not username or not password:
+
+            messages.error(
+                request,
+                "Please enter your username and password."
+            )
+
+            return redirect(
+                "restaurant_login"
+            )
+
+
+        # -------------------------------------------------
+        # AUTHENTICATE USER
+        # -------------------------------------------------
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+
+        # -------------------------------------------------
+        # INVALID LOGIN
+        # -------------------------------------------------
+
+        if user is None:
+
+            messages.error(
+                request,
+                "Invalid username or password."
+            )
+
+            return redirect(
+                "restaurant_login"
+            )
+
+
+        # -------------------------------------------------
+        # GET CUSTOMER PROFILE
+        # -------------------------------------------------
+
+        try:
+
+            customer = Customer.objects.select_related(
+                "restaurant",
+                "user"
+            ).get(
+                user=user
+            )
+
+        except Customer.DoesNotExist:
+
+            messages.error(
+                request,
+                "Restaurant Admin profile not found."
+            )
+
+            return redirect(
+                "restaurant_login"
+            )
+
+
+        # -------------------------------------------------
+        # CHECK ADMIN ROLE
+        # -------------------------------------------------
+
+        if customer.role != "admin":
+
+            messages.error(
+                request,
+                "This account is a Customer account. "
+                "Please use Customer Login."
+            )
+
+            return redirect(
+                "restaurant_login"
+            )
+
+
+        # -------------------------------------------------
+        # CHECK RESTAURANT ASSIGNMENT
+        # -------------------------------------------------
+
+        if customer.restaurant is None:
+
+            messages.error(
+                request,
+                "No restaurant has been assigned to this admin account."
+            )
+
+            return redirect(
+                "restaurant_login"
+            )
+
+
+        # -------------------------------------------------
+        # LOGIN ADMIN
+        # -----------------------------------------------------
+
+        login(
+            request,
+            user
+        )
+
+
+        # -------------------------------------------------
+        # REMEMBER ME
+        # -----------------------------------------------------
+
+        if request.POST.get("remember"):
+
+            # Keep logged in for 14 days
+            request.session.set_expiry(
+                60 * 60 * 24 * 14
+            )
+
+        else:
+
+            # Session expires when browser closes
+            request.session.set_expiry(0)
+
+
+        # -------------------------------------------------
+        # REDIRECT TO RESTAURANT DASHBOARD
+        # -----------------------------------------------------
+
+        return redirect(
+            "dashboard"
+        )
+
+
+    # -----------------------------------------------------
+    # GET - ADMIN LOGIN PAGE
+    # -----------------------------------------------------
+
+    return render(
+        request,
+        "accounts/restaurant_login.html"
     )
 
 
@@ -132,7 +492,15 @@ def login_view(request):
 
 def register(request):
 
+    # -----------------------------------------------------
+    # POST - REGISTRATION
+    # -----------------------------------------------------
+
     if request.method == "POST":
+
+        # -------------------------------------------------
+        # GET FORM VALUES
+        # -------------------------------------------------
 
         first_name = request.POST.get(
             "first_name",
@@ -176,7 +544,71 @@ def register(request):
 
 
         # -------------------------------------------------
-        # PASSWORD VALIDATION
+        # REQUIRED FIELD CHECK
+        # -------------------------------------------------
+
+        if not first_name:
+
+            messages.error(
+                request,
+                "First name is required."
+            )
+
+            return redirect(
+                "register"
+            )
+
+
+        if not username:
+
+            messages.error(
+                request,
+                "Username is required."
+            )
+
+            return redirect(
+                "register"
+            )
+
+
+        if not email:
+
+            messages.error(
+                request,
+                "Email is required."
+            )
+
+            return redirect(
+                "register"
+            )
+
+
+        if not phone:
+
+            messages.error(
+                request,
+                "Phone number is required."
+            )
+
+            return redirect(
+                "register"
+            )
+
+
+        if not address:
+
+            messages.error(
+                request,
+                "Address is required."
+            )
+
+            return redirect(
+                "register"
+            )
+
+
+        # -------------------------------------------------
+        # PASSWORD MATCH
         # -------------------------------------------------
 
         if password != confirm_password:
@@ -276,19 +708,33 @@ def register(request):
 
             role="customer",
 
+            restaurant=None,
+
         )
 
+
+        # -------------------------------------------------
+        # SUCCESS MESSAGE
+        # -------------------------------------------------
 
         messages.success(
             request,
-            "Registration successful."
+            "Registration successful. Please login."
         )
 
+
+        # -------------------------------------------------
+        # REDIRECT TO CUSTOMER LOGIN
+        # -------------------------------------------------
 
         return redirect(
             "login"
         )
 
+
+    # -----------------------------------------------------
+    # GET - REGISTRATION PAGE
+    # -----------------------------------------------------
 
     return render(
         request,
@@ -311,6 +757,7 @@ def home(request):
         "categories": Category.objects.all(),
 
     }
+
 
     return render(
         request,
@@ -370,7 +817,10 @@ def edit_profile(request):
 
     if request.method == "POST":
 
-        # User fields
+        # -------------------------------------------------
+        # USER FIELDS
+        # -------------------------------------------------
+
         first_name = request.POST.get(
             "first_name",
             ""
@@ -387,7 +837,10 @@ def edit_profile(request):
         ).strip()
 
 
-        # Customer fields
+        # -------------------------------------------------
+        # CUSTOMER FIELDS
+        # -------------------------------------------------
+
         phone = request.POST.get(
             "phone",
             ""
@@ -434,7 +887,7 @@ def edit_profile(request):
 
         # -------------------------------------------------
         # UPDATE CUSTOMER
-        # -----------------------------------------------------
+        # -------------------------------------------------
 
         customer.phone = phone
 
@@ -523,6 +976,7 @@ def change_password(request):
         username=request.user.username,
         password=current_password
     )
+
 
     if user is None:
 
@@ -617,4 +1071,138 @@ def change_password(request):
 
     return redirect(
         "profile"
+    )
+    
+    
+# =========================================================
+# FORGOT PASSWORD
+
+def forgot_password(request):
+
+    if request.method == "POST":
+
+        form = ForgotPasswordForm(request.POST)
+
+        if form.is_valid():
+
+            email = form.cleaned_data["email"]
+
+            # Find customer using email only
+            user = User.objects.filter(
+                email__iexact=email
+            ).first()
+
+            if user:
+
+                customer = Customer.objects.filter(
+                    user=user,
+                    role="customer"
+                ).first()
+
+                if customer:
+
+                    reset_token = str(uuid.uuid4())
+
+                    request.session["password_reset_token"] = reset_token
+                    request.session["password_reset_user_id"] = user.id
+
+                    return redirect("reset_password")
+
+
+            messages.error(
+                request,
+                "No customer account was found with this email address."
+            )
+
+    else:
+
+        form = ForgotPasswordForm()
+
+    return render(
+        request,
+        "accounts/forgot_password.html",
+        {
+            "form": form
+        }
+    )
+    
+    
+
+
+# =========================================================
+# RESET PASSWORD
+# =========================================================
+
+def reset_password(request):
+
+    reset_token = request.session.get(
+        "password_reset_token"
+    )
+
+    user_id = request.session.get(
+        "password_reset_user_id"
+    )
+
+    if not reset_token or not user_id:
+
+        messages.error(
+            request,
+            "Password reset session has expired. Please try again."
+        )
+
+        return redirect("forgot_password")
+
+
+    user = get_object_or_404(
+        User,
+        id=user_id
+    )
+
+
+    if request.method == "POST":
+
+        form = ResetPasswordForm(request.POST)
+
+        if form.is_valid():
+
+            new_password = form.cleaned_data["new_password"]
+
+            user.set_password(new_password)
+
+            user.save(
+                update_fields=["password"]
+            )
+
+
+            # Clear reset session
+
+            request.session.pop(
+                "password_reset_token",
+                None
+            )
+
+            request.session.pop(
+                "password_reset_user_id",
+                None
+            )
+
+
+            messages.success(
+                request,
+                "Password reset successfully. Please login with your new password."
+            )
+
+            return redirect("login")
+
+    else:
+
+        form = ResetPasswordForm()
+
+
+    return render(
+        request,
+        "accounts/reset_password.html",
+        {
+            "form": form
+        }
     )

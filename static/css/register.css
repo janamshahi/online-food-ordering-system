@@ -120,7 +120,7 @@ label {
 }
 
 .register-btn:hover {
-    background: linear-gradient(135deg, #157347, #198754);
+    background: linear-gradient(135deg, #147648, #198754);
 
     color: white;
 
@@ -134,42 +134,28 @@ label {
     text-align: center;
     margin-top: 15px;
     padding-top: 12px;
-
     border-top: 1px solid #eee;
-
     font-size: 20px;
-
-    color: #06520e;
+    color: #2618a4;
 }
 
 .login-text a {
-    color: #198754;
-
+    color: #3519a3;
     font-weight: 600;
-
     text-decoration: none;
 }
 
 /* Home button */
 .home-btn {
     display: inline-block;
-
     margin-top: 15px;
-
     padding: 8px 18px;
-
     background: #0d6efd;
-
     color: white;
-
     border-radius: 7px;
-
     font-size: 13px;
-
     font-weight: 600;
-
     text-decoration: none;
-
     transition: 0.3s;
 }
 

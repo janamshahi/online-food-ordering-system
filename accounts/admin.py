@@ -12,6 +12,7 @@ from .forms import RestaurantAdminRegistrationForm
 # =========================================================
 
 try:
+
     from allauth.socialaccount.models import (
         SocialAccount,
         SocialApp,
@@ -19,15 +20,22 @@ try:
     )
 
     # Remove Social Accounts section from Django Admin
-    for model in [SocialAccount, SocialApp, SocialToken]:
+    for model in [
+        SocialAccount,
+        SocialApp,
+        SocialToken,
+    ]:
 
         try:
+
             admin.site.unregister(model)
 
         except admin.sites.NotRegistered:
+
             pass
 
 except ImportError:
+
     # allauth is not installed
     pass
 
@@ -43,8 +51,11 @@ class RestaurantAdmin(Customer):
     """
 
     class Meta:
+
         proxy = True
+
         verbose_name = "Restaurant Admin"
+
         verbose_name_plural = "Restaurant Admins"
 
 
@@ -55,9 +66,10 @@ class RestaurantAdmin(Customer):
 @admin.register(RestaurantAdmin)
 class RestaurantAdminAdmin(admin.ModelAdmin):
 
-    # -----------------------------------------------------
+
+    # =====================================================
     # SHOW ONLY RESTAURANT ADMINS
-    # -----------------------------------------------------
+    # =====================================================
 
     def get_queryset(self, request):
 
@@ -68,9 +80,9 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
         )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # CUSTOM ADMIN URLS
-    # -----------------------------------------------------
+    # =====================================================
 
     def get_urls(self):
 
@@ -91,13 +103,16 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
         return custom_urls + urls
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # CUSTOM RESTAURANT ADMIN REGISTRATION
-    # -----------------------------------------------------
+    # =====================================================
 
     def register_admin(self, request):
 
-        # Only Django superuser can create Restaurant Admins
+        # -------------------------------------------------
+        # ONLY SUPERUSER CAN CREATE RESTAURANT ADMINS
+        # -------------------------------------------------
+
         if not request.user.is_superuser:
 
             self.message_user(
@@ -110,7 +125,7 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
 
 
         # -------------------------------------------------
-        # POST
+        # POST REQUEST
         # -------------------------------------------------
 
         if request.method == "POST":
@@ -122,56 +137,112 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
             if form.is_valid():
 
                 # -----------------------------------------
-                # CREATE DJANGO USER
+                # GET FORM DATA
                 # -----------------------------------------
 
-                user = User.objects.create_user(
-                    username=form.cleaned_data["username"],
-                    email=form.cleaned_data["email"],
-                    password=form.cleaned_data["password"],
-                    first_name=form.cleaned_data["first_name"],
-                    last_name=form.cleaned_data.get(
-                        "last_name",
-                        ""
-                    ),
+                username = form.cleaned_data.get(
+                    "username"
+                )
+
+                email = form.cleaned_data.get(
+                    "email"
+                )
+
+                password = form.cleaned_data.get(
+                    "password"
+                )
+
+                phone = form.cleaned_data.get(
+                    "phone"
+                )
+
+                restaurant = form.cleaned_data.get(
+                    "restaurant"
                 )
 
 
                 # -----------------------------------------
-                # CREATE CUSTOMER PROFILE
+                # CHECK USERNAME
                 # -----------------------------------------
 
-                Customer.objects.create(
-                    user=user,
-                    phone=form.cleaned_data["phone"],
-                    address=form.cleaned_data["address"],
-                    role="admin",
-                    restaurant=form.cleaned_data["restaurant"],
-                )
+                if User.objects.filter(
+                    username=username
+                ).exists():
 
-
-                # -----------------------------------------
-                # SUCCESS MESSAGE
-                # -----------------------------------------
-
-                self.message_user(
-                    request,
-                    "Restaurant Admin added successfully.",
-                    messages.SUCCESS,
-                )
-
+                    form.add_error(
+                        "username",
+                        "This username is already taken."
+                    )
 
                 # -----------------------------------------
-                # RETURN TO RESTAURANT ADMIN LIST
+                # CHECK EMAIL
                 # -----------------------------------------
 
-                return redirect(
-                    "admin:accounts_restaurantadmin_changelist"
-                )
+                elif User.objects.filter(
+                    email__iexact=email
+                ).exists():
+
+                    form.add_error(
+                        "email",
+                        "This email is already registered."
+                    )
+
+                else:
+
+                    # -------------------------------------
+                    # CREATE DJANGO USER
+                    # -------------------------------------
+
+                    user = User.objects.create_user(
+
+                        username=username,
+
+                        email=email,
+
+                        password=password,
+
+                    )
+
+
+                    # -------------------------------------
+                    # CREATE CUSTOMER PROFILE
+                    # -------------------------------------
+
+                    Customer.objects.create(
+
+                        user=user,
+
+                        phone=phone,
+
+                        role="admin",
+
+                        restaurant=restaurant,
+
+                    )
+
+
+                    # -------------------------------------
+                    # SUCCESS MESSAGE
+                    # -------------------------------------
+
+                    self.message_user(
+                        request,
+                        "Restaurant Admin added successfully.",
+                        messages.SUCCESS,
+                    )
+
+
+                    # -------------------------------------
+                    # RETURN TO ADMIN LIST
+                    # -------------------------------------
+
+                    return redirect(
+                        "admin:accounts_restaurantadmin_changelist"
+                    )
 
 
         # -------------------------------------------------
-        # GET
+        # GET REQUEST
         # -------------------------------------------------
 
         else:
@@ -200,6 +271,10 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
         }
 
 
+        # -------------------------------------------------
+        # RENDER CUSTOM FORM
+        # -------------------------------------------------
+
         return render(
             request,
             "admin/accounts/register_restaurant_admin.html",
@@ -207,18 +282,18 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
         )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # SHOW ADD BUTTON ONLY TO SUPERUSER
-    # -----------------------------------------------------
+    # =====================================================
 
     def has_add_permission(self, request):
 
         return request.user.is_superuser
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # DISABLE NORMAL CHANGE
-    # -----------------------------------------------------
+    # =====================================================
 
     def has_change_permission(
         self,
@@ -229,9 +304,9 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
         return False
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # DISABLE DELETE
-    # -----------------------------------------------------
+    # =====================================================
 
     def has_delete_permission(
         self,
@@ -242,9 +317,9 @@ class RestaurantAdminAdmin(admin.ModelAdmin):
         return False
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # CUSTOM ADD VIEW
-    # -----------------------------------------------------
+    # =====================================================
 
     def add_view(
         self,
