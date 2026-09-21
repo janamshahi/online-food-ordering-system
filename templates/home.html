@@ -4,20 +4,15 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Hungry Restaurant</title>
-
-
     <!--  BOOTSTRAP -->
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
 
     <!-- GOOGLE FONT -->
 
@@ -1445,6 +1440,406 @@
 
         }
 
+
+
+        /* =====================================================
+           FINAL RESPONSIVE OVERRIDES
+           Responsive layout only — desktop design remains unchanged
+        ====================================================== */
+
+        .container {
+            width: 100%;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        @media (max-width: 991.98px) {
+
+            .navbar-collapse {
+                margin-top: 8px;
+                padding: 10px 0 12px;
+                border-top: 1px solid rgba(0,0,0,0.08);
+            }
+
+            .navbar-nav {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .navbar-nav .nav-item {
+                margin: 2px 0;
+            }
+
+            .navbar-nav .nav-link {
+                width: 100%;
+                text-align: center;
+                padding: 9px 12px !important;
+            }
+
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 8px 0 0;
+            }
+
+            .hero-container {
+                width: 100%;
+            }
+
+            .hero-section {
+                background-position: center center;
+            }
+
+            .category-card {
+                width: 100%;
+            }
+
+            .food-image {
+                height: 205px;
+            }
+
+            .contact-form-card {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+
+            html {
+                scroll-padding-top: 62px;
+            }
+
+            body {
+                font-size: 13px;
+            }
+
+            .navbar {
+                padding: 5px 0;
+            }
+
+            .navbar-brand {
+                font-size: 15px;
+                gap: 6px;
+            }
+
+            .brand-logo {
+                width: 37px;
+                height: 37px;
+            }
+
+            .navbar-toggler {
+                width: 40px;
+                height: 38px;
+                padding: 5px 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .navbar-toggler-icon {
+                width: 19px;
+                height: 19px;
+            }
+
+            .hero-section {
+                min-height: 560px;
+                height: auto;
+                padding: 115px 0 50px;
+                display: flex;
+                align-items: center;
+            }
+
+            .hero-title {
+                font-size: clamp(30px, 8vw, 42px);
+                line-height: 1.15;
+            }
+
+            .hero-description {
+                max-width: 100%;
+                font-size: 12px;
+            }
+
+            .hero-buttons {
+                width: 100%;
+                flex-direction: column;
+                gap: 9px;
+            }
+
+            .btn-order,
+            .btn-explore {
+                width: 100%;
+                min-height: 44px;
+            }
+
+            .hero-stats {
+                width: 100%;
+                justify-content: space-between;
+                gap: 12px;
+                margin-top: 24px;
+            }
+
+            .hero-stats div {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .hero-stats strong {
+                font-size: 17px;
+            }
+
+            .hero-stats span {
+                font-size: 9px;
+                line-height: 1.4;
+            }
+
+            .section-padding,
+            #categories,
+            #foods,
+            #about,
+            #reviews,
+            .contact-section {
+                padding: 38px 0 !important;
+            }
+
+            .section-heading {
+                width: 100%;
+                margin-bottom: 22px !important;
+            }
+
+            .section-heading h2,
+            .contact-section .section-heading h2 {
+                font-size: 24px;
+            }
+
+            .section-heading p,
+            .contact-section .section-heading p {
+                font-size: 11px;
+                padding: 0 8px;
+            }
+
+            #categories .row {
+                --bs-gutter-x: 0.65rem;
+                --bs-gutter-y: 0.65rem;
+            }
+
+            .category-card {
+                min-height: 112px;
+                padding: 10px 5px !important;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .category-image img {
+                width: 50px !important;
+                height: 50px !important;
+            }
+
+            .category-card h6 {
+                max-width: 100%;
+                font-size: 10px !important;
+            }
+
+            #foods .row,
+            #about .row,
+            #reviews .row {
+                --bs-gutter-x: 0.8rem;
+                --bs-gutter-y: 0.8rem;
+            }
+
+            .food-image {
+                height: 195px;
+            }
+
+            .food-body h4 {
+                font-size: 15px;
+            }
+
+            .food-body > p {
+                min-height: auto;
+                font-size: 11px;
+            }
+
+            .food-bottom strong {
+                font-size: 16px;
+            }
+
+            .add-cart-btn {
+                width: 36px;
+                height: 36px;
+            }
+
+            .service-card {
+                min-height: 155px;
+                padding: 18px 12px !important;
+            }
+
+            .service-card h4 {
+                font-size: 16px;
+            }
+
+            .service-card p {
+                font-size: 11px;
+            }
+
+            .review-card {
+                padding: 16px !important;
+            }
+
+            .review-card > p {
+                min-height: auto;
+                font-size: 11px;
+            }
+
+            .contact-form-card {
+                padding: 18px 14px !important;
+            }
+
+            .contact-form-card .form-control {
+                min-height: 44px;
+            }
+
+            .contact-form-card textarea.form-control {
+                min-height: 110px;
+            }
+
+            .contact-submit-btn {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .footer {
+                padding: 35px 0 18px !important;
+            }
+
+            .footer .row {
+                text-align: center;
+            }
+
+            .footer p {
+                max-width: 100%;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .contact-item {
+                justify-content: center;
+            }
+
+            .footer-bottom {
+                text-align: center;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+
+            .container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .hero-section {
+                min-height: 535px;
+                padding: 105px 0 38px;
+            }
+
+            .hero-badge {
+                font-size: 9px;
+            }
+
+            .hero-title {
+                font-size: 29px;
+            }
+
+            .hero-description {
+                font-size: 11px;
+            }
+
+            .hero-stats {
+                gap: 8px;
+            }
+
+            .hero-stats strong {
+                font-size: 15px;
+            }
+
+            .hero-stats span {
+                font-size: 8px;
+            }
+
+            .category-card {
+                min-height: 102px;
+            }
+
+            .category-image img {
+                width: 44px !important;
+                height: 44px !important;
+            }
+
+            .category-card h6 {
+                font-size: 9px !important;
+            }
+
+            .food-image {
+                height: 180px;
+            }
+
+            .food-badge {
+                font-size: 10px;
+                padding: 4px 7px;
+            }
+
+            .food-rating i {
+                font-size: 10px;
+            }
+
+            .rating-number,
+            .review-count,
+            .new-rating {
+                font-size: 10px;
+            }
+
+            .view-menu-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 399.98px) {
+
+            .navbar-brand span {
+                font-size: 14px;
+            }
+
+            .hero-title {
+                font-size: 27px;
+            }
+
+            .hero-stats strong {
+                font-size: 14px;
+            }
+
+            .hero-stats span {
+                font-size: 7px;
+            }
+
+            .section-heading h2,
+            .contact-section .section-heading h2 {
+                font-size: 21px;
+            }
+
+            .category-card {
+                min-height: 96px;
+            }
+        }
+
     </style>
 
 </head>
@@ -1624,13 +2019,11 @@
                         href="{% url 'cart' %}"
                         class="icon-btn cart-btn"
                         title="My Cart">
-
                         <i class="bi bi-cart3"></i>
 
-                        <span class="cart-count">
+                        {% comment %} <span class="cart-count">
 
-                            {{ cart_count|default:"0" }}
-
+                            {{ cart_count|default:"0" }} {% endcomment %}
                         </span>
 
                     </a>
@@ -3010,51 +3403,29 @@
 ===================================================== -->
 
 <footer class="footer">
-
-
     <div class="container">
-
-
         <div class="row g-5">
-
-
             <!-- ABOUT -->
-
             <div class="col-lg-4">
-
-
                 <a
                     href="{% url 'home' %}"
                     class="footer-brand">
-
-
-                    <i class="bi bi-egg-fried"></i>
-
                     Hungry Restaurant
-
-
                 </a>
-
-
                 <p>
-
                     Delicious food, fresh ingredients
                     and fast delivery. Order your favorite
                     foods anytime, anywhere.
-
                 </p>
 
 
                 <!-- SOCIAL -->
 
                 <div class="social-links">
-
-
                     <a
                         href="https://www.facebook.com/janam.shahi.2025"
                         target="_blank"
                         rel="noopener noreferrer">
-
                         <i class="bi bi-facebook"></i>
 
                     </a>
@@ -3064,9 +3435,7 @@
                         href="https://www.instagram.com/"
                         target="_blank"
                         rel="noopener noreferrer">
-
                         <i class="bi bi-instagram"></i>
-
                     </a>
 
 
@@ -3074,9 +3443,7 @@
                         href="https://youtube.com/@janamshahi2003?si=DAxaQgggq6jf_dmh"
                         target="_blank"
                         rel="noopener noreferrer">
-
                         <i class="bi bi-youtube"></i>
-
                     </a>
 
 
@@ -3084,22 +3451,16 @@
                         href="https://x.com/home"
                         target="_blank"
                         rel="noopener noreferrer">
-
                         <i class="bi bi-twitter-x"></i>
-
                     </a>
 
-
                 </div>
-
-
             </div>
 
 
             <!-- QUICK LINKS -->
 
             <div class="col-lg-2 col-md-4">
-
 
                 <h5>
                     Quick Links
@@ -3354,15 +3715,10 @@
 </footer>
 
 
-<!-- =====================================================
-     BOOTSTRAP JAVASCRIPT
-===================================================== -->
+<!--  BOOTSTRAP JAVASCRIPT -->
 
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"> </script>
 
 
 </body>
-
 </html>

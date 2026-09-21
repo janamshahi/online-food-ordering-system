@@ -32,7 +32,7 @@ urlpatterns = [
     path("reports/", include("reports.urls")),
     path("payments/", include("payments.urls")),
     path("invoices/", include("invoices.urls")),
-    path( "reviews/",  include("reviews.urls")),
+    path("reviews/",  include("reviews.urls")),
     path("notifications/", include("notifications.urls")),
     path("dashboardadmin/",views.restaurant_login_view,name="restaurant_login"),
     

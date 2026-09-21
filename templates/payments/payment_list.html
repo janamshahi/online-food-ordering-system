@@ -228,23 +228,14 @@
     border-bottom: 3px solid #b8b63b;
 }
 
-
-/* Header icons */
-
 .payment-table thead th i {
     color: #d9d75f;
     font-size: 14px;
 }
 
-
-/* First header corner */
-
 .payment-table thead th:first-child {
     border-top-left-radius: 14px;
 }
-
-
-/* Last header corner */
 
 .payment-table thead th:last-child {
     border-top-right-radius: 14px;
@@ -269,15 +260,9 @@
     vertical-align: middle;
 }
 
-
-/* Row hover */
-
 .payment-table tbody tr.payment-row:hover td {
     background: #fafae8;
 }
-
-
-/* Remove last border */
 
 .payment-table tbody tr:last-child td {
     border-bottom: none;
@@ -394,66 +379,29 @@
     white-space: nowrap;
 }
 
-
-/* Paid */
-
 .status-paid {
     background: #dff3e4;
     color: #237a3b;
 }
-
-
-/* Pending */
 
 .status-pending {
     background: #fff1c7;
     color: #856404;
 }
 
-
-/* Failed */
-
 .status-failed {
     background: #fde2e2;
     color: #a52828;
 }
-
-
-/* Refunded */
 
 .status-refunded {
     background: #e7e1f8;
     color: #60449b;
 }
 
-
-/* Default */
-
 .status-default {
     background: #eeeeee;
     color: #555555;
-}
-
-
-/* =========================================================
-   TRANSACTION
-========================================================= */
-
-.transaction-id {
-    display: inline-block;
-
-    font-family: monospace;
-    font-size: 12px;
-
-    color: #555555;
-
-    background: #f5f5f5;
-
-    padding: 6px 9px;
-
-    border-radius: 6px;
-
-    white-space: nowrap;
 }
 
 
@@ -477,6 +425,44 @@
     margin-top: 4px;
 
     font-weight: 400;
+}
+
+
+/* =========================================================
+   VIEW PAYMENT BUTTON
+========================================================= */
+
+.view-payment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 13px;
+
+    border-radius: 7px;
+
+    background: #b8b63b;
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    transition: 0.2s ease;
+}
+
+.view-payment-btn:hover {
+    background: #9e9c2e;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.view-payment-btn i {
+    font-size: 13px;
 }
 
 
@@ -605,12 +591,48 @@
 
 .payment-table th:nth-child(7),
 .payment-table td:nth-child(7) {
-    min-width: 160px;
+    min-width: 130px;
 }
+
+
+/* =========================================================
+   ACTION COLUMN
+========================================================= */
 
 .payment-table th:nth-child(8),
 .payment-table td:nth-child(8) {
-    min-width: 130px;
+    min-width: 105px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .payment-title {
+        font-size: 23px;
+    }
+
+    .payment-subtitle {
+        font-size: 13px;
+    }
+
+    .payment-summary-card {
+        padding: 16px;
+    }
+
+    .summary-number {
+        font-size: 22px;
+    }
+
+    .payment-table thead th,
+    .payment-table tbody td {
+        padding: 13px 11px;
+    }
+
 }
 
 </style>
@@ -761,7 +783,6 @@
     </div>
 
 
-
     <!-- =====================================================
          SEARCH & FILTER
     ====================================================== -->
@@ -795,7 +816,7 @@
                     type="text"
                     id="paymentSearch"
                     class="form-control payment-search"
-                    placeholder="Search by payment, order, customer, method, amount or transaction..."
+                    placeholder="Search by payment, order, customer, method or amount..."
                     autocomplete="off"
                 >
 
@@ -887,7 +908,6 @@
     </div>
 
 
-
     <!-- =====================================================
          PAYMENT TABLE
     ====================================================== -->
@@ -908,74 +928,52 @@
                     <tr>
 
                         <th>
-
                             <i class="bi bi-credit-card me-1"></i>
-
                             Payment
-
                         </th>
 
 
                         <th>
-
                             <i class="bi bi-receipt me-1"></i>
-
                             Order
-
                         </th>
 
 
                         <th>
-
                             <i class="bi bi-person me-1"></i>
-
                             Customer
-
                         </th>
 
 
                         <th>
-
                             <i class="bi bi-wallet2 me-1"></i>
-
                             Method
-
                         </th>
 
 
                         <th>
-
                             <i class="bi bi-currency-rupee me-1"></i>
-
                             Amount
-
                         </th>
 
 
                         <th>
-
                             <i class="bi bi-check-circle me-1"></i>
-
                             Status
-
                         </th>
 
 
                         <th>
-
-                            <i class="bi bi-upc-scan me-1"></i>
-
-                            Transaction
-
-                        </th>
-
-
-                        <th>
-
                             <i class="bi bi-calendar3 me-1"></i>
-
                             Date
+                        </th>
 
+
+                        <!-- ACTION -->
+
+                        <th>
+                            <i class="bi bi-gear me-1"></i>
+                            Action
                         </th>
 
                     </tr>
@@ -983,13 +981,11 @@
                 </thead>
 
 
-
                 <!-- =================================================
                      TABLE BODY
                 ================================================== -->
 
                 <tbody>
-
 
                     {% for payment in payments %}
 
@@ -1012,7 +1008,6 @@
                         </td>
 
 
-
                         <!-- Order -->
 
                         <td>
@@ -1027,7 +1022,6 @@
                             </a>
 
                         </td>
-
 
 
                         <!-- Customer -->
@@ -1049,7 +1043,6 @@
                             </span>
 
                         </td>
-
 
 
                         <!-- Method -->
@@ -1091,7 +1084,6 @@
                         </td>
 
 
-
                         <!-- Amount -->
 
                         <td>
@@ -1103,7 +1095,6 @@
                             </span>
 
                         </td>
-
 
 
                         <!-- Status -->
@@ -1155,33 +1146,6 @@
                         </td>
 
 
-
-                        <!-- Transaction -->
-
-                        <td>
-
-                            {% if payment.transaction_id %}
-
-                                <span class="transaction-id">
-
-                                    {{ payment.transaction_id }}
-
-                                </span>
-
-                            {% else %}
-
-                                <span class="text-muted">
-
-                                    —
-
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-
-
                         <!-- Date -->
 
                         <td>
@@ -1197,6 +1161,27 @@
                                 {{ payment.payment_date|date:"h:i A" }}
 
                             </span>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             VIEW ACTION
+                        ================================================== -->
+
+                        <td>
+
+                            <a
+                                href="{% url 'payment_detail' payment.id %}"
+                                class="view-payment-btn"
+                                title="View Payment"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                                View
+
+                            </a>
 
                         </td>
 
@@ -1239,7 +1224,6 @@
         </div>
 
     </div>
-
 
 
     <!-- =====================================================
@@ -1321,7 +1305,6 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("noSearchResults");
 
 
-
     function filterPayments() {
 
 
@@ -1334,7 +1317,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
         let visibleCount = 0;
-
 
 
         paymentRows.forEach(function (row) {
@@ -1375,12 +1357,10 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
-
         /* Update visible count */
 
         visiblePaymentCount.textContent =
             visibleCount;
-
 
 
         /* Show no result message */
@@ -1403,7 +1383,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-
     /* Search */
 
     searchInput.addEventListener(
@@ -1418,7 +1397,6 @@ document.addEventListener("DOMContentLoaded", function () {
         "change",
         filterPayments
     );
-
 
 
     /* Clear */
@@ -1437,7 +1415,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
     );
-
 
 
     /* Reset */

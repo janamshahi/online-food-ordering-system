@@ -1,5 +1,10 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import (
+    get_object_or_404,
+    redirect,
+    render,
+)
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
@@ -7,11 +12,8 @@ from django.utils import timezone
 from accounts.models import Customer
 from orders.models import Order
 from menu.models import Menu
-
-
-# =========================================================
-# MATPLOTLIB
-# =========================================================
+from home.models import ContactMessage
+from notifications.models import Notification
 
 import matplotlib
 
@@ -30,7 +32,9 @@ import base64
 @login_required(login_url="login")
 def dashboard(request):
 
+    # =====================================================
     # ADMIN CHECK
+    # =====================================================
 
     customer = Customer.objects.filter(
         user=request.user
@@ -39,27 +43,23 @@ def dashboard(request):
     if not customer or customer.role != "admin":
         return redirect("home")
 
-
     # =====================================================
     # TODAY'S DATE
     # =====================================================
 
     today = timezone.localdate()
 
-
     # =====================================================
     # TODAY'S ORDERS
-    # Only orders created today
     # =====================================================
 
     today_orders = Order.objects.filter(
         order_date__date=today
     ).count()
 
-
     # =====================================================
     # TOTAL REVENUE
-    # Only delivered orders
+    # ONLY DELIVERED ORDERS
     # =====================================================
 
     revenue = (
@@ -73,13 +73,11 @@ def dashboard(request):
         or 0
     )
 
-
     # =====================================================
     # TOTAL ORDERS
     # =====================================================
 
     total_orders = Order.objects.count()
-
 
     # =====================================================
     # PENDING ORDERS
@@ -89,7 +87,6 @@ def dashboard(request):
         order_status="Pending"
     ).count()
 
-
     # =====================================================
     # TOTAL CUSTOMERS
     # =====================================================
@@ -98,13 +95,11 @@ def dashboard(request):
         role="customer"
     ).count()
 
-
     # =====================================================
     # TOTAL MENU
     # =====================================================
 
     total_menu = Menu.objects.count()
-
 
     # =====================================================
     # RECENT ACTIVE ORDERS
@@ -130,15 +125,12 @@ def dashboard(request):
         )
         .order_by(
             "-order_date"
-        )[:5]
+        )[:6]
     )
-
 
     # =====================================================
     # MONTHLY SALES DATA
-    #
-    # Only DELIVERED orders are counted as sales.
-    #
+    # ONLY DELIVERED ORDERS
     # =====================================================
 
     monthly_sales = (
@@ -160,9 +152,8 @@ def dashboard(request):
         )
     )
 
-
     # =====================================================
-    # PREPARE MONTH AND SALES LIST
+    # PREPARE CHART DATA
     # =====================================================
 
     months = []
@@ -182,25 +173,15 @@ def dashboard(request):
                 )
             )
 
-
     # =====================================================
-    # CREATE MATPLOTLIB LINE GRAPH
+    # CREATE MATPLOTLIB GRAPH
     # =====================================================
 
     plt.figure(
         figsize=(12, 5)
     )
 
-
-    # =====================================================
-    # IF SALES DATA EXISTS
-    # =====================================================
-
     if months:
-
-        # -------------------------------------------------
-        # LINE GRAPH
-        # -------------------------------------------------
 
         plt.plot(
             months,
@@ -210,50 +191,25 @@ def dashboard(request):
             markersize=7
         )
 
-
-        # -------------------------------------------------
-        # CHART TITLE
-        # -------------------------------------------------
-
         plt.title(
             "Monthly Sales",
             fontsize=16,
             fontweight="bold"
         )
 
-
-        # -------------------------------------------------
-        # X AXIS
-        # -------------------------------------------------
-
         plt.xlabel(
             "Month",
             fontsize=11
         )
-
-
-        # -------------------------------------------------
-        # Y AXIS
-        # -------------------------------------------------
 
         plt.ylabel(
             "Sales (Rs.)",
             fontsize=11
         )
 
-
-        # -------------------------------------------------
-        # ROTATE MONTH NAMES
-        # -------------------------------------------------
-
         plt.xticks(
             rotation=30
         )
-
-
-        # -------------------------------------------------
-        # GRID
-        # -------------------------------------------------
 
         plt.grid(
             axis="y",
@@ -261,10 +217,9 @@ def dashboard(request):
             alpha=0.3
         )
 
-
-        # -------------------------------------------------
-        # SHOW SALES VALUE ABOVE EACH POINT
-        # -------------------------------------------------
+        # =================================================
+        # SALES VALUES
+        # =================================================
 
         for month, value in zip(
             months,
@@ -273,22 +228,16 @@ def dashboard(request):
 
             plt.annotate(
                 f"Rs. {value:,.0f}",
-
                 (month, value),
-
                 textcoords="offset points",
-
                 xytext=(0, 10),
-
                 ha="center",
-
                 fontsize=9
             )
 
-
-        # -------------------------------------------------
-        # ADD SOME SPACE ABOVE HIGHEST POINT
-        # -------------------------------------------------
+        # =================================================
+        # SPACE ABOVE HIGHEST POINT
+        # =================================================
 
         if max(sales) > 0:
 
@@ -297,28 +246,18 @@ def dashboard(request):
                 top=max(sales) * 1.20
             )
 
-
-    # =====================================================
-    # IF NO SALES DATA
-    # =====================================================
-
     else:
 
         plt.text(
             0.5,
             0.5,
-
             "No sales data available",
-
             ha="center",
-
             va="center",
-
             fontsize=14
         )
 
         plt.axis("off")
-
 
     # =====================================================
     # ADJUST LAYOUT
@@ -326,13 +265,11 @@ def dashboard(request):
 
     plt.tight_layout()
 
-
     # =====================================================
-    # CONVERT CHART TO PNG
+    # SAVE GRAPH TO MEMORY
     # =====================================================
 
     chart_buffer = io.BytesIO()
-
 
     plt.savefig(
         chart_buffer,
@@ -340,35 +277,27 @@ def dashboard(request):
         bbox_inches="tight"
     )
 
-
     chart_buffer.seek(0)
 
-
     # =====================================================
-    # CONVERT PNG TO BASE64
+    # CONVERT TO BASE64
     # =====================================================
 
     sales_chart = base64.b64encode(
         chart_buffer.getvalue()
     ).decode("utf-8")
 
-
     # =====================================================
-    # CLOSE MATPLOTLIB FIGURE
+    # CLOSE GRAPH
     # =====================================================
 
     plt.close()
 
-
     # =====================================================
-    # CONTEXT
+    # DASHBOARD CONTEXT
     # =====================================================
 
     context = {
-
-        # -------------------------------------------------
-        # DASHBOARD DATA
-        # -------------------------------------------------
 
         "today_orders":
             today_orders,
@@ -391,16 +320,9 @@ def dashboard(request):
         "recent_orders":
             recent_orders,
 
-
-        # -------------------------------------------------
-        # MATPLOTLIB SALES CHART
-        # -------------------------------------------------
-
         "sales_chart":
             sales_chart,
-
     }
-
 
     # =====================================================
     # RENDER DASHBOARD
@@ -431,11 +353,8 @@ def admin_orders(request):
     if not customer or customer.role != "admin":
         return redirect("home")
 
-
     # =====================================================
     # CURRENT ACTIVE ORDERS
-    #
-    # These orders are still being processed.
     # =====================================================
 
     current_orders = (
@@ -461,11 +380,8 @@ def admin_orders(request):
         )
     )
 
-
     # =====================================================
     # ORDER HISTORY
-    #
-    # Delivered and cancelled orders.
     # =====================================================
 
     history_orders = (
@@ -489,9 +405,8 @@ def admin_orders(request):
         )
     )
 
-
     # =====================================================
-    # RENDER ADMIN ORDER PAGE
+    # RENDER ORDERS
     # =====================================================
 
     return render(
@@ -506,37 +421,57 @@ def admin_orders(request):
         }
     )
 
-#  customer massage
 
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect, render
-from accounts.models import Customer
-from home.models import ContactMessage
-
+# =========================================================
+# CUSTOMER MESSAGES
+# =========================================================
 
 @login_required(login_url="login")
 def customer_messages(request):
+
+    # =====================================================
+    # GET LOGGED-IN CUSTOMER
+    # =====================================================
 
     customer = get_object_or_404(
         Customer,
         user=request.user
     )
 
+    # =====================================================
+    # ADMIN CHECK
+    # =====================================================
+
     if customer.role != "admin":
         return redirect("home")
 
+    # =====================================================
+    # GET CONTACT MESSAGES
+    # =====================================================
 
-    contact_messages = ContactMessage.objects.all()
+    contact_messages = ContactMessage.objects.all().order_by(
+        "-created_at"
+    )
 
+    # =====================================================
+    # CONTEXT
+    # =====================================================
 
     context = {
 
-        "contact_messages": contact_messages,
+        "contact_messages":
+            contact_messages,
 
-        "messages_count": contact_messages.count(),
+        "messages_count":
+            contact_messages.filter(
+                is_read=False
+            ).count(),
 
     }
 
+    # =====================================================
+    # RENDER
+    # =====================================================
 
     return render(
         request,
@@ -544,17 +479,36 @@ def customer_messages(request):
         context
     )
 
+
+# =========================================================
+# MARK CUSTOMER MESSAGE AS READ
+# =========================================================
+
 @login_required(login_url="login")
-def mark_message_read(request, message_id):
+def mark_message_read(
+    request,
+    message_id
+):
+
+    # =====================================================
+    # GET ADMIN
+    # =====================================================
 
     customer = get_object_or_404(
         Customer,
         user=request.user
     )
 
+    # =====================================================
+    # ADMIN CHECK
+    # =====================================================
+
     if customer.role != "admin":
         return redirect("home")
 
+    # =====================================================
+    # ONLY POST REQUEST
+    # =====================================================
 
     if request.method == "POST":
 
@@ -566,8 +520,342 @@ def mark_message_read(request, message_id):
         message.is_read = True
 
         message.save(
-            update_fields=["is_read"]
+            update_fields=[
+                "is_read"
+            ]
         )
 
+    return redirect(
+        "customer_messages"
+    )
 
-    return redirect("customer_messages")
+
+# =========================================================
+# SEND NOTICE TO CUSTOMER
+# =========================================================
+
+@login_required(login_url="login")
+def send_notice(request):
+
+    # =====================================================
+    # ADMIN CHECK
+    # =====================================================
+
+    customer = get_object_or_404(
+        Customer,
+        user=request.user
+    )
+
+    if customer.role != "admin":
+        return redirect("home")
+
+    # =====================================================
+    # GET ALL CUSTOMERS
+    # =====================================================
+
+    customers = (
+        Customer.objects
+        .filter(
+            role="customer"
+        )
+        .select_related(
+            "user"
+        )
+        .order_by(
+            "user__username"
+        )
+    )
+
+    # =====================================================
+    # HANDLE FORM SUBMISSION
+    # =====================================================
+
+    if request.method == "POST":
+
+        recipient = request.POST.get(
+            "recipient",
+            ""
+        ).strip()
+
+        title = request.POST.get(
+            "title",
+            ""
+        ).strip()
+
+        message = request.POST.get(
+            "message",
+            ""
+        ).strip()
+
+        # =================================================
+        # VALIDATE RECIPIENT
+        # =================================================
+
+        if not recipient:
+
+            messages.error(
+                request,
+                "Please select a customer."
+            )
+
+            return redirect(
+                "send_notice"
+            )
+
+        # =================================================
+        # VALIDATE TITLE
+        # =================================================
+
+        if not title:
+
+            messages.error(
+                request,
+                "Please enter a notice title."
+            )
+
+            return redirect(
+                "send_notice"
+            )
+
+        # =================================================
+        # VALIDATE MESSAGE
+        # =================================================
+
+        if not message:
+
+            messages.error(
+                request,
+                "Please enter a notice message."
+            )
+
+            return redirect(
+                "send_notice"
+            )
+
+        # =================================================
+        # SEND TO ALL CUSTOMERS
+        # =================================================
+
+        if recipient == "all":
+
+            customer_list = Customer.objects.filter(
+                role="customer"
+            )
+
+            notifications = [
+
+                Notification(
+                    customer=customer_obj,
+                    order=None,
+                    title=title,
+                    message=message,
+                    notification_type="notice",
+                    is_read=False,
+                )
+
+                for customer_obj in customer_list
+            ]
+
+            if notifications:
+
+                Notification.objects.bulk_create(
+                    notifications
+                )
+
+            messages.success(
+                request,
+                "Notice sent successfully to all customers."
+            )
+
+            return redirect(
+                "send_notice"
+            )
+
+        # =================================================
+        # VALIDATE CUSTOMER ID
+        # =================================================
+
+        try:
+
+            customer_id = int(
+                recipient
+            )
+
+        except (
+            TypeError,
+            ValueError
+        ):
+
+            messages.error(
+                request,
+                "Invalid customer selected."
+            )
+
+            return redirect(
+                "send_notice"
+            )
+
+        # =================================================
+        # GET SELECTED CUSTOMER
+        # =================================================
+
+        selected_customer = get_object_or_404(
+            Customer,
+            id=customer_id,
+            role="customer"
+        )
+
+        # =================================================
+        # CREATE NOTIFICATION
+        # =================================================
+
+        Notification.objects.create(
+
+            customer=selected_customer,
+
+            order=None,
+
+            title=title,
+
+            message=message,
+
+            notification_type="notice",
+
+            is_read=False,
+
+        )
+
+        # =================================================
+        # SUCCESS MESSAGE
+        # =================================================
+
+        messages.success(
+            request,
+            f"Notice sent successfully to "
+            f"{selected_customer.user.username}."
+        )
+
+        return redirect(
+            "send_notice"
+        )
+
+    # =====================================================
+    # DISPLAY SEND NOTICE PAGE
+    # =====================================================
+
+    return render(
+        request,
+        "dashboard/send_notice.html",
+        {
+            "customers":
+                customers,
+        }
+    )
+
+
+
+# CUSTOMER MANAGEMENT
+# =========================================================
+
+@login_required(login_url="login")
+def admin_customers(request):
+
+    # =====================================================
+    # ADMIN CHECK
+    # =====================================================
+
+    admin_customer = get_object_or_404(
+        Customer,
+        user=request.user
+    )
+
+    if admin_customer.role != "admin":
+        return redirect("home")
+
+    # =====================================================
+    # GET ALL CUSTOMERS
+    # =====================================================
+
+    customers = (
+        Customer.objects
+        .filter(
+            role="customer"
+        )
+        .select_related(
+            "user"
+        )
+        .order_by(
+            "-user__date_joined"
+        )
+    )
+
+    # =====================================================
+    # CUSTOMER COUNT
+    # =====================================================
+
+    customers_count = customers.count()
+
+    # =====================================================
+    # RENDER
+    # =====================================================
+
+    return render(
+        request,
+        "dashboard/customers.html",
+        {
+            "customers": customers,
+            "customers_count": customers_count,
+        }
+    )
+
+
+
+
+
+# =========================================================
+# ADMIN ORDER DETAIL
+# =========================================================
+
+@login_required(login_url="login")
+def admin_order_detail(request, order_id):
+
+    # =====================================================
+    # ADMIN CHECK
+    # =====================================================
+
+    admin_customer = get_object_or_404(
+        Customer,
+        user=request.user
+    )
+
+    if admin_customer.role != "admin":
+        return redirect("home")
+
+    # =====================================================
+    # GET ORDER
+    # =====================================================
+
+    order = get_object_or_404(
+        Order.objects
+        .select_related(
+            "customer",
+            "customer__user",
+        )
+        .prefetch_related(
+            "items",
+            "items__menu",
+        ),
+        id=order_id
+    )
+
+    # =====================================================
+    # RENDER
+    # =====================================================
+
+    return render(
+        request,
+        "dashboard/order_detail.html",
+        {
+            "order": order,
+        }
+    )

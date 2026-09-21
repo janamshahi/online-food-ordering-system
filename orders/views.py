@@ -37,7 +37,6 @@ def checkout(request):
 
         return redirect("home")
 
-
     # =====================================================
     # GET REQUEST
     # =====================================================
@@ -65,12 +64,10 @@ def checkout(request):
                 "customer_menu"
             )
 
-
         total = sum(
             item.menu.dish_price * item.quantity
             for item in cart_items
         )
-
 
         return render(
             request,
@@ -81,7 +78,6 @@ def checkout(request):
                 "customer": customer,
             }
         )
-
 
     # =====================================================
     # POST - PLACE ORDER
@@ -106,8 +102,7 @@ def checkout(request):
         payment_method = request.POST.get(
             "payment_method",
             ""
-        ).strip()
-
+        ).strip().upper()
 
         # -------------------------------------------------
         # PHONE VALIDATION
@@ -124,7 +119,6 @@ def checkout(request):
                 "checkout"
             )
 
-
         # -------------------------------------------------
         # ADDRESS VALIDATION
         # -------------------------------------------------
@@ -139,7 +133,6 @@ def checkout(request):
             return redirect(
                 "checkout"
             )
-
 
         # -------------------------------------------------
         # PAYMENT METHOD VALIDATION
@@ -156,29 +149,14 @@ def checkout(request):
                 "checkout"
             )
 
-
-        # =================================================
-        # ONLINE PAYMENT CURRENTLY DISABLED
-        # =================================================
-
-        if payment_method == "ONLINE":
-
-            messages.warning(
-                request,
-                "Online payment is currently unavailable. "
-                "Please select Cash on Delivery."
-            )
-
-            return redirect(
-                "checkout"
-            )
-
-
         # -------------------------------------------------
-        # ONLY COD
+        # ONLY ALLOWED PAYMENT METHODS
         # -------------------------------------------------
 
-        if payment_method != "COD":
+        if payment_method not in [
+            "COD",
+            "ONLINE",
+        ]:
 
             messages.error(
                 request,
@@ -189,7 +167,6 @@ def checkout(request):
                 "checkout"
             )
 
-
         # =================================================
         # ATOMIC ORDER CREATION
         # =================================================
@@ -197,7 +174,7 @@ def checkout(request):
         with transaction.atomic():
 
             # -------------------------------------------------
-            # GET CURRENT CART
+            # GET CURRENT CART WITH ROW LOCK
             # -------------------------------------------------
 
             cart_items = list(
@@ -210,7 +187,6 @@ def checkout(request):
                     "menu"
                 )
             )
-
 
             # -------------------------------------------------
             # CHECK CART AGAIN
@@ -228,7 +204,6 @@ def checkout(request):
                     "customer_menu"
                 )
 
-
             # -------------------------------------------------
             # CALCULATE TOTAL
             # -------------------------------------------------
@@ -237,7 +212,6 @@ def checkout(request):
                 item.menu.dish_price * item.quantity
                 for item in cart_items
             )
-
 
             # -------------------------------------------------
             # VALID TOTAL
@@ -254,7 +228,6 @@ def checkout(request):
                     "customer_menu"
                 )
 
-
             # =================================================
             # CREATE ORDER
             # =================================================
@@ -267,7 +240,7 @@ def checkout(request):
 
                 order_status="Pending",
 
-                payment_method="COD",
+                payment_method=payment_method,
 
                 payment_status="Pending",
 
@@ -276,7 +249,6 @@ def checkout(request):
                 delivery_address=delivery_address,
 
             )
-
 
             # =================================================
             # CREATE ORDER ITEMS
@@ -296,7 +268,6 @@ def checkout(request):
 
                 )
 
-
             # =================================================
             # CREATE PAYMENT
             # =================================================
@@ -305,7 +276,7 @@ def checkout(request):
 
                 order=order,
 
-                payment_method="COD",
+                payment_method=payment_method,
 
                 payment_status="Pending",
 
@@ -313,71 +284,96 @@ def checkout(request):
 
             )
 
-
             # =================================================
-            # CREATE INVOICE
+            # COD
             # =================================================
 
-            Invoice.objects.create(
+            if payment_method == "COD":
 
-                order=order,
+                # -------------------------------------------------
+                # CREATE INVOICE
+                # -------------------------------------------------
 
-                invoice_number=f"INV-{order.id:06d}"
+                Invoice.objects.create(
 
+                    order=order,
+
+                    invoice_number=f"INV-{order.id:06d}"
+
+                )
+
+                # -------------------------------------------------
+                # CREATE CUSTOMER NOTIFICATION
+                # -------------------------------------------------
+
+                Notification.objects.create(
+
+                    customer=customer,
+
+                    order=order,
+
+                    title=f"Order #{order.id} Received",
+
+                    message=(
+                        f"Your order #{order.id} has been "
+                        f"received successfully. "
+                        f"The restaurant will start "
+                        f"processing it soon."
+                    ),
+
+                    notification_type="order",
+
+                )
+
+                # -------------------------------------------------
+                # CLEAR CART FOR COD
+                # -------------------------------------------------
+
+                Cart.objects.filter(
+                    customer=customer
+                ).delete()
+
+        # =====================================================
+        # COD SUCCESS
+        # =====================================================
+
+        if payment_method == "COD":
+
+            messages.success(
+                request,
+                f"Order #{order.id} has been placed successfully."
             )
 
-
-            # =================================================
-            # CREATE INITIAL CUSTOMER NOTIFICATION
-            # =================================================
-
-            Notification.objects.create(
-
-                customer=customer,
-
-                order=order,
-
-                title=f"Order #{order.id} Received",
-
-                message=(
-                    f"Your order #{order.id} has been "
-                    f"received successfully. "
-                    f"The restaurant will start "
-                    f"processing it soon."
-                ),
-
-                notification_type="order",
-
+            return redirect(
+                "order_success",
+                order_id=order.id
             )
 
-
-            # =================================================
-            # CLEAR CART
-            # =================================================
-
-            Cart.objects.filter(
-                customer=customer
-            ).delete()
-
-
         # =====================================================
-        # SUCCESS MESSAGE
+        # ONLINE PAYMENT
+        # =====================================================
+        #
+        # Do NOT clear the cart yet.
+        #
+        # The cart will be cleared only after eSewa confirms
+        # the payment successfully.
+        #
         # =====================================================
 
-        messages.success(
-            request,
-            f"Order #{order.id} has been placed successfully."
-        )
+        if payment_method == "ONLINE":
 
+            return redirect(
+                "esewa_payment",
+                order_id=order.id
+            )
 
-        # =====================================================
-        # REDIRECT TO SUCCESS PAGE
-        # =====================================================
+    # =====================================================
+    # FALLBACK
+    # =====================================================
 
-        return redirect(
-            "order_success",
-            order_id=order.id
-        )
+    return redirect(
+        "checkout"
+    )
 
 
 # =========================================================
@@ -402,7 +398,6 @@ def order_success(request, order_id):
             "home"
         )
 
-
     # -----------------------------------------------------
     # GET CUSTOMER ORDER
     # -----------------------------------------------------
@@ -417,7 +412,6 @@ def order_success(request, order_id):
 
     )
 
-
     # -----------------------------------------------------
     # LOAD ORDER ITEMS
     # -----------------------------------------------------
@@ -429,7 +423,6 @@ def order_success(request, order_id):
         )
         .all()
     )
-
 
     # -----------------------------------------------------
     # SHOW SUCCESS PAGE
@@ -451,7 +444,15 @@ def order_success(request, order_id):
 
 # =========================================================
 # ONLINE PAYMENT
-# CURRENTLY NOT AVAILABLE
+# =========================================================
+#
+# This view is kept as a separate entry point in case your
+# project already has a URL pointing to "online_payment".
+#
+# The actual eSewa payment form is handled by:
+#
+# payments.views.esewa_payment
+#
 # =========================================================
 
 @login_required(login_url="login")
@@ -472,9 +473,8 @@ def online_payment(request, order_id):
             "home"
         )
 
-
     # -----------------------------------------------------
-    # GET ORDER
+    # GET ONLINE ORDER
     # -----------------------------------------------------
 
     order = get_object_or_404(
@@ -489,23 +489,66 @@ def online_payment(request, order_id):
 
     )
 
+    # -----------------------------------------------------
+    # CHECK PAYMENT
+    # -----------------------------------------------------
+
+    payment = Payment.objects.filter(
+        order=order
+    ).first()
+
+    if not payment:
+
+        messages.error(
+            request,
+            "Payment record was not found for this order."
+        )
+
+        return redirect(
+            "checkout"
+        )
 
     # -----------------------------------------------------
-    # ONLINE PAYMENT MESSAGE
+    # ALREADY PAID
     # -----------------------------------------------------
 
-    messages.warning(
+    if (
+        payment.payment_status == "Paid"
+        or order.payment_status == "Paid"
+    ):
 
-        request,
+        messages.info(
+            request,
+            f"Order #{order.id} has already been paid."
+        )
 
-        "Online payment is currently unavailable. "
-        "Please use Cash on Delivery."
+        return redirect(
+            "order_success",
+            order_id=order.id
+        )
 
-    )
+    # -----------------------------------------------------
+    # CANCELLED ORDER
+    # -----------------------------------------------------
 
+    if order.order_status == "Cancelled":
+
+        messages.error(
+            request,
+            "This order has already been cancelled."
+        )
+
+        return redirect(
+            "my_orders"
+        )
+
+    # -----------------------------------------------------
+    # REDIRECT TO ESEWA
+    # -----------------------------------------------------
 
     return redirect(
-        "checkout"
+        "esewa_payment",
+        order_id=order.id
     )
 
 
@@ -533,7 +576,6 @@ def admin_orders(request):
         .first()
     )
 
-
     if not admin_customer:
 
         messages.error(
@@ -544,7 +586,6 @@ def admin_orders(request):
         return redirect(
             "home"
         )
-
 
     # =====================================================
     # CHECK RESTAURANT ASSIGNMENT
@@ -561,21 +602,17 @@ def admin_orders(request):
             "home"
         )
 
-
     # =====================================================
     # ORDER FILTER
     #
     # OrderItem -> Menu -> Restaurant
     #
-    # This ensures the restaurant admin only sees
-    # orders containing menu items from their restaurant.
     # =====================================================
 
     order_filter = {
         "items__menu__restaurant":
             admin_customer.restaurant
     }
-
 
     # =====================================================
     # CURRENT ORDERS
@@ -606,7 +643,6 @@ def admin_orders(request):
         )
     )
 
-
     # =====================================================
     # ORDER HISTORY
     # =====================================================
@@ -634,7 +670,6 @@ def admin_orders(request):
         )
     )
 
-
     # =====================================================
     # CONTEXT
     # =====================================================
@@ -648,7 +683,6 @@ def admin_orders(request):
             history_orders,
 
     }
-
 
     # =====================================================
     # RENDER DASHBOARD ORDERS
@@ -684,7 +718,6 @@ def update_order_status(request, order_id):
         .first()
     )
 
-
     if not admin_customer:
 
         messages.error(
@@ -695,7 +728,6 @@ def update_order_status(request, order_id):
         return redirect(
             "home"
         )
-
 
     # =====================================================
     # CHECK RESTAURANT
@@ -712,7 +744,6 @@ def update_order_status(request, order_id):
             "home"
         )
 
-
     # =====================================================
     # ONLY POST
     # =====================================================
@@ -723,12 +754,8 @@ def update_order_status(request, order_id):
             "admin_orders"
         )
 
-
     # =====================================================
     # GET ORDER
-    #
-    # We lock the order row so two simultaneous updates
-    # cannot create conflicting status notifications.
     # =====================================================
 
     order = get_object_or_404(
@@ -743,12 +770,8 @@ def update_order_status(request, order_id):
 
     )
 
-
     # =====================================================
     # SECURITY CHECK
-    #
-    # Verify that this order belongs to the restaurant
-    # managed by the logged-in admin.
     # =====================================================
 
     order_belongs_to_restaurant = (
@@ -758,7 +781,6 @@ def update_order_status(request, order_id):
         )
         .exists()
     )
-
 
     if not order_belongs_to_restaurant:
 
@@ -771,7 +793,6 @@ def update_order_status(request, order_id):
             "admin_orders"
         )
 
-
     # =====================================================
     # GET NEW STATUS
     # =====================================================
@@ -780,7 +801,6 @@ def update_order_status(request, order_id):
         "order_status",
         ""
     ).strip()
-
 
     # =====================================================
     # VALID STATUSES
@@ -802,7 +822,6 @@ def update_order_status(request, order_id):
 
     ]
 
-
     # =====================================================
     # VALIDATE STATUS
     # =====================================================
@@ -818,13 +837,11 @@ def update_order_status(request, order_id):
             "admin_orders"
         )
 
-
     # =====================================================
     # OLD STATUS
     # =====================================================
 
     old_status = order.order_status
-
 
     # =====================================================
     # DO NOT CREATE NOTIFICATION IF STATUS IS SAME
@@ -841,7 +858,6 @@ def update_order_status(request, order_id):
         return redirect(
             "admin_orders"
         )
-
 
     # =====================================================
     # STATUS MESSAGES
@@ -888,7 +904,6 @@ def update_order_status(request, order_id):
 
     }
 
-
     # =====================================================
     # UPDATE + NOTIFICATION ATOMICALLY
     # =====================================================
@@ -901,7 +916,6 @@ def update_order_status(request, order_id):
 
         order.order_status = new_status
 
-
         # -------------------------------------------------
         # GET PAYMENT
         # -------------------------------------------------
@@ -909,7 +923,6 @@ def update_order_status(request, order_id):
         payment = Payment.objects.filter(
             order=order
         ).first()
-
 
         # =================================================
         # DELIVERED
@@ -925,7 +938,6 @@ def update_order_status(request, order_id):
 
                 order.payment_status = "Paid"
 
-
                 if payment:
 
                     payment.payment_status = "Paid"
@@ -936,16 +948,14 @@ def update_order_status(request, order_id):
                         ]
                     )
 
-
             # ---------------------------------------------
             # ONLINE PAYMENT
             # ---------------------------------------------
 
             elif order.payment_method == "ONLINE":
 
-                # Online payment is considered paid only
-                # if the payment record has already been
-                # confirmed.
+                # Online payment must already have been
+                # confirmed by eSewa.
 
                 if (
                     payment
@@ -954,7 +964,6 @@ def update_order_status(request, order_id):
                 ):
 
                     order.payment_status = "Paid"
-
 
         # =================================================
         # CANCELLED
@@ -968,7 +977,6 @@ def update_order_status(request, order_id):
 
                 order.payment_status = "Failed"
 
-
                 if payment:
 
                     payment.payment_status = "Failed"
@@ -979,13 +987,11 @@ def update_order_status(request, order_id):
                         ]
                     )
 
-
         # -------------------------------------------------
         # SAVE ORDER
         # -------------------------------------------------
 
         order.save()
-
 
         # =================================================
         # CREATE CUSTOMER NOTIFICATION
@@ -1019,7 +1025,6 @@ def update_order_status(request, order_id):
 
             )
 
-
     # =====================================================
     # ADMIN SUCCESS MESSAGE
     # =====================================================
@@ -1032,7 +1037,6 @@ def update_order_status(request, order_id):
         f"from {old_status} to {new_status}."
 
     )
-
 
     # =====================================================
     # RETURN TO ADMIN ORDERS
@@ -1060,13 +1064,11 @@ def my_orders(request):
         role="customer"
     ).first()
 
-
     if not customer:
 
         return redirect(
             "home"
         )
-
 
     # =====================================================
     # CURRENT ORDERS
@@ -1093,7 +1095,6 @@ def my_orders(request):
         )
     )
 
-
     # =====================================================
     # ORDER HISTORY
     # =====================================================
@@ -1117,7 +1118,6 @@ def my_orders(request):
         )
     )
 
-
     # =====================================================
     # CONTEXT
     # =====================================================
@@ -1131,7 +1131,6 @@ def my_orders(request):
             history_orders,
 
     }
-
 
     # =====================================================
     # RENDER CUSTOMER ORDERS

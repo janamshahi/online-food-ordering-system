@@ -1,0 +1,717 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}
+    Customers | Hungry Restaurant
+{% endblock %}
+
+
+{% block navbar_title %}
+    Customers
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================================
+       PAGE
+    ===================================================== */
+
+    .customers-page {
+        padding: 25px 0 40px;
+    }
+
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+
+    .customers-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+
+    .customers-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #222;
+    }
+
+
+    .customers-subtitle {
+        margin: 5px 0 0;
+        color: #888;
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       COUNT CARD
+    ===================================================== */
+
+    .customer-count-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        background: #ffffff;
+
+        border: 1px solid #e6e6e6;
+
+        border-radius: 14px;
+
+        padding: 15px 20px;
+
+        box-shadow:
+            0 5px 18px rgba(0, 0, 0, 0.05);
+    }
+
+
+    .customer-count-icon {
+        width: 45px;
+        height: 45px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 12px;
+
+        background: #b8b63b;
+
+        color: #ffffff;
+
+        font-size: 20px;
+    }
+
+
+    .customer-count-number {
+        display: block;
+
+        font-size: 20px;
+
+        font-weight: 700;
+
+        color: #222;
+    }
+
+
+    .customer-count-label {
+        font-size: 12px;
+
+        color: #888;
+    }
+
+
+    /* =====================================================
+       TABLE CARD
+    ===================================================== */
+
+    .customers-card {
+
+        background: #ffffff;
+
+        border: 1px solid #e6e6e6;
+
+        border-radius: 16px;
+
+        overflow: hidden;
+
+        box-shadow:
+            0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+
+
+    /* =====================================================
+       TABLE HEADER
+    ===================================================== */
+
+    .customers-card-header {
+
+        padding: 20px 22px;
+
+        border-bottom: 1px solid #eeeeee;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+    }
+
+
+    .customers-card-header h5 {
+
+        margin: 0;
+
+        font-size: 17px;
+
+        font-weight: 700;
+
+        color: #222;
+    }
+
+
+    .customers-card-header span {
+
+        font-size: 12px;
+
+        color: #888;
+    }
+
+
+    /* =====================================================
+       TABLE
+    ===================================================== */
+
+    .customers-table {
+
+        margin: 0;
+
+        vertical-align: middle;
+    }
+
+
+    .customers-table thead th {
+
+        background: #f7f7f2;
+
+        color: #666;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        text-transform: uppercase;
+
+        letter-spacing: .3px;
+
+        padding: 15px 18px;
+
+        border-bottom: 1px solid #e9e9e9;
+
+        white-space: nowrap;
+    }
+
+
+    .customers-table tbody td {
+
+        padding: 16px 18px;
+
+        font-size: 13px;
+
+        color: #444;
+
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+
+    .customers-table tbody tr:last-child td {
+
+        border-bottom: none;
+    }
+
+
+    .customers-table tbody tr:hover {
+
+        background: #fafaf7;
+    }
+
+
+    /* =====================================================
+       CUSTOMER PROFILE
+    ===================================================== */
+
+    .customer-profile {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 11px;
+    }
+
+
+    .customer-avatar {
+
+        width: 40px;
+
+        height: 40px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        border-radius: 50%;
+
+        background: #b8b63b;
+
+        color: #ffffff;
+
+        font-size: 15px;
+
+        font-weight: 700;
+    }
+
+
+    .customer-name {
+
+        font-weight: 700;
+
+        color: #222;
+
+        margin-bottom: 2px;
+    }
+
+
+    .customer-username {
+
+        font-size: 11px;
+
+        color: #999;
+    }
+
+
+    /* =====================================================
+       PHONE
+    ===================================================== */
+
+    .customer-phone {
+
+        white-space: nowrap;
+    }
+
+
+    .customer-phone i {
+
+        color: #b8b63b;
+
+        margin-right: 5px;
+    }
+
+
+    /* =====================================================
+       STATUS
+    ===================================================== */
+
+    .customer-status {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 5px;
+
+        padding: 5px 10px;
+
+        border-radius: 20px;
+
+        background: #eef7ee;
+
+        color: #438343;
+
+        font-size: 11px;
+
+        font-weight: 700;
+    }
+
+
+    .customer-status-dot {
+
+        width: 6px;
+
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: #438343;
+    }
+
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+
+    .empty-customers {
+
+        text-align: center;
+
+        padding: 60px 20px;
+
+        color: #888;
+    }
+
+
+    .empty-customers i {
+
+        font-size: 45px;
+
+        display: block;
+
+        margin-bottom: 15px;
+
+        color: #c8c8a0;
+    }
+
+
+    .empty-customers h5 {
+
+        color: #555;
+
+        font-size: 16px;
+
+        font-weight: 700;
+    }
+
+
+    .empty-customers p {
+
+        font-size: 13px;
+
+        margin: 0;
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 768px) {
+
+        .customers-header {
+
+            align-items: flex-start;
+
+            flex-direction: column;
+        }
+
+
+        .customer-count-card {
+
+            width: 100%;
+        }
+
+
+        .customers-card {
+
+            overflow-x: auto;
+        }
+
+
+        .customers-table {
+
+            min-width: 850px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid customers-page">
+
+    <!-- =================================================
+         PAGE HEADER
+    ================================================== -->
+
+    <div class="customers-header">
+
+        <div>
+
+            <h2 class="customers-title">
+
+                Customers
+
+            </h2>
+
+            <p class="customers-subtitle">
+
+            view all registered Hungry Restaurant customers.
+
+            </p>
+
+        </div>
+
+
+        <!-- COUNT -->
+
+        <div class="customer-count-card">
+
+            <div class="customer-count-icon">
+
+                <i class="bi bi-people-fill"></i>
+
+            </div>
+
+
+            <div>
+
+                <span class="customer-count-number">
+
+                    {{ customers_count }}
+
+                </span>
+
+                <span class="customer-count-label">
+
+                    Total Customers
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         CUSTOMER TABLE
+    ================================================== -->
+
+    <div class="customers-card">
+
+        <div class="customers-card-header">
+
+            <h5>
+
+                <i class="bi bi-people me-2"></i>
+
+                Customer List
+
+            </h5>
+
+
+            <span>
+
+                {{ customers_count }} registered customer{{ customers_count|pluralize }}
+
+            </span>
+
+        </div>
+
+
+        {% if customers %}
+
+        <div class="table-responsive">
+
+            <table class="table customers-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            #
+                        </th>
+
+                        <th>
+                            Customer
+                        </th>
+
+                        <th>
+                            Phone
+                        </th>
+
+                        <th>
+                            Address
+                        </th>
+
+                        <th>
+                            Joined
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for customer in customers %}
+
+                    <tr>
+
+                        <!-- NUMBER -->
+
+                        <td>
+
+                            {{ forloop.counter }}
+
+                        </td>
+
+
+                        <!-- CUSTOMER -->
+
+                        <td>
+
+                            <div class="customer-profile">
+
+                                <div class="customer-avatar">
+
+                                    {% if customer.user.first_name %}
+
+                                        {{ customer.user.first_name|first|upper }}
+
+                                    {% else %}
+
+                                        {{ customer.user.username|first|upper }}
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="customer-name">
+
+                                        {% if customer.user.first_name or customer.user.last_name %}
+
+                                            {{ customer.user.first_name }}
+                                            {{ customer.user.last_name }}
+
+                                        {% else %}
+
+                                            {{ customer.user.username }}
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <div class="customer-username">
+
+                                        @{{ customer.user.username }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- PHONE -->
+
+                        <td>
+
+                            <div class="customer-phone">
+
+                                <i class="bi bi-telephone"></i>
+
+                                {% if customer.phone %}
+
+                                    {{ customer.phone }}
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        Not provided
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- ADDRESS -->
+
+                        <td>
+
+                            {% if customer.address %}
+
+                                {{ customer.address }}
+
+                            {% else %}
+
+                                <span class="text-muted">
+                                    Not provided
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- JOINED DATE -->
+
+                        <td>
+
+                            {{ customer.user.date_joined|date:"d M Y" }}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            <span class="customer-status">
+
+                                <span class="customer-status-dot"></span>
+
+                                Active
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <!-- =================================================
+             EMPTY
+        ================================================== -->
+
+        <div class="empty-customers">
+
+            <i class="bi bi-people"></i>
+
+            <h5>
+                No Customers Found
+            </h5>
+
+            <p>
+                There are currently no registered customers.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

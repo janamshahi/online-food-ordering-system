@@ -7,6 +7,7 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
+import os
 from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -149,3 +150,45 @@ MEDIA_ROOT = BASE_DIR / "media"
 # ]
 # LOGIN_REDIRECT_URL = "/"
 # LOGOUT_REDIRECT_URL = "/"
+
+
+
+# eSewa Payment - UAT / TEST
+
+ESEWA_SETTINGS = {
+
+    "PRODUCT_CODE": os.environ.get(
+        "ESEWA_PRODUCT_CODE",
+        "EPAYTEST"
+    ),
+
+    "SECRET_KEY": os.environ.get(
+        "ESEWA_SECRET_KEY",
+        "8gBm/:&EnhH.1/q("
+    ),
+
+    "PAYMENT_URL": os.environ.get(
+        "ESEWA_PAYMENT_URL",
+        "https://rc-epay.esewa.com.np/"
+        "api/epay/main/v2/form"
+    ),
+
+    "STATUS_URL": os.environ.get(
+        "ESEWA_STATUS_URL",
+        "https://uat.esewa.com.np/"
+        "api/epay/transaction/status/"
+    ),
+}
+
+
+
+# eSewa Flat Settings
+# Used by payments/views.py
+
+ESEWA_PRODUCT_CODE = ESEWA_SETTINGS["PRODUCT_CODE"]
+
+ESEWA_SECRET_KEY = ESEWA_SETTINGS["SECRET_KEY"]
+
+ESEWA_PAYMENT_URL = ESEWA_SETTINGS["PAYMENT_URL"]
+
+ESEWA_STATUS_URL = ESEWA_SETTINGS["STATUS_URL"]

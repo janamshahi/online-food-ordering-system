@@ -15,11 +15,12 @@
 
 {% block content %}
 
-<!-- =========================================================
-     PAGE HEADER
-========================================================= -->
-
 <div class="orders-page">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
 
     <div class="orders-header">
 
@@ -37,11 +38,13 @@
 
 
         <div class="orders-header-icon">
+
             <i class="bi bi-bag-check"></i>
 
         </div>
 
     </div>
+
 
 
     <!-- =====================================================
@@ -55,8 +58,9 @@
             {% for message in messages %}
 
                 <div
-                    class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
-                    role="alert">
+                    class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show"
+                    role="alert"
+                >
 
                     {% if message.tags == "success" %}
 
@@ -76,6 +80,7 @@
 
                     {% endif %}
 
+
                     {{ message }}
 
 
@@ -93,6 +98,7 @@
         </div>
 
     {% endif %}
+
 
 
     <!-- =====================================================
@@ -123,7 +129,8 @@
             type="button"
             class="order-tab"
             id="historyOrdersTab"
-            onclick="showOrderTab('history')">
+            onclick="showOrderTab('history')"
+        >
 
             <i class="bi bi-archive"></i>
 
@@ -138,48 +145,57 @@
     </div>
 
 
+
     <!-- =====================================================
          CURRENT ORDERS
     ====================================================== -->
 
     <div
         id="currentOrders"
-        class="orders-section">
+        class="orders-section"
+    >
 
         {% if current_orders %}
 
+
             {% for order in current_orders %}
 
+
                 <div class="order-card">
+
 
                     <!-- =====================================
                          ORDER HEADER
                     ====================================== -->
 
                     <div class="order-card-header">
+
+
                         <div class="order-customer">
+
                             <div class="customer-avatar">
+
                                 <i class="bi bi-person-fill"></i>
+
                             </div>
+
+
                             <div>
+
                                 <h3>
                                     Order #{{ order.id }}
                                 </h3>
-                                {% comment %} <p>
-                                    {% if order.customer.user.first_name %}
-                                        {{ order.customer.user.first_name }}
-                                        {{ order.customer.user.last_name }}
-                                    {% else %}
-                                        {{ order.customer.user.username }}
-                                    {% endif %}
-                                </p> {% endcomment %}
+
                             </div>
+
                         </div>
+
 
 
                         <!-- ORDER STATUS -->
 
                         <div class="order-status-area">
+
 
                             {% if order.order_status == "Pending" %}
 
@@ -258,6 +274,7 @@
                             {% endif %}
 
 
+
                             <span class="order-date">
 
                                 <i class="bi bi-calendar3"></i>
@@ -277,13 +294,18 @@
                     </div>
 
 
+
                     <!-- =====================================
                          ORDER BODY
                     ====================================== -->
 
                     <div class="order-card-body">
 
+
+                        <!-- ORDER ITEMS -->
+
                         <div class="order-items-section">
+
 
                             <div class="section-heading">
 
@@ -298,11 +320,15 @@
 
                             <div class="items-list">
 
+
                                 {% for item in order.items.all %}
+
 
                                     <div class="order-item">
 
+
                                         <div class="item-information">
+
 
                                             <div class="item-icon">
 
@@ -332,6 +358,7 @@
                                         </div>
 
 
+
                                         <div class="item-price">
 
                                             Rs.
@@ -344,11 +371,13 @@
 
                                 {% empty %}
 
+
                                     <div class="empty-items">
 
                                         No items found for this order.
 
                                     </div>
+
 
                                 {% endfor %}
 
@@ -357,11 +386,11 @@
                         </div>
 
 
-                        <!-- =================================
-                             ORDER INFORMATION
-                        ================================== -->
+
+                        <!-- ORDER INFORMATION -->
 
                         <div class="order-information">
+
 
                             <div class="information-heading">
 
@@ -374,13 +403,16 @@
                             </div>
 
 
+
                             <div class="information-grid">
+
 
                                 <!-- PHONE -->
 
                                 <div class="information-item">
 
                                     <div class="information-icon">
+
                                         <i class="bi bi-telephone-fill"></i>
 
                                     </div>
@@ -402,6 +434,7 @@
                                     </div>
 
                                 </div>
+
 
 
                                 <!-- ADDRESS -->
@@ -433,6 +466,7 @@
                                 </div>
 
 
+
                                 <!-- PAYMENT METHOD -->
 
                                 <div class="information-item">
@@ -462,38 +496,50 @@
                                 </div>
 
 
-                                <!-- customer name -->
+
+                                <!-- CUSTOMER -->
 
                                 <div class="information-item">
-                                    <div class="information-icon">
-                                        <i class="bi bi-person-fill"></i>
-                                    </div>
-                                    
-                                    <div>
-                                            <span class="information-label">   Customer Name </span>
-                                         <span class="payment-status">
-                                        {% if order.customer.user.first_name or order.customer.user.last_name %}
-                                           {{ order.customer.user.first_name }}
-                                               {{ order.customer.user.last_name }}
-                                                {% else %}
-                                                    {{ order.customer.user.username }}
-                                                        {% endif %}
-         {% comment %} <span
-            class="payment-status
-            {% if order.payment_status == 'Paid' %}
-                payment-paid
-            {% else %}
-                payment-pending
-            {% endif %}">
-            {{ order.payment_status }}
-        </span> {% endcomment %}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div> 
 
+                                    <div class="information-icon">
+
+                                        <i class="bi bi-person-fill"></i>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <span class="information-label">
+                                            Customer Name
+                                        </span>
+
+
+                                        <span class="information-value">
+
+                                            {% if order.customer.user.first_name or order.customer.user.last_name %}
+
+                                                {{ order.customer.user.first_name }}
+                                                {{ order.customer.user.last_name }}
+
+                                            {% else %}
+
+                                                {{ order.customer.user.username }}
+
+                                            {% endif %}
+
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
 
 
 
@@ -502,6 +548,7 @@
                     ====================================== -->
 
                     <div class="order-card-footer">
+
 
                         <!-- TOTAL -->
 
@@ -522,48 +569,45 @@
                         </div>
 
 
-                        <!-- =================================
-                             STATUS UPDATE FORM
-                        ================================== -->
+
+                        <!-- STATUS UPDATE -->
 
                         <form
                             method="POST"
                             action="{% url 'update_order_status' order.id %}"
                             class="status-update-form"
-                            onsubmit="return confirmStatusUpdate(this);">
+                            onsubmit="return confirmStatusUpdate(this);"
+                        >
 
                             {% csrf_token %}
 
 
-                            <label
-                                for="status-{{ order.id }}" >
+                            <label for="status-{{ order.id }}">
+
                                 Update Status
+
                             </label>
 
-
-                            <!-- IMPORTANT:
-                                 name MUST be order_status
-                                 because the Django view uses:
-
-                                 request.POST.get("order_status")
-                            -->
 
                             <select
                                 name="order_status"
                                 id="status-{{ order.id }}"
                                 class="status-select"
-                                required >
+                                required
+                            >
 
                                 <option
                                     value=""
-                                    disabled >
+                                    disabled
+                                >
                                     Select Status
                                 </option>
 
 
                                 <option
                                     value="Pending"
-                                    {% if order.order_status == "Pending" %}selected{% endif %} >
+                                    {% if order.order_status == "Pending" %}selected{% endif %}
+                                >
                                     Pending
                                 </option>
 
@@ -612,7 +656,8 @@
 
                             <button
                                 type="submit"
-                                class="update-status-btn">
+                                class="update-status-btn"
+                            >
 
                                 <i class="bi bi-arrow-repeat"></i>
 
@@ -628,16 +673,17 @@
 
                 </div>
 
+
             {% endfor %}
 
 
         {% else %}
 
-            <!-- =============================================
-                 NO CURRENT ORDERS
-            ============================================== -->
+
+            <!-- NO CURRENT ORDERS -->
 
             <div class="empty-orders">
+
 
                 <div class="empty-orders-icon">
 
@@ -657,9 +703,11 @@
 
             </div>
 
+
         {% endif %}
 
     </div>
+
 
 
     <!-- =====================================================
@@ -672,17 +720,25 @@
         style="display: none;"
     >
 
+
         {% if history_orders %}
+
 
             {% for order in history_orders %}
 
+
                 <div class="history-card">
 
-                    <!-- LEFT -->
+
+                    <!-- =====================================
+                         LEFT
+                    ====================================== -->
 
                     <div class="history-left">
 
+
                         <div class="history-icon">
+
 
                             {% if order.order_status == "Delivered" %}
 
@@ -694,10 +750,13 @@
 
                             {% endif %}
 
+
                         </div>
 
 
+
                         <div class="history-information">
+
 
                             <h3>
                                 Order #{{ order.id }}
@@ -706,7 +765,8 @@
 
                             <p>
 
-                                {% if order.customer.user.first_name %}
+
+                                {% if order.customer.user.first_name or order.customer.user.last_name %}
 
                                     {{ order.customer.user.first_name }}
                                     {{ order.customer.user.last_name }}
@@ -716,6 +776,7 @@
                                     {{ order.customer.user.username }}
 
                                 {% endif %}
+
 
                             </p>
 
@@ -739,13 +800,20 @@
                     </div>
 
 
-                    <!-- MIDDLE -->
+
+                    <!-- =====================================
+                         MIDDLE
+                    ====================================== -->
 
                     <div class="history-middle">
 
+
                         <span class="history-status-label">
+
                             Status
+
                         </span>
+
 
 
                         {% if order.order_status == "Delivered" %}
@@ -780,12 +848,17 @@
 
                         {% endif %}
 
+
                     </div>
 
 
-                    <!-- RIGHT -->
+
+                    <!-- =====================================
+                         RIGHT
+                    ====================================== -->
 
                     <div class="history-right">
+
 
                         <span>
                             Total
@@ -799,16 +872,40 @@
 
                         </strong>
 
+
+
+                        <!-- =================================
+                             VIEW DETAILS
+                        ================================== -->
+
+                        <a
+                            href="{% url 'admin_order_detail' order.id %}"
+                            class="history-view-btn"
+                        >
+
+                            <i class="bi bi-eye-fill"></i>
+
+                            View Details
+
+                        </a>
+
+
                     </div>
 
+
                 </div>
+
 
             {% endfor %}
 
 
         {% else %}
 
+
+            <!-- NO HISTORY -->
+
             <div class="empty-orders">
+
 
                 <div class="empty-orders-icon">
 
@@ -828,11 +925,14 @@
 
             </div>
 
+
         {% endif %}
+
 
     </div>
 
 </div>
+
 
 
 <!-- =========================================================
@@ -841,1123 +941,1434 @@
 
 <style>
 
-    /* =====================================================
-       ORDERS PAGE
-    ====================================================== */
 
-    .orders-page {
-        width: 100%;
-    }
+/* =====================================================
+   ORDERS PAGE
+===================================================== */
 
+.orders-page {
+    width: 100%;
+}
 
-    /* =====================================================
-       HEADER
-    ====================================================== */
 
-    .orders-header {
+/* =====================================================
+   HEADER
+===================================================== */
 
-        display: flex;
+.orders-header {
 
-        justify-content: space-between;
+    display: flex;
 
-        align-items: center;
+    justify-content: space-between;
 
-        margin-bottom: 25px;
+    align-items: center;
 
-    }
+    margin-bottom: 25px;
 
+}
 
-    .orders-title {
 
-        margin: 0;
+.orders-title {
 
-        font-size: 28px;
+    margin: 0;
 
-        font-weight: 700;
+    font-size: 28px;
 
-        color: #242424;
+    font-weight: 700;
 
-    }
+    color: #242424;
 
+}
 
-    .orders-subtitle {
 
-        margin: 7px 0 0;
+.orders-subtitle {
 
-        font-size: 14px;
+    margin: 7px 0 0;
 
-        color: #777;
+    font-size: 14px;
 
-    }
+    color: #777;
 
+}
 
-    .orders-header-icon {
 
-        width: 55px;
+.orders-header-icon {
 
-        height: 55px;
+    width: 55px;
 
-        display: flex;
+    height: 55px;
 
-        align-items: center;
+    display: flex;
 
-        justify-content: center;
+    align-items: center;
 
-        background: #d9d75f;
+    justify-content: center;
 
-        border-radius: 12px;
+    background: #d9d75f;
 
-        font-size: 25px;
+    border-radius: 12px;
 
-        color: #333;
+    font-size: 25px;
 
-    }
+    color: #333;
 
+}
 
-    /* =====================================================
-       MESSAGES
-    ====================================================== */
 
-    .messages-container {
+/* =====================================================
+   MESSAGES
+===================================================== */
 
-        margin-bottom: 20px;
+.messages-container {
 
-    }
+    margin-bottom: 20px;
 
+}
 
-    .messages-container .alert {
 
-        border: none;
+.messages-container .alert {
 
-        border-radius: 10px;
+    border: none;
 
-        font-size: 14px;
+    border-radius: 10px;
 
-    }
+    font-size: 14px;
 
+}
 
-    /* =====================================================
-       TABS
-    ====================================================== */
 
-    .orders-tabs {
+/* =====================================================
+   TABS
+===================================================== */
 
-        display: flex;
+.orders-tabs {
 
-        gap: 8px;
+    display: flex;
 
-        background: #ffffff;
+    gap: 8px;
 
-        padding: 7px;
+    background: #ffffff;
 
-        width: fit-content;
+    padding: 7px;
 
-        border-radius: 10px;
+    width: fit-content;
 
-        margin-bottom: 22px;
+    border-radius: 10px;
 
-        box-shadow:
-            0 2px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 22px;
 
-    }
+    box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.05);
 
+}
 
-    .order-tab {
 
-        border: none;
+.order-tab {
 
-        background: transparent;
+    border: none;
 
-        padding: 11px 20px;
+    background: transparent;
 
-        border-radius: 8px;
+    padding: 11px 20px;
 
-        font-size: 14px;
+    border-radius: 8px;
 
-        font-weight: 600;
+    font-size: 14px;
 
-        color: #777;
+    font-weight: 600;
 
-        cursor: pointer;
+    color: #777;
 
-        transition: all 0.2s ease;
+    cursor: pointer;
 
-    }
+    transition: all 0.2s ease;
 
+}
 
-    .order-tab i {
 
-        margin-right: 7px;
+.order-tab i {
 
-    }
+    margin-right: 7px;
 
+}
 
-    .order-tab:hover {
 
-        color: #333;
+.order-tab:hover {
 
-    }
+    color: #333;
 
+}
 
-    .order-tab.active {
 
-        background: #d9d75f;
+.order-tab.active {
 
-        color: #292929;
+    background: #d9d75f;
 
-    }
+    color: #292929;
 
+}
 
-    .tab-count {
 
-        display: inline-flex;
+.tab-count {
 
-        align-items: center;
+    display: inline-flex;
 
-        justify-content: center;
+    align-items: center;
 
-        min-width: 23px;
+    justify-content: center;
 
-        height: 23px;
+    min-width: 23px;
 
-        margin-left: 7px;
+    height: 23px;
 
-        padding: 0 6px;
+    margin-left: 7px;
 
-        border-radius: 20px;
+    padding: 0 6px;
 
-        background: rgba(0, 0, 0, 0.08);
+    border-radius: 20px;
 
-        font-size: 12px;
+    background: rgba(0, 0, 0, 0.08);
 
-    }
+    font-size: 12px;
 
+}
 
-    /* =====================================================
-       ORDER CARD
-    ====================================================== */
 
-    .order-card {
+/* =====================================================
+   ORDER CARD
+===================================================== */
 
-        background: #ffffff;
+.order-card {
 
-        border-radius: 14px;
+    background: #ffffff;
 
-        margin-bottom: 20px;
+    border-radius: 14px;
 
-        border: 1px solid #e8e8e8;
+    margin-bottom: 20px;
 
-        overflow: hidden;
+    border: 1px solid #e8e8e8;
 
-        box-shadow:
-            0 3px 14px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
 
-    }
+    box-shadow:
+        0 3px 14px rgba(0, 0, 0, 0.05);
 
+}
 
-    /* =====================================================
-       ORDER CARD HEADER
-    ====================================================== */
 
-    .order-card-header {
+/* =====================================================
+   ORDER CARD HEADER
+===================================================== */
 
-        display: flex;
+.order-card-header {
 
-        align-items: center;
+    display: flex;
 
-        justify-content: space-between;
+    align-items: center;
 
-        padding: 20px 24px;
+    justify-content: space-between;
 
-        background: #fafafa;
+    padding: 20px 24px;
 
-        border-bottom: 1px solid #eeeeee;
+    background: #fafafa;
 
-    }
+    border-bottom: 1px solid #eeeeee;
 
+}
 
-    .order-customer {
 
-        display: flex;
+.order-customer {
 
-        align-items: center;
+    display: flex;
 
-        gap: 13px;
+    align-items: center;
 
-    }
+    gap: 13px;
 
+}
 
-    .customer-avatar {
 
-        width: 45px;
+.customer-avatar {
 
-        height: 45px;
+    width: 45px;
 
-        display: flex;
+    height: 45px;
 
-        align-items: center;
+    display: flex;
 
-        justify-content: center;
+    align-items: center;
 
-        border-radius: 50%;
+    justify-content: center;
 
-        background: #d9d75f;
+    border-radius: 50%;
 
-        color: #333;
+    background: #d9d75f;
 
-        font-size: 19px;
+    color: #333;
 
-    }
+    font-size: 19px;
 
+}
 
-    .order-customer h3 {
 
-        margin: 0;
+.order-customer h3 {
 
-        font-size: 17px;
+    margin: 0;
 
-        font-weight: 700;
+    font-size: 17px;
 
-        color: #252525;
+    font-weight: 700;
 
-    }
+    color: #252525;
 
+}
 
-    .order-customer p {
 
-        margin: 4px 0 0;
+.order-status-area {
 
-        font-size: 13px;
+    display: flex;
 
-        color: #777;
+    align-items: center;
 
-    }
+    gap: 16px;
 
+}
 
-    .order-status-area {
 
-        display: flex;
+.order-status {
 
-        align-items: center;
+    display: inline-flex;
 
-        gap: 16px;
+    align-items: center;
 
-    }
+    gap: 6px;
 
+    padding: 7px 12px;
 
-    .order-status {
+    border-radius: 20px;
 
-        display: inline-flex;
+    font-size: 12px;
 
-        align-items: center;
+    font-weight: 600;
 
-        gap: 6px;
+}
 
-        padding: 7px 12px;
 
-        border-radius: 20px;
+.status-pending {
 
-        font-size: 12px;
+    background: #fff3cd;
 
-        font-weight: 600;
+    color: #856404;
 
-    }
+}
 
 
-    .status-pending {
+.status-preparing {
 
-        background: #fff3cd;
+    background: #dbeafe;
 
-        color: #856404;
+    color: #1e40af;
 
-    }
+}
 
 
-    .status-preparing {
+.status-ready {
 
-        background: #dbeafe;
+    background: #e0f2fe;
 
-        color: #1e40af;
+    color: #0369a1;
 
-    }
+}
 
 
-    .status-ready {
+.status-delivery {
 
-        background: #e0f2fe;
+    background: #ede9fe;
 
-        color: #0369a1;
+    color: #6d28d9;
 
-    }
+}
 
 
-    .status-delivery {
+.status-delivered {
 
-        background: #ede9fe;
+    background: #dcfce7;
 
-        color: #6d28d9;
+    color: #166534;
 
-    }
+}
 
 
-    .status-delivered {
+.status-cancelled {
 
-        background: #dcfce7;
+    background: #fee2e2;
 
-        color: #166534;
+    color: #991b1b;
 
-    }
+}
 
 
-    .status-cancelled {
+.status-default {
 
-        background: #fee2e2;
+    background: #eeeeee;
 
-        color: #991b1b;
+    color: #555;
 
-    }
+}
 
 
-    .status-default {
+.order-date {
 
-        background: #eeeeee;
+    font-size: 12px;
 
-        color: #555;
+    color: #777;
 
-    }
+}
 
 
-    .order-date {
+.order-date i {
 
-        font-size: 12px;
+    margin-right: 5px;
 
-        color: #777;
+}
 
-    }
 
+.date-separator {
 
-    .order-date i {
+    margin: 0 4px;
 
-        margin-right: 5px;
+}
 
-    }
 
+/* =====================================================
+   ORDER BODY
+===================================================== */
 
-    .date-separator {
+.order-card-body {
 
-        margin: 0 4px;
+    display: grid;
 
-    }
+    grid-template-columns: 1.1fr 1fr;
 
+    gap: 35px;
 
-    /* =====================================================
-       ORDER BODY
-    ====================================================== */
+    padding: 24px;
+
+}
+
+
+.section-heading,
+.information-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 15px;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    color: #333;
+
+}
+
+
+.section-heading i,
+.information-heading i {
+
+    color: #969421;
+
+    font-size: 16px;
+
+}
+
+
+/* =====================================================
+   ORDER ITEMS
+===================================================== */
+
+.items-list {
+
+    border: 1px solid #eeeeee;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+}
+
+
+.order-item {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 13px 15px;
+
+    border-bottom: 1px solid #eeeeee;
+
+}
+
+
+.order-item:last-child {
+
+    border-bottom: none;
+
+}
+
+
+.item-information {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+
+.item-icon {
+
+    width: 38px;
+
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #f4f3cf;
+
+    border-radius: 8px;
+
+    color: #85831d;
+
+}
+
+
+.item-name {
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    color: #333;
+
+}
+
+
+.item-quantity {
+
+    margin-top: 3px;
+
+    font-size: 11px;
+
+    color: #888;
+
+}
+
+
+.item-price {
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: #333;
+
+}
+
+
+.empty-items {
+
+    padding: 20px;
+
+    text-align: center;
+
+    font-size: 13px;
+
+    color: #888;
+
+}
+
+
+/* =====================================================
+   ORDER INFORMATION
+===================================================== */
+
+.information-grid {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 14px;
+
+}
+
+
+.information-item {
+
+    display: flex;
+
+    gap: 10px;
+
+    padding: 13px;
+
+    background: #fafafa;
+
+    border-radius: 9px;
+
+}
+
+
+.information-icon {
+
+    width: 34px;
+
+    height: 34px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #f0efc6;
+
+    border-radius: 8px;
+
+    color: #7f7d1c;
+
+    font-size: 13px;
+
+}
+
+
+.information-label {
+
+    display: block;
+
+    margin-bottom: 3px;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    color: #999;
+
+}
+
+
+.information-value {
+
+    display: block;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    color: #444;
+
+    word-break: break-word;
+
+}
+
+
+/* =====================================================
+   ORDER FOOTER
+===================================================== */
+
+.order-card-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 18px 24px;
+
+    background: #fafafa;
+
+    border-top: 1px solid #eeeeee;
+
+}
+
+
+.total-price span {
+
+    display: block;
+
+    margin-bottom: 3px;
+
+    font-size: 11px;
+
+    color: #888;
+
+}
+
+
+.total-price strong {
+
+    font-size: 21px;
+
+    color: #55530f;
+
+}
+
+
+/* =====================================================
+   STATUS UPDATE
+===================================================== */
+
+.status-update-form {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+}
+
+
+.status-update-form label {
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    color: #666;
+
+}
+
+
+.status-select {
+
+    min-width: 165px;
+
+    padding: 9px 11px;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 7px;
+
+    background: #ffffff;
+
+    font-size: 12px;
+
+    color: #444;
+
+    outline: none;
+
+    cursor: pointer;
+
+}
+
+
+.status-select:hover {
+
+    border-color: #b8b63b;
+
+}
+
+
+.status-select:focus {
+
+    border-color: #b8b63b;
+
+    box-shadow:
+        0 0 0 3px rgba(184, 182, 59, 0.12);
+
+}
+
+
+.update-status-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    min-width: 130px;
+
+    padding: 9px 15px;
+
+    border: none;
+
+    border-radius: 7px;
+
+    background: #b8b63b;
+
+    color: #ffffff;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+
+}
+
+
+.update-status-btn:hover {
+
+    background: #969421;
+
+    transform: translateY(-1px);
+
+}
+
+
+.update-status-btn:disabled {
+
+    opacity: 0.7;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+}
+
+
+/* =====================================================
+   EMPTY ORDERS
+===================================================== */
+
+.empty-orders {
+
+    padding: 70px 30px;
+
+    text-align: center;
+
+    background: #ffffff;
+
+    border: 1px solid #eeeeee;
+
+    border-radius: 14px;
+
+}
+
+
+.empty-orders-icon {
+
+    width: 70px;
+
+    height: 70px;
+
+    margin: 0 auto 18px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #f0efc6;
+
+    color: #88851d;
+
+    font-size: 28px;
+
+}
+
+
+.empty-orders h3 {
+
+    margin: 0 0 8px;
+
+    font-size: 18px;
+
+    color: #444;
+
+}
+
+
+.empty-orders p {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    color: #888;
+
+}
+
+
+/* =====================================================
+   ORDER HISTORY
+===================================================== */
+
+.history-card {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 19px 22px;
+
+    margin-bottom: 12px;
+
+    background: #ffffff;
+
+    border: 1px solid #e8e8e8;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 2px 9px rgba(0, 0, 0, 0.04);
+
+}
+
+
+.history-left {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    min-width: 300px;
+
+}
+
+
+.history-icon {
+
+    width: 43px;
+
+    height: 43px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #f0efc6;
+
+    color: #85831d;
+
+    font-size: 18px;
+
+}
+
+
+.history-information h3 {
+
+    margin: 0;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    color: #333;
+
+}
+
+
+.history-information p {
+
+    margin: 3px 0;
+
+    font-size: 12px;
+
+    color: #666;
+
+}
+
+
+.history-information > span {
+
+    font-size: 11px;
+
+    color: #999;
+
+}
+
+
+.history-middle {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 5px;
+
+}
+
+
+.history-status-label {
+
+    font-size: 10px;
+
+    color: #999;
+
+    text-transform: uppercase;
+
+    font-weight: 600;
+
+}
+
+
+.history-status {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 6px 11px;
+
+    background: #eeeeee;
+
+    color: #555;
+
+    border-radius: 15px;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+}
+
+
+.history-status.delivered {
+
+    background: #dcfce7;
+
+    color: #166534;
+
+}
+
+
+.history-status.cancelled {
+
+    background: #fee2e2;
+
+    color: #991b1b;
+
+}
+
+
+/* =====================================================
+   HISTORY RIGHT
+===================================================== */
+
+.history-right {
+
+    min-width: 155px;
+
+    text-align: right;
+
+}
+
+
+.history-right > span {
+
+    display: block;
+
+    font-size: 10px;
+
+    color: #999;
+
+}
+
+
+.history-right > strong {
+
+    display: block;
+
+    margin-top: 3px;
+
+    font-size: 17px;
+
+    color: #55530f;
+
+}
+
+
+/* =====================================================
+   VIEW DETAILS BUTTON
+===================================================== */
+
+.history-view-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    margin-top: 9px;
+
+    padding: 8px 13px;
+
+    border-radius: 7px;
+
+    background: #b8b63b;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    transition: all 0.2s ease;
+
+}
+
+
+.history-view-btn i {
+
+    font-size: 12px;
+
+}
+
+
+.history-view-btn:hover {
+
+    background: #969421;
+
+    color: #ffffff;
+
+    transform: translateY(-1px);
+
+}
+
+
+.history-view-btn:active {
+
+    transform: translateY(0);
+
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
 
     .order-card-body {
 
-        display: grid;
+        grid-template-columns: 1fr;
 
-        grid-template-columns: 1.1fr 1fr;
-
-        gap: 35px;
-
-        padding: 24px;
+        gap: 25px;
 
     }
 
+}
 
-    .section-heading,
-    .information-heading {
 
-        display: flex;
-
-        align-items: center;
-
-        gap: 8px;
-
-        margin-bottom: 15px;
-
-        font-size: 14px;
-
-        font-weight: 700;
-
-        color: #333;
-
-    }
-
-
-    .section-heading i,
-    .information-heading i {
-
-        color: #969421;
-
-        font-size: 16px;
-
-    }
-
-
-    /* =====================================================
-       ORDER ITEMS
-    ====================================================== */
-
-    .items-list {
-
-        border: 1px solid #eeeeee;
-
-        border-radius: 10px;
-
-        overflow: hidden;
-
-    }
-
-
-    .order-item {
-
-        display: flex;
-
-        justify-content: space-between;
-
-        align-items: center;
-
-        padding: 13px 15px;
-
-        border-bottom: 1px solid #eeeeee;
-
-    }
-
-
-    .order-item:last-child {
-
-        border-bottom: none;
-
-    }
-
-
-    .item-information {
-
-        display: flex;
-
-        align-items: center;
-
-        gap: 12px;
-
-    }
-
-
-    .item-icon {
-
-        width: 38px;
-
-        height: 38px;
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        background: #f4f3cf;
-
-        border-radius: 8px;
-
-        color: #85831d;
-
-    }
-
-
-    .item-name {
-
-        font-size: 13px;
-
-        font-weight: 600;
-
-        color: #333;
-
-    }
-
-
-    .item-quantity {
-
-        margin-top: 3px;
-
-        font-size: 11px;
-
-        color: #888;
-
-    }
-
-
-    .item-price {
-
-        font-size: 13px;
-
-        font-weight: 700;
-
-        color: #333;
-
-    }
-
-
-    .empty-items {
-
-        padding: 20px;
-
-        text-align: center;
-
-        font-size: 13px;
-
-        color: #888;
-
-    }
-
-
-    /* =====================================================
-       ORDER INFORMATION
-    ====================================================== */
-
-    .information-grid {
-
-        display: grid;
-
-        grid-template-columns: 1fr 1fr;
-
-        gap: 14px;
-
-    }
-
-
-    .information-item {
-
-        display: flex;
-
-        gap: 10px;
-
-        padding: 13px;
-
-        background: #fafafa;
-
-        border-radius: 9px;
-
-    }
-
-
-    .information-icon {
-
-        width: 34px;
-
-        height: 34px;
-
-        flex-shrink: 0;
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        background: #f0efc6;
-
-        border-radius: 8px;
-
-        color: #7f7d1c;
-
-        font-size: 13px;
-
-    }
-
-
-    .information-label {
-
-        display: block;
-
-        margin-bottom: 3px;
-
-        font-size: 10px;
-
-        font-weight: 600;
-
-        text-transform: uppercase;
-
-        color: #999;
-
-    }
-
-
-    .information-value {
-
-        display: block;
-
-        font-size: 12px;
-
-        font-weight: 600;
-
-        color: #444;
-
-        word-break: break-word;
-
-    }
-
-
-    .payment-status {
-
-        display: inline-block;
-
-        padding: 3px 8px;
-
-        border-radius: 12px;
-
-        font-size: 11px;
-
-        font-weight: 600;
-
-    }
-
-
-    .payment-paid {
-
-        background: #dcfce7;
-
-        color: #166534;
-
-    }
-
-
-    .payment-pending {
-
-        background: #fff3cd;
-
-        color: #856404;
-
-    }
-
-
-    /* =====================================================
-       ORDER FOOTER
-    ====================================================== */
+@media (max-width: 850px) {
 
     .order-card-footer {
 
-        display: flex;
+        align-items: flex-start;
 
-        align-items: center;
+        flex-direction: column;
 
-        justify-content: space-between;
-
-        padding: 18px 24px;
-
-        background: #fafafa;
-
-        border-top: 1px solid #eeeeee;
+        gap: 18px;
 
     }
 
-
-    .total-price span {
-
-        display: block;
-
-        margin-bottom: 3px;
-
-        font-size: 11px;
-
-        color: #888;
-
-    }
-
-
-    .total-price strong {
-
-        font-size: 21px;
-
-        color: #55530f;
-
-    }
-
-
-    /* =====================================================
-       STATUS UPDATE
-    ====================================================== */
 
     .status-update-form {
 
-        display: flex;
+        width: 100%;
 
-        align-items: center;
-
-        gap: 9px;
-
-    }
-
-
-    .status-update-form label {
-
-        font-size: 12px;
-
-        font-weight: 600;
-
-        color: #666;
+        flex-wrap: wrap;
 
     }
 
 
     .status-select {
 
-        min-width: 165px;
-
-        padding: 9px 11px;
-
-        border: 1px solid #dddddd;
-
-        border-radius: 7px;
-
-        background: #ffffff;
-
-        font-size: 12px;
-
-        color: #444;
-
-        outline: none;
-
-        cursor: pointer;
+        flex: 1;
 
     }
 
-
-    .status-select:hover {
-
-        border-color: #b8b63b;
-
-    }
-
-
-    .status-select:focus {
-
-        border-color: #b8b63b;
-
-        box-shadow:
-            0 0 0 3px rgba(184, 182, 59, 0.12);
-
-    }
-
-
-    .update-status-btn {
-
-        display: inline-flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        gap: 6px;
-
-        min-width: 130px;
-
-        padding: 9px 15px;
-
-        border: none;
-
-        border-radius: 7px;
-
-        background: #b8b63b;
-
-        color: #ffffff;
-
-        font-size: 12px;
-
-        font-weight: 600;
-
-        cursor: pointer;
-
-        transition: all 0.2s ease;
-
-    }
-
-
-    .update-status-btn:hover {
-
-        background: #969421;
-
-        transform: translateY(-1px);
-
-    }
-
-
-    .update-status-btn:disabled {
-
-        opacity: 0.7;
-
-        cursor: not-allowed;
-
-        transform: none;
-
-    }
-
-
-    /* =====================================================
-       EMPTY ORDERS
-    ====================================================== */
-
-    .empty-orders {
-
-        padding: 70px 30px;
-
-        text-align: center;
-
-        background: #ffffff;
-
-        border: 1px solid #eeeeee;
-
-        border-radius: 14px;
-
-    }
-
-
-    .empty-orders-icon {
-
-        width: 70px;
-
-        height: 70px;
-
-        margin: 0 auto 18px;
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        border-radius: 50%;
-
-        background: #f0efc6;
-
-        color: #88851d;
-
-        font-size: 28px;
-
-    }
-
-
-    .empty-orders h3 {
-
-        margin: 0 0 8px;
-
-        font-size: 18px;
-
-        color: #444;
-
-    }
-
-
-    .empty-orders p {
-
-        margin: 0;
-
-        font-size: 13px;
-
-        color: #888;
-
-    }
-
-
-    /* =====================================================
-       ORDER HISTORY
-    ====================================================== */
 
     .history-card {
 
-        display: flex;
+        align-items: flex-start;
 
-        align-items: center;
-
-        justify-content: space-between;
-
-        padding: 19px 22px;
-
-        margin-bottom: 12px;
-
-        background: #ffffff;
-
-        border: 1px solid #e8e8e8;
-
-        border-radius: 12px;
-
-        box-shadow:
-            0 2px 9px rgba(0, 0, 0, 0.04);
+        flex-direction: column;
 
     }
 
 
     .history-left {
 
-        display: flex;
+        width: 100%;
 
-        align-items: center;
-
-        gap: 13px;
-
-        min-width: 300px;
-
-    }
-
-
-    .history-icon {
-
-        width: 43px;
-
-        height: 43px;
-
-        display: flex;
-
-        align-items: center;
-
-        justify-content: center;
-
-        border-radius: 50%;
-
-        background: #f0efc6;
-
-        color: #85831d;
-
-        font-size: 18px;
-
-    }
-
-
-    .history-information h3 {
-
-        margin: 0;
-
-        font-size: 14px;
-
-        font-weight: 700;
-
-        color: #333;
-
-    }
-
-
-    .history-information p {
-
-        margin: 3px 0;
-
-        font-size: 12px;
-
-        color: #666;
-
-    }
-
-
-    .history-information > span {
-
-        font-size: 11px;
-
-        color: #999;
+        min-width: 0;
 
     }
 
 
     .history-middle {
 
-        display: flex;
+        width: 100%;
 
-        flex-direction: column;
-
-        align-items: center;
-
-        gap: 5px;
-
-    }
-
-
-    .history-status-label {
-
-        font-size: 10px;
-
-        color: #999;
-
-        text-transform: uppercase;
-
-        font-weight: 600;
-
-    }
-
-
-    .history-status {
-
-        display: inline-flex;
-
-        align-items: center;
-
-        gap: 5px;
-
-        padding: 6px 11px;
-
-        background: #eeeeee;
-
-        color: #555;
-
-        border-radius: 15px;
-
-        font-size: 11px;
-
-        font-weight: 600;
-
-    }
-
-
-    .history-status.delivered {
-
-        background: #dcfce7;
-
-        color: #166534;
-
-    }
-
-
-    .history-status.cancelled {
-
-        background: #fee2e2;
-
-        color: #991b1b;
+        align-items: flex-start;
 
     }
 
 
     .history-right {
 
-        min-width: 130px;
+        width: 100%;
 
-        text-align: right;
+        min-width: 0;
+
+        text-align: left;
+
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .orders-header {
+
+        align-items: flex-start;
 
     }
 
 
-    .history-right span {
+    .orders-title {
 
-        display: block;
+        font-size: 23px;
+
+    }
+
+
+    .orders-header-icon {
+
+        width: 45px;
+
+        height: 45px;
+
+        font-size: 20px;
+
+    }
+
+
+    .order-card-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 15px;
+
+        padding: 17px;
+
+    }
+
+
+    .order-status-area {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 8px;
+
+    }
+
+
+    .order-card-body {
+
+        padding: 17px;
+
+    }
+
+
+    .information-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .orders-tabs {
+
+        width: 100%;
+
+    }
+
+
+    .order-tab {
+
+        flex: 1;
+
+        padding: 10px 8px;
+
+        font-size: 12px;
+
+    }
+
+
+    .order-tab i {
+
+        margin-right: 3px;
+
+    }
+
+
+    .order-card-footer {
+
+        padding: 17px;
+
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .orders-title {
+
+        font-size: 21px;
+
+    }
+
+
+    .orders-subtitle {
+
+        font-size: 12px;
+
+    }
+
+
+    .order-tab {
+
+        font-size: 11px;
+
+    }
+
+
+    .tab-count {
+
+        min-width: 20px;
+
+        height: 20px;
 
         font-size: 10px;
 
-        color: #999;
+    }
+
+
+    .item-information {
+
+        gap: 8px;
 
     }
 
 
-    .history-right strong {
+    .item-icon {
 
-        display: block;
+        width: 34px;
 
-        margin-top: 3px;
-
-        font-size: 17px;
-
-        color: #55530f;
+        height: 34px;
 
     }
 
+
+    .item-name {
+
+        font-size: 12px;
+
+    }
+
+
+    .item-price {
+
+        font-size: 12px;
+
+    }
+
+
+    .status-update-form {
+
+        flex-direction: column;
+
+        align-items: stretch;
+
+    }
+
+
+    .status-select {
+
+        width: 100%;
+
+    }
+
+
+    .update-status-btn {
+
+        width: 100%;
+
+    }
+
+
+    .history-card {
+
+        padding: 16px;
+
+    }
+
+
+    .history-view-btn {
+
+        width: 100%;
+
+    }
+
+}
 
 </style>
+
 
 
 <!-- =========================================================
@@ -1966,164 +2377,163 @@
 
 <script>
 
-    /* =====================================================
-       ORDER TAB SWITCHING
-    ====================================================== */
 
-    function showOrderTab(tab) {
+/* =====================================================
+   ORDER TAB SWITCHING
+===================================================== */
 
-        const currentOrders =
-            document.getElementById("currentOrders");
+function showOrderTab(tab) {
 
-        const historyOrders =
-            document.getElementById("historyOrders");
+    const currentOrders =
+        document.getElementById("currentOrders");
 
-        const currentTab =
-            document.getElementById("currentOrdersTab");
+    const historyOrders =
+        document.getElementById("historyOrders");
 
-        const historyTab =
-            document.getElementById("historyOrdersTab");
+    const currentTab =
+        document.getElementById("currentOrdersTab");
 
-
-        if (tab === "current") {
-
-            currentOrders.style.display = "block";
-
-            historyOrders.style.display = "none";
-
-            currentTab.classList.add("active");
-
-            historyTab.classList.remove("active");
-
-        }
+    const historyTab =
+        document.getElementById("historyOrdersTab");
 
 
-        else if (tab === "history") {
+    if (tab === "current") {
 
-            currentOrders.style.display = "none";
+        currentOrders.style.display = "block";
 
-            historyOrders.style.display = "block";
+        historyOrders.style.display = "none";
 
-            currentTab.classList.remove("active");
+        currentTab.classList.add("active");
 
-            historyTab.classList.add("active");
-
-        }
+        historyTab.classList.remove("active");
 
     }
 
 
-    /* =====================================================
-       STATUS UPDATE CONFIRMATION
-    ====================================================== */
+    else if (tab === "history") {
 
-    function confirmStatusUpdate(form) {
+        currentOrders.style.display = "none";
 
-        const select =
-            form.querySelector(
-                'select[name="order_status"]'
-            );
+        historyOrders.style.display = "block";
 
-        const button =
-            form.querySelector(
-                ".update-status-btn"
-            );
+        currentTab.classList.remove("active");
+
+        historyTab.classList.add("active");
+
+    }
+
+}
 
 
-        if (!select || !select.value) {
 
-            alert(
-                "Please select an order status."
-            );
+/* =====================================================
+   STATUS UPDATE CONFIRMATION
+===================================================== */
 
-            return false;
+function confirmStatusUpdate(form) {
 
-        }
+    const select =
+        form.querySelector(
+            'select[name="order_status"]'
+        );
 
-
-        const selectedStatus =
-            select.options[
-                select.selectedIndex
-            ].text;
-
-
-        const confirmed =
-            confirm(
-                "Are you sure you want to change the order status to " +
-                selectedStatus +
-                "?"
-            );
+    const button =
+        form.querySelector(
+            ".update-status-btn"
+        );
 
 
-        if (!confirmed) {
+    if (!select || !select.value) {
 
-            return false;
+        alert(
+            "Please select an order status."
+        );
 
-        }
-
-
-        /*
-         * Prevent accidental double submission.
-         */
-
-        if (button) {
-
-            button.disabled = true;
-
-            button.innerHTML =
-                '<i class="bi bi-hourglass-split"></i> Updating...';
-
-        }
-
-
-        return true;
+        return false;
 
     }
 
 
-    /* =====================================================
-       AUTO CLOSE DJANGO MESSAGES
-    ====================================================== */
+    const selectedStatus =
+        select.options[
+            select.selectedIndex
+        ].text;
 
-    document.addEventListener(
-        "DOMContentLoaded",
-        function () {
 
-            const alerts =
-                document.querySelectorAll(
-                    ".messages-container .alert"
+    const confirmed =
+        confirm(
+            "Are you sure you want to change the order status to " +
+            selectedStatus +
+            "?"
+        );
+
+
+    if (!confirmed) {
+
+        return false;
+
+    }
+
+
+    if (button) {
+
+        button.disabled = true;
+
+        button.innerHTML =
+            '<i class="bi bi-hourglass-split"></i> Updating...';
+
+    }
+
+
+    return true;
+
+}
+
+
+
+/* =====================================================
+   AUTO CLOSE DJANGO MESSAGES
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const alerts =
+            document.querySelectorAll(
+                ".messages-container .alert"
+            );
+
+
+        alerts.forEach(
+            function (alert) {
+
+                setTimeout(
+                    function () {
+
+                        if (
+                            typeof bootstrap !== "undefined"
+                        ) {
+
+                            const bsAlert =
+                                bootstrap.Alert
+                                .getOrCreateInstance(
+                                    alert
+                                );
+
+                            bsAlert.close();
+
+                        }
+
+                    },
+                    5000
                 );
 
+            }
+        );
 
-            alerts.forEach(
-                function (alert) {
-
-                    setTimeout(
-                        function () {
-
-                            if (
-                                typeof bootstrap !== "undefined"
-                            ) {
-
-                                const bsAlert =
-                                    bootstrap.Alert
-                                    .getOrCreateInstance(
-                                        alert
-                                    );
-
-                                bsAlert.close();
-
-                            }
-
-                        },
-                        5000
-                    );
-
-                }
-            );
-
-        }
-    );
+    }
+);
 
 </script>
 

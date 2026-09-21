@@ -1,25 +1,32 @@
 {% load static %}
 
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1">
-    <title>My Profile | Hungry Restaurant</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<meta charset="UTF-8">
 
-    <!-- =====================================================
-         PROFILE CSS
-    ===================================================== -->
+<meta name="viewport"content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="{% static 'profile.css' %}">
+<title>My Profile | Hungry Restaurant</title>
+
+<!-- BOOTSTRAP -->
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"rel="stylesheet">
+
+<!--  BOOTSTRAP ICONS -->
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="{% static 'profile.css' %}">
+
 
 </head>
-<body>
 
+<body>
 
 <!-- =====================================================
      DJANGO MESSAGES
@@ -27,669 +34,941 @@
 
 {% if messages %}
 
-    <div class="profile-messages">
+<div class="profile-messages">
 
-        {% for message in messages %}
+{% for message in messages %}
 
-            <div
-                class="alert
-                {% if message.tags == 'success' %}
-                    alert-success
-                {% elif message.tags == 'error' %}
-                    alert-danger
-                {% elif message.tags == 'warning' %}
-                    alert-warning
-                {% else %}
-                    alert-info
-                {% endif %}
-                alert-dismissible
-                fade
-                show"
-                role="alert">
+<div
+    class="
+        alert
+        {% if message.tags == 'success' %}
+            alert-success
+        {% elif message.tags == 'error' %}
+            alert-danger
+        {% elif message.tags == 'warning' %}
+            alert-warning
+        {% else %}
+            alert-info
+        {% endif %}
+        alert-dismissible
+        fade
+        show
+    "
+    role="alert"
+>
+
+    {% if message.tags == "success" %}
+
+        <i class="bi bi-check-circle-fill me-2"></i>
+
+    {% elif message.tags == "error" %}
+
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+    {% elif message.tags == "warning" %}
+
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+    {% else %}
+
+        <i class="bi bi-info-circle-fill me-2"></i>
+
+    {% endif %}
+
+    {{ message }}
+
+    <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="alert"
+        aria-label="Close"
+    ></button>
+
+</div>
+
+{% endfor %}
 
 
-                {% if message.tags == "success" %}
-
-                    <i class="bi bi-check-circle-fill me-2"></i>
-
-                {% elif message.tags == "error" %}
-
-                    <i class="bi bi-exclamation-circle-fill me-2"></i>
-
-                {% elif message.tags == "warning" %}
-
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-
-                {% else %}
-
-                    <i class="bi bi-info-circle-fill me-2"></i>
-
-                {% endif %}
-
-
-                {{ message }}
-
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close">
-                </button>
-
-            </div>
-
-        {% endfor %}
-
-    </div>
+</div>
 
 {% endif %}
 
-
-
-<!--NAVBAR -->
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
 
 <nav class="navbar navbar-expand-lg">
 
-    <div class="container">
+
+<div class="container">
+
+    <!-- BRAND -->
+
+    <a
+        class="navbar-brand"
+        href="{% url 'home' %}"
+    >
+
+        <i class="bi bi-egg-fried"></i>
+
+        <span>Hungry Restaurant</span>
+
+    </a>
 
 
-        <!-- BRAND -->
+    <!-- MOBILE MENU BUTTON -->
 
-        <a
-            class="navbar-brand"
-            href="{% url 'home' %}">
+    <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarMenu"
+        aria-controls="navbarMenu"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+    >
 
-            <i class="bi bi-egg-fried"></i>
+        <span class="navbar-toggler-icon"></span>
 
-            Hungry Restaurant
-
-        </a>
-
-
-        <!-- MOBILE MENU -->
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarMenu"
-            aria-controls="navbarMenu"
-            aria-expanded="false"
-            aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    </button>
 
 
-        <!-- NAV LINKS -->
+    <!-- NAVIGATION -->
 
-        <div
-            class="collapse navbar-collapse"
-            id="navbarMenu">
-            <ul class="navbar-nav ms-auto">
+    <div
+        class="collapse navbar-collapse"
+        id="navbarMenu"
+    >
 
+        <ul class="navbar-nav ms-auto">
 
-                <!-- HOME -->
+            <!-- HOME -->
 
-                <li class="nav-item">
-                    <a  class="nav-link" href="{% url 'home' %}">
-                        <i class="bi bi-house"></i>  Home </a>
-                </li>
+            <li class="nav-item">
 
+                <a
+                    class="nav-link"
+                    href="{% url 'home' %}"
+                >
 
-                <!-- PROFILE -->
+                    <i class="bi bi-house"></i>
 
-                <li class="nav-item">
-                    <a  class="nav-link active" href="{% url 'profile' %}">
-                        <i class="bi bi-person"></i>  My Profile    </a>
-                </li>
+                    <span>Home</span>
 
+                </a>
 
-                <!-- ORDERS -->
-
-                <li class="nav-item">
-                    <a  class="nav-link" href="{% url 'my_orders' %}">
-                          <i class="bi bi-bag"></i> My Orders    </a>
-                </li>
+            </li>
 
 
-                <!-- LOGOUT -->
+            <!-- PROFILE -->
 
-                <li class="nav-item">
-                    <a  class="nav-link logout" href="{% url 'logout' %}">
-                        <i class="bi bi-box-arrow-right"></i>  Logout
-                    </a>
-                </li>
-            </ul>
-        </div>
+            <li class="nav-item">
+
+                <a
+                    class="nav-link active"
+                    href="{% url 'profile' %}"
+                >
+
+                    <i class="bi bi-person"></i>
+
+                    <span>My Profile</span>
+
+                </a>
+
+            </li>
+
+
+            <!-- ORDERS -->
+
+            <li class="nav-item">
+
+                <a
+                    class="nav-link"
+                    href="{% url 'my_orders' %}"
+                >
+
+                    <i class="bi bi-bag"></i>
+
+                    <span>My Orders</span>
+
+                </a>
+
+            </li>
+
+
+            <!-- LOGOUT -->
+
+            <li class="nav-item">
+
+                <a
+                    class="nav-link logout"
+                    href="{% url 'logout' %}"
+                >
+
+                    <i class="bi bi-box-arrow-right"></i>
+
+                    <span>Logout</span>
+
+                </a>
+
+            </li>
+
+        </ul>
+
     </div>
-</nav>
 
-
-
-<!-- =====================================================
-     PROFILE
-===================================================== -->
-
-<div class="container profile-container">
-    <div class="row justify-content-center">
-        <div class="col-lg-9">
-
-            <!--  PROFILE CARD -->
-
-            <div class="profile-card">
-                <div class="profile-header">
-                    <div class="profile-avatar">
-                        {% if request.user.first_name %}
-                            {{ request.user.first_name|first|upper }}
-                        {% else %}
-                            {{ request.user.username|first|upper }}
-                        {% endif %}
-                    </div>
-                    <div>
-                        <h3>
-                            {{ request.user.first_name }}
-                            {{ request.user.last_name }}
-                        </h3>
-                        <p>
-                            <i class="bi bi-person-circle"></i>
-                            @{{ request.user.username }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- PROFILE BODY -->
-
-                <div class="profile-body">
-
-                    <!-- PERSONAL INFORMATION -->
-                    <h5 class="section-title">
-                        <i class="bi bi-person-vcard"></i>
-                        Personal Information
-                    </h5>
-                    <div class="row g-3">
-                        <!-- FIRST NAME -->
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    First Name
-                                </span>
-                                <span class="info-value">
-                                    {{ request.user.first_name|default:"Not Provided" }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- LAST NAME -->
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Last Name
-                                </span>
-
-
-                                <span class="info-value">
-                                    {{ request.user.last_name|default:"Not Provided" }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- USERNAME -->
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Username
-                                </span>
-
-
-                                <span class="info-value">
-                                    {{ request.user.username }}
-                                </span>
-                            </div>
-                        </div>
-
-
-                        <!-- EMAIL -->
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Email
-                                </span>
-                                <span class="info-value">
-                                    {{ request.user.email|default:"Not Provided" }}
-                                </span>
-                            </div>
-                        </div>
-
-
-                        <!-- PHONE -->
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Phone Number
-                                </span>
-
-
-                                <span class="info-value">
-                                    {{ customer.phone|default:"Not Provided" }}
-                                </span>
-                            </div>
-                        </div>
-
-
-                        <!-- ADDRESS -->
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Address
-                                </span>
-
-
-                                <span class="info-value">
-                                    {{ customer.address|default:"Not Provided" }}
-                                </span>
-
-                            </div>
-
-                        </div>
-
-
-                    </div>
-
-
-
-                    <!-- =================================================
-                         ACCOUNT INFORMATION
-                    ================================================= -->
-
-                    <h5 class="section-title mt-4">
-                        <i class="bi bi-shield-check"></i>
-                        Account Information
-                    </h5>
-
-                    <div class="row g-3">
-                        <!-- STATUS -->
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Account Status
-                                </span>
-
-
-                                <span class="badge active-badge">
-                                    Active
-                                </span>
-                            </div>
-                        </div>
-
-
-                        <!-- MEMBER SINCE -->
-
-                        <div class="col-md-6">
-                            <div class="info-box">
-                                <span class="info-label">
-                                    Member Since
-                                </span>
-
-
-                                <span class="info-value">
-                                    {{ request.user.date_joined|date:"M d, Y" }}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-
-
-                    <!-- =================================================
-                         PROFILE ACTIONS
-                    ================================================= -->
-
-                    <div class="profile-actions mt-4">
-                        <!-- EDIT PROFILE -->
-                        <a href="{% url 'edit_profile' %}" class="btn edit-btn">
-                            <i class="bi bi-pencil-square me-1"></i>
-                            Edit Profile
-                        </a>
-
-
-                        <!-- CHANGE PASSWORD -->
-
-                        <button
-                            type="button"
-                            class="btn password-btn"
-                            data-bs-toggle="modal"
-                            data-bs-target="#changePasswordModal">
-
-                            <i class="bi bi-key me-1"></i>
-                            Change Password
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
+</nav>
+
+<!-- =====================================================
+     MAIN PROFILE AREA
+===================================================== -->
+
+<main class="container profile-container">
+
+<div class="row justify-content-center">
+
+    <div class="col-12 col-lg-9 col-xl-8">
+
+
+        <!-- =================================================
+             PROFILE CARD
+        ================================================== -->
+
+        <div class="profile-card">
+
+
+            <!-- =================================================
+                 PROFILE HEADER
+            ================================================== -->
+
+            <div class="profile-header">
+
+                <!-- AVATAR -->
+
+                <div class="profile-avatar">
+
+                    {% if request.user.first_name %}
+
+                        {{ request.user.first_name|first|upper }}
+
+                    {% else %}
+
+                        {{ request.user.username|first|upper }}
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- USER INFORMATION -->
+
+                <div class="profile-heading">
+
+                    <h3>
+
+                        {% if request.user.first_name or request.user.last_name %}
+
+                            {{ request.user.first_name }}
+                            {{ request.user.last_name }}
+
+                        {% else %}
+
+                            {{ request.user.username }}
+
+                        {% endif %}
+
+                    </h3>
+
+
+                    <p>
+
+                        <i class="bi bi-person-circle"></i>
+
+                        @{{ request.user.username }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 PROFILE BODY
+            ================================================== -->
+
+            <div class="profile-body">
+
+
+                <!-- =================================================
+                     PERSONAL INFORMATION
+                ================================================== -->
+
+                <h5 class="section-title">
+
+                    <i class="bi bi-person-vcard"></i>
+
+                    Personal Information
+
+                </h5>
+
+
+                <div class="row g-3">
+
+
+                    <!-- FIRST NAME -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                First Name
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ request.user.first_name|default:"Not Provided" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- LAST NAME -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Last Name
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ request.user.last_name|default:"Not Provided" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- USERNAME -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Username
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ request.user.username }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- EMAIL -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Email
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ request.user.email|default:"Not Provided" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- PHONE -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Phone Number
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ customer.phone|default:"Not Provided" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ADDRESS -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Address
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ customer.address|default:"Not Provided" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     ACCOUNT INFORMATION
+                ================================================== -->
+
+                <h5 class="section-title mt-4">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Account Information
+
+                </h5>
+
+
+                <div class="row g-3">
+
+
+                    <!-- ACCOUNT STATUS -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Account Status
+
+                            </span>
+
+                            <span class="badge active-badge">
+
+                                <i class="bi bi-check-circle-fill me-1"></i>
+
+                                Active
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- MEMBER SINCE -->
+
+                    <div class="col-12 col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+
+                                Member Since
+
+                            </span>
+
+                            <span class="info-value">
+
+                                {{ request.user.date_joined|date:"M d, Y" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     PROFILE ACTIONS
+                ================================================== -->
+
+                <div class="profile-actions mt-4">
+
+
+                    <!-- EDIT PROFILE -->
+
+                    <a
+                        href="{% url 'edit_profile' %}"
+                        class="btn edit-btn"
+                    >
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        Edit Profile
+
+                    </a>
+
+
+                    <!-- CHANGE PASSWORD -->
+
+                    <button
+                        type="button"
+                        class="btn password-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#changePasswordModal"
+                    >
+
+                        <i class="bi bi-key"></i>
+
+                        Change Password
+
+                    </button>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+```
+
+</main>
 
 <!-- =====================================================
      CHANGE PASSWORD MODAL
 ===================================================== -->
+
 <div
     class="modal fade"
     id="changePasswordModal"
     tabindex="-1"
     aria-labelledby="changePasswordModalLabel"
-    aria-hidden="true">
+    aria-hidden="true"
+>
 
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content password-modal">
-            <!-- =================================================
-                 HEADER
-            ================================================= -->
+```
+<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
 
-            <div class="modal-header">
-                <div>
-                    <h5
-                        class="modal-title fw-bold"
-                        id="changePasswordModalLabel">
-                        <i class="bi bi-shield-lock me-2"></i>
-                        Change Password
-                    </h5>
-                    <small class="text-muted">
-                        Update your account password securely.
-                    </small>
+    <div class="modal-content password-modal">
+
+
+        <!-- =================================================
+             MODAL HEADER
+        ================================================== -->
+
+        <div class="modal-header">
+
+            <div>
+
+                <h5
+                    class="modal-title fw-bold"
+                    id="changePasswordModalLabel"
+                >
+
+                    <i class="bi bi-shield-lock me-2"></i>
+
+                    Change Password
+
+                </h5>
+
+                <small class="text-muted">
+
+                    Update your account password securely.
+
+                </small>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+            ></button>
+
+        </div>
+
+
+
+        <!-- =================================================
+             MODAL BODY
+        ================================================== -->
+
+        <div class="modal-body">
+
+            <form
+                method="POST"
+                action="{% url 'change_password' %}"
+            >
+
+                {% csrf_token %}
+
+
+                <!-- CURRENT PASSWORD -->
+
+                <div class="mb-3">
+
+                    <label
+                        for="currentPassword"
+                        class="form-label fw-semibold"
+                    >
+
+                        Current Password
+
+                    </label>
+
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+
+                            <i class="bi bi-lock"></i>
+
+                        </span>
+
+
+                        <input
+                            type="password"
+                            name="current_password"
+                            id="currentPassword"
+                            class="form-control"
+                            placeholder="Enter current password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary password-toggle"
+                            onclick="togglePassword('currentPassword', this)"
+                            aria-label="Show current password"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
                 </div>
 
 
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close">
-                </button>
-            </div>
+
+                <!-- NEW PASSWORD -->
+
+                <div class="mb-3">
+
+                    <label
+                        for="newPassword"
+                        class="form-label fw-semibold"
+                    >
+
+                        New Password
+
+                    </label>
 
 
+                    <div class="input-group">
 
-            <!-- =================================================
-                 BODY
-            ================================================= -->
+                        <span class="input-group-text">
 
-            <div class="modal-body">
-                <form
-                    method="POST"
-                    action="{% url 'change_password' %}">
-                    {% csrf_token %}
-                    <!-- =================================================
-                         CURRENT PASSWORD
-                    ================================================= -->
-                    <div class="mb-3">
-                        <label
-                            for="currentPassword"
-                            class="form-label fw-semibold">
-                            Current Password
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-lock"></i>
-                            </span>
+                            <i class="bi bi-key"></i>
 
-                            <input
-                                type="password"
-                                name="current_password"
-                                id="currentPassword"
-                                class="form-control"
-                                placeholder="Enter current password"
-                                autocomplete="current-password"
-                                required>
+                        </span>
 
 
-                            <button
-                                type="button"
-                                class="btn btn-outline-secondary"
-                                onclick="togglePassword(
-                                    'currentPassword',
-                                    this
-                                )"
-                                aria-label="Show current password">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                    </div>
+                        <input
+                            type="password"
+                            name="new_password"
+                            id="newPassword"
+                            class="form-control"
+                            placeholder="Enter new password"
+                            autocomplete="new-password"
+                            required
+                        >
 
 
-
-                    <!-- =================================================
-                         NEW PASSWORD
-                    ================================================= -->
-
-                    <div class="mb-3">
-                        <label
-                            for="newPassword"
-                            class="form-label fw-semibold">
-                            New Password
-                        </label>
-
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-key"></i>
-                            </span>
-
-
-                            <input
-                                type="password"
-                                name="new_password"
-                                id="newPassword"
-                                class="form-control"
-                                placeholder="Enter new password"
-                                autocomplete="new-password"
-                                required>
-
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-secondary"
-                                onclick="togglePassword(
-                                    'newPassword',
-                                    this
-                                )"
-                                aria-label="Show new password">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-
-
-                    <!-- =================================================
-                         CONFIRM PASSWORD
-                    ================================================= -->
-
-                    <div class="mb-3">
-                        <label
-                            for="confirmPassword"
-                            class="form-label fw-semibold">
-                            Confirm New Password
-                        </label>
-
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-key-fill"></i>
-                            </span>
-
-
-                            <input
-                                type="password"
-                                name="confirm_password"
-                                id="confirmPassword"
-                                class="form-control"
-                                placeholder="Confirm new password"
-                                autocomplete="new-password"
-                                required>
-
-
-                            <button
-                                type="button"
-                                class="btn btn-outline-secondary"
-                                onclick="togglePassword(
-                                    'confirmPassword',
-                                    this
-                                )"
-                                aria-label="Show confirm password">
-
-                                <i class="bi bi-eye"></i>
-
-                            </button>
-                        </div>
-                    </div>
-
-
-
-                    <!-- =================================================
-                         PASSWORD HELP
-                    ================================================= -->
-
-                    <div class="password-help">
-                        <div class="fw-semibold mb-1">
-                            Password requirements
-                        </div>
-
-                        <small>
-                            <i class="bi bi-check2 me-1"></i>
-                            Use at least 8 characters.
-                        </small>
-                        <br>
-                        <small>
-                            <i class="bi bi-check2 me-1"></i>
-                            Use a password different from your current password.
-                        </small>
-                    </div>
-
-
-
-                    <!-- =================================================
-                         BUTTONS
-                    ================================================= -->
-
-                    <div
-                        class="d-flex
-                               gap-2
-                               justify-content-end
-                               mt-4">
                         <button
                             type="button"
-                            class="btn btn-light"
-                            data-bs-dismiss="modal">
-                            Cancel
+                            class="btn btn-outline-secondary password-toggle"
+                            onclick="togglePassword('newPassword', this)"
+                            aria-label="Show new password"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
                         </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="mb-3">
+
+                    <label
+                        for="confirmPassword"
+                        class="form-label fw-semibold"
+                    >
+
+                        Confirm New Password
+
+                    </label>
+
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+
+                            <i class="bi bi-key-fill"></i>
+
+                        </span>
+
+
+                        <input
+                            type="password"
+                            name="confirm_password"
+                            id="confirmPassword"
+                            class="form-control"
+                            placeholder="Confirm new password"
+                            autocomplete="new-password"
+                            required
+                        >
 
 
                         <button
-                            type="submit"
-                            class="btn password-submit">
-                            <i class="bi bi-check-circle me-1"></i>
-                            Change Password
+                            type="button"
+                            class="btn btn-outline-secondary password-toggle"
+                            onclick="togglePassword('confirmPassword', this)"
+                            aria-label="Show confirm password"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
                         </button>
+
                     </div>
-                </form>
-            </div>
+
+                </div>
+
+
+
+                <!-- PASSWORD REQUIREMENTS -->
+
+                <div class="password-help">
+
+                    <div class="fw-semibold mb-2">
+
+                        Password requirements
+
+                    </div>
+
+
+                    <small>
+
+                        <i class="bi bi-check2 me-1"></i>
+
+                        Use at least 8 characters.
+
+                    </small>
+
+
+                    <br>
+
+
+                    <small>
+
+                        <i class="bi bi-check2 me-1"></i>
+
+                        Use a password different from your current password.
+
+                    </small>
+
+                </div>
+
+
+
+                <!-- MODAL BUTTONS -->
+
+                <div class="modal-actions mt-4">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+
+                        Cancel
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="btn password-submit"
+                    >
+
+                        <i class="bi bi-check-circle me-1"></i>
+
+                        Change Password
+
+                    </button>
+
+                </div>
+
+            </form>
+
         </div>
+
     </div>
+
+</div>
+```
+
 </div>
 
+<!-- =====================================================
+     BOOTSTRAP JS
+===================================================== -->
 
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+></script>
 
-<!--  FOOTER-->
+<!-- =====================================================
+     PASSWORD SHOW / HIDE
+===================================================== -->
 
-{% comment %} <footer>
-    <div class="container text-center">
-        <h6>
-            <i class="bi bi-egg-fried"></i>
-            Hungry Restaurant
-        </h6>
-        <small> © 2026 Hungry Restaurant. All Rights Reserved. </small>
-    </div>
-</footer> {% endcomment %}
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<!--   PASSWORD SHOW / HIDE-->
 <script>
+
 function togglePassword(inputId, button) {
-    const input =
-        document.getElementById(inputId);
+
+    const input = document.getElementById(inputId);
+
     if (!input) {
         return;
     }
-    const icon =
-        button.querySelector("i");
+
+    const icon = button.querySelector("i");
+
     if (!icon) {
         return;
     }
 
+
     if (input.type === "password") {
-        // Show password
+
         input.type = "text";
-        icon.classList.remove(
-            "bi-eye"
-        );
-        icon.classList.add(
-            "bi-eye-slash"
-        );
+
+        icon.classList.remove("bi-eye");
+
+        icon.classList.add("bi-eye-slash");
+
         button.setAttribute(
             "aria-label",
             "Hide password"
         );
 
-    } else {
-        // Hide password
-        input.type = "password";
-        icon.classList.remove(
-            "bi-eye-slash"
-        );
+    }
 
-        icon.classList.add(
-            "bi-eye"
-        );
+    else {
+
+        input.type = "password";
+
+        icon.classList.remove("bi-eye-slash");
+
+        icon.classList.add("bi-eye");
+
         button.setAttribute(
             "aria-label",
             "Show password"
         );
+
     }
+
 }
 
-/*  AUTO CLOSE MESSAGES */
 
-setTimeout(
-    function() {
-        const alerts =
-            document.querySelectorAll(
-                ".profile-messages .alert"
-            );
-        alerts.forEach(
-            function(alert) {
-                const instance =
-                    bootstrap.Alert
-                        .getOrCreateInstance(
-                            alert
-                        );
-                instance.close();
-            }
-        );
 
-    },
-    4000
-);
+/* =====================================================
+   AUTO CLOSE DJANGO MESSAGES
+===================================================== */
+
+setTimeout(function() {
+
+    const alerts = document.querySelectorAll(
+        ".profile-messages .alert"
+    );
+
+    alerts.forEach(function(alert) {
+
+        const instance =
+            bootstrap.Alert.getOrCreateInstance(alert);
+
+        instance.close();
+
+    });
+
+}, 4000);
+
 </script>
 
 </body>
+
 </html>

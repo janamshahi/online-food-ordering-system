@@ -21,6 +21,13 @@ urlpatterns = [
     ),
 
 
+path(
+    "orders/<int:order_id>/",
+    views.admin_order_detail,
+    name="admin_order_detail"
+),
+
+
     # CUSTOMER MESSAGES
 
     path(
@@ -39,5 +46,19 @@ urlpatterns = [
         views.mark_message_read,
         name='mark_message_read'
     ),
+
+
+path(
+    "send-notice/",
+    views.send_notice,
+    name="send_notice"
+),
+
+path(
+    "customers/",
+    views.admin_customers,
+    name="admin_customers"
+),
+
 
 ]

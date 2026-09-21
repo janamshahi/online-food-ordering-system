@@ -364,7 +364,7 @@
 
     margin: 0;
 
-    min-width: 1150px;
+    min-width: 1000px;
 
 }
 
@@ -612,29 +612,6 @@
 
 
 /* =========================================================
-   TRANSACTION
-========================================================= */
-
-.transaction-id {
-
-    font-family: monospace;
-
-    font-size: 12px;
-
-    color: #555;
-
-    background: #f5f5f5;
-
-    padding: 5px 8px;
-
-    border-radius: 6px;
-
-    white-space: nowrap;
-
-}
-
-
-/* =========================================================
    DATE
 ========================================================= */
 
@@ -691,6 +668,8 @@
 
     transition: all 0.2s ease;
 
+    position: relative;
+
 }
 
 
@@ -730,17 +709,6 @@
     color: #4c4f15;
 
     transform: translateY(-2px);
-
-}
-
-
-/* =========================================================
-   TOOLTIP
-========================================================= */
-
-.invoice-action-btn {
-
-    position: relative;
 
 }
 
@@ -1255,6 +1223,7 @@
 
                     <tr>
 
+
                         <!-- INVOICE -->
 
                         <th>
@@ -1317,17 +1286,6 @@
                             <i class="bi bi-shield-check"></i>
 
                             Payment Status
-
-                        </th>
-
-
-                        <!-- TRANSACTION -->
-
-                        <th>
-
-                            <i class="bi bi-upc-scan"></i>
-
-                            Transaction
 
                         </th>
 
@@ -1548,31 +1506,6 @@
 
 
                         {% endwith %}
-
-                    </td>
-
-
-                    <!-- TRANSACTION -->
-
-                    <td>
-
-                        {% if invoice.order.transaction_id %}
-
-                            <span class="transaction-id">
-
-                                {{ invoice.order.transaction_id }}
-
-                            </span>
-
-                        {% else %}
-
-                            <span class="text-muted">
-
-                                —
-
-                            </span>
-
-                        {% endif %}
 
                     </td>
 
@@ -1927,4 +1860,3 @@ document.addEventListener(
 </script>
 
 {% endblock %}
-
