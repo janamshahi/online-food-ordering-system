@@ -735,13 +735,10 @@
 
 
 
-            <!-- =================================================
-                 REMEMBER ME + FORGOT PASSWORD
-            ================================================== -->
+            <!--   REMEMBER ME + FORGOT PASSWORD -->
 
             <div class="login-options">
-                <div class="remember-wrapper">
-
+                {% comment %} <div class="remember-wrapper">
                     <input
                         type="checkbox"
                         id="adminRemember"
@@ -750,15 +747,15 @@
                     <label for="adminRemember">
                         Remember Me
                     </label>
-                </div>
+                </div> {% endcomment %}
 
                 {% comment %} <a
                     href="#"
                     class="forgot-link">
                     Forgot Password?
                 </a> {% endcomment %}
-            </div>
 
+            </div>
             <button
                 type="submit"
                 class="login-button">
