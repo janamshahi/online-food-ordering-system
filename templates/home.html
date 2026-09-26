@@ -1,2146 +1,1248 @@
+{% extends "base.html" %}
+
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Hungry Restaurant</title>
-    <!--  BOOTSTRAP -->
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- GOOGLE FONT -->
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-
-        /* =====================================================
-           GLOBAL
-        ====================================================== */
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 70px;
-        }
-
-        body {
-            font-family: "Poppins", sans-serif;
-            background: #f7f7f2;
-            color: #333333;
-            overflow-x: hidden;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        img {
-            max-width: 100%;
-            display: block;
-        }
-
-        .container {
-            max-width: 1200px;
-        }
-
-
-        /* =====================================================
-           NAVBAR
-        ====================================================== */
-
-        .navbar {
-            background: #ccde0a;
-            padding: 7px 0;
-            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.10);
-            z-index: 9999;
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #222222 !important;
-            font-size: 19px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .navbar-brand:hover {
-            color: #555315 !important;
-        }
-
-        .brand-logo {
-            width: 50px;
-            height: 45px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-        }
-
-        .brand-highlight {
-            color: #77751d;
-        }
-
-
-        /* =====================================================
-           NAVIGATION
-        ====================================================== */
-
-        .navbar-nav {
-            align-items: center;
-        }
-
-        .navbar-nav .nav-item {
-            margin: 0 1px;
-        }
-
-        .navbar-nav .nav-link {
-            color: #222222 !important;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 7px 10px !important;
-            border-radius: 7px;
-            transition: all 0.25s ease;
-        }
-
-        .navbar-nav .nav-link:hover {
-            background: rgba(255, 255, 255, 0.35);
-            color: #7b781e !important;
-        }
-
-        .navbar-nav .nav-link.active {
-            background: rgba(255, 255, 255, 0.45);
-            color: #5f5d16 !important;
-        }
-
-        .navbar-toggler {
-            border: none;
-            box-shadow: none !important;
-        }
-
-
-        /* =====================================================
-           NAV ACTIONS
-        ====================================================== */
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-left: 8px;
-        }
-
-        .icon-btn {
-            position: relative;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.35);
-            color: #222222;
-            transition: all 0.25s ease;
-        }
-
-        .icon-btn:hover {
-            background: #ffffff;
-            color: #77751d;
-            transform: translateY(-2px);
-        }
-
-        .icon-btn i {
-            font-size: 20px;
-        }
-
-
-        /* =====================================================
-           NOTIFICATION / CART COUNT
-        ====================================================== */
-
-        .notification-count,
-        .cart-count {
-            position: absolute;
-            top: -3px;
-            right: -3px;
-            min-width: 18px;
-            height: 18px;
-            padding: 0 4px;
-            border-radius: 50px;
-            background: #d1757f;
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-
-        /* =====================================================
-           PROFILE
-        ====================================================== */
-
-        .profile-btn {
-            border: none;
-            background: rgba(255, 255, 255, 0.35);
-            color: #222222;
-            border-radius: 22px;
-            padding: 6px 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.25s ease;
-        }
-
-        .profile-btn:hover {
-            background: #ffffff;
-            color: #666415;
-        }
-
-        .profile-btn i {
-            font-size: 17px;
-        }
-
-
-        /* =====================================================
-           DROPDOWN
-        ====================================================== */
-
-        .dropdown-menu {
-            border: none;
-            border-radius: 10px;
-            padding: 6px;
-            min-width: 185px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-        }
-
-        .dropdown-item {
-            padding: 8px 10px;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .dropdown-item:hover {
-            background: #c7ca7a;
-            color: #77751d;
-        }
-
-
-        /* =====================================================
-           LOGIN / REGISTER
-        ====================================================== */
-
-        .login-btn,
-        .register-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 7px 13px;
-            border-radius: 7px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: all 0.25s ease;
-        }
-
-        .login-btn {
-            background: #ffffff;
-            color: #666415;
-        }
-
-        .login-btn:hover {
-            background: #77751d;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-        .register-btn {
-            background: #77751d;
-            color: #ffffff;
-        }
-
-        .register-btn:hover {
-            background: #5f5d16;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-
-        /* =====================================================
-           HERO
-        ====================================================== */
-
-        .hero-section {
-            position: relative;
-            min-height: 500px;
-            height: 782px;
-            padding: 200px 0 55px;
-
-            background:
-                linear-gradient(
-                    rgba(0, 0, 0, 0.48),
-                    rgba(0, 0, 0, 0.48)
-                ),
-                url("/static/images/hero.jpg");
-
-            background-size: cover;
-            background-position: center;
-
-            display: flex;
-            align-items: center;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            inset: 0;
-
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.35),
-                rgba(0, 0, 0, 0.10)
-            );
-        }
-
-        .hero-container {
-            position: relative;
-            z-index: 2;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #e3e179;
-            color: #333214;
-            padding: 7px 13px;
-            border-radius: 30px;
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 13px;
-        }
-
-        .hero-title {
-            color: #ffffff;
-            font-size: 80px;
-            line-height: 1.15;
-            font-weight: 800;
-            margin-bottom: 14px;
-        }
-
-        .hero-title span {
-            color: #cecc2a;
-        }
-
-        .hero-description {
-            max-width: 600px;
-            color: rgba(255, 255, 255, 0.90);
-            font-size: 16px;
-            line-height: 1.7;
-            margin-bottom: 20px;
-        }
-
-
-        /* =====================================================
-           HERO BUTTONS
-        ====================================================== */
-
-        .hero-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .btn-order,
-        .btn-explore {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 11px 19px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 700;
-            transition: all 0.25s ease;
-        }
-
-        .btn-order {
-            background: #b5b32d;
-            color: #ffffff;
-        }
-
-        .btn-order:hover {
-            background: #99972f;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-        .btn-explore {
-            border: 1px solid rgba(255,255,255,0.75);
-            color: #d3c9c9;
-            background: transparent;
-        }
-
-        .btn-explore:hover {
-            background: #add02d;
-            color: #666415;
-            transform: translateY(-2px);
-        }
-
-
-        /* =====================================================
-           HERO STATS
-        ====================================================== */
-
-        .hero-stats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 35px;
-            margin-top: 40px;
-        }
-
-        .hero-stats div {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .hero-stats strong {
-            color: #dcd503;
-            font-size: 21px;
-            font-weight: 800;
-        }
-
-        .hero-stats span {
-            color: rgba(255,255,255,0.72);
-            font-size: 12px;
-            margin-top: 1px;
-        }
-
-
-        /* =====================================================
-           COMMON SECTION
-        ====================================================== */
-
-        .section-padding {
-            padding: 48px 0 !important;
-        }
-
-        .section-heading {
-            text-align: center;
-            max-width: 650px;
-            margin: 0 auto 25px !important;
-        }
-
-        .section-heading strong {
-            display: inline-block;
-            color: #8a881f;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            margin-bottom: 4px;
-        }
-
-        .section-heading h2 {
-            color: #333333;
-            font-size: 30px;
-            font-weight: 800;
-            line-height: 1.25;
-            margin: 4px 0 7px !important;
-        }
-
-        .section-heading p {
-            color: #777777;
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 0 !important;
-        }
-
-
-        /* =====================================================
-           CATEGORIES
-        ====================================================== */
-
-        #categories {
-            padding: 42px 0 !important;
-        }
-
-        .category-card {
-            height: 100%;
-            width: 150px;
-            background: #ffffff;
-            border: 2px solid #d2d2c0;
-            border-radius: 11px;
-            padding: 10px 6px !important;
-            transition: all 0.3s ease;
-        }
-
-        .category-card:hover {
-            transform: translateY(-4px);
-            border-color: #969404;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.07);
-        }
-
-        .category-image {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 4px !important;
-        }
-
-        .category-image img {
-            width: 60px !important;
-            height: 60px !important;
-            object-fit: cover;
-        }
-
-        .category-card h6 {
-            color: #333333;
-            font-weight: 700;
-            font-size: 15px !important;
-        }
-
-
-        /* =====================================================
-           FOOD SECTION
-        ====================================================== */
-
-        #foods {
-            background: #f7f7f2;
-            padding: 42px 0 !important;
-        }
-
-        #foods .row {
-            --bs-gutter-x: 1rem;
-            --bs-gutter-y: 1rem;
-        }
-
-
-        /* =====================================================
-           FOOD CARD
-        ====================================================== */
-
-        .food-card {
-            height: 100%;
-            background: #ffffff;
-            border: 1px solid #e7e7d5;
-            border-radius: 13px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .food-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 28px rgba(0,0,0,0.09);
-        }
-
-
-        /* =====================================================
-           FOOD IMAGE
-        ====================================================== */
-
-        .food-image {
-            position: relative;
-            width: 100%;
-            height: 190px;
-            overflow: hidden;
-            background: #eeeece;
-        }
-
-        .food-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s ease;
-        }
-
-        .food-card:hover .food-image img {
-            transform: scale(1.06);
-        }
-
-        .food-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #8a881f;
-            font-size: 38px;
-        }
-
-
-        /* =====================================================
-           FOOD BADGE
-        ====================================================== */
-
-        .food-badge {
-            position: absolute;
-            left: 11px;
-            top: 11px;
-            background: rgba(214, 211, 62, 0.95);
-            color: #555315;
-            padding: 5px 9px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-
-        /* =====================================================
-           FOOD BODY
-        ====================================================== */
-
-        .food-body {
-            padding: 14px !important;
-        }
-
-        .food-rating {
-            display: flex;
-            align-items: center;
-            gap: 2px;
-            margin-bottom: 6px !important;
-        }
-
-        .food-rating i {
-            color: #f2c744;
-            font-size: 11px;
-        }
-
-        .rating-number {
-            color: #555555;
-            font-size: 11px;
-            font-weight: 700;
-            margin-left: 4px;
-        }
-
-        .review-count {
-            color: #999999;
-            font-size: 12px;
-        }
-
-        .empty-star {
-            color: #cccccc !important;
-        }
-
-        .new-rating {
-            color: #999999;
-            font-size: 11px;
-            margin-left: 4px;
-        }
-
-        .food-body h4 {
-            color: #333333;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 5px !important;
-        }
-
-        .food-body > p {
-            color: #777777;
-            font-size: 12px;
-            line-height: 1.55;
-            min-height: 35px;
-            margin-bottom: 9px !important;
-        }
-
-
-        /* =====================================================
-           FOOD BOTTOM
-        ====================================================== */
-
-        .food-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            border-top: 1px solid #eeeeee;
-            padding-top: 9px;
-        }
-
-        .food-bottom strong {
-            color: #77751d;
-            font-size: 18px;
-            font-weight: 800;
-        }
-
-        .add-cart-btn {
-            width: 35px;
-            height: 35px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #b8b63b;
-            color: #ffffff;
-            transition: all 0.25s ease;
-        }
-
-        .add-cart-btn:hover {
-            background: #99972f;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-
-        /* =====================================================
-           VIEW FULL MENU
-        ====================================================== */
-
-        .view-menu-container {
-            margin-top: 20px !important;
-        }
-
-        .view-menu-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #b8b63b;
-            color: #ffffff;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 700;
-            transition: all 0.25s ease;
-        }
-
-        .view-menu-btn:hover {
-            background: #99972f;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-
-        /* =====================================================
-           WHY CHOOSE US
-        ====================================================== */
-
-        #about {
-            padding: 50px 0 !important;
-        }
-
-        #about .row {
-            --bs-gutter-x: 1rem;
-            --bs-gutter-y: 1rem;
-        }
-
-        .service-card {
-            height: 100%;
-            background: #ffffff;
-            border: 1px solid #e7e7d5;
-            border-radius: 13px;
-            padding: 20px 14px !important;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-
-        .service-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.07);
-            border-color: #bfbc15;
-        }
-
-        .service-icon {
-            width: 52px;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 9px !important;
-            border-radius: 50%;
-            background: #ececbd;
-            color: #77751d;
-            font-size: 25px;
-        }
-
-        .service-card h4 {
-            color: #333333;
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 5px !important;
-        }
-
-        .service-card p {
-            color: #777777;
-            font-size: 12px;
-            line-height: 1.55;
-            margin: 0 !important;
-        }
-
-
-        /* =====================================================
-           REVIEWS
-        ====================================================== */
-
-        #reviews {
-            padding: 50px 0 !important;
-        }
-
-        #reviews .row {
-            --bs-gutter-x: 1rem;
-            --bs-gutter-y: 1rem;
-        }
-
-        .review-card {
-            height: 100%;
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid #e7e7d5;
-            border-radius: 13px;
-            padding: 18px !important;
-            transition: all 0.3s ease;
-        }
-
-        .review-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.07);
-            border-color: #bfbc15;
-        }
-
-        .review-stars {
-            margin-bottom: 10px !important;
-        }
-
-        .review-stars i {
-            color: #f2c744;
-            font-size: 16px;
-            margin-right: 1px;
-        }
-
-        .review-card > p {
-            color: #666666;
-            font-size: 12px;
-            line-height: 1.65;
-            min-height: 45px;
-            margin-bottom: 12px !important;
-        }
-
-        .review-user {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .review-avatar {
-            width: 38px;
-            height: 38px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: #d9d75f;
-            color: #555315;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .review-user strong {
-            display: block;
-            color: #333333;
-            font-size: 12px;
-        }
-
-        .review-user small {
-            display: block;
-            color: #999999;
-            font-size: 10px;
-            margin-top: 1px;
-        }
-
-        .review-food {
-            border-top: 2px solid #eeeeee;
-            margin-top: 11px !important;
-            padding-top: 5px;
-            color: #8a881f;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-
-        /* =====================================================
-           CONTACT
-        ====================================================== */
-
-        .contact-section {
-            background: #e8e8e5;
-            padding: 50px 0 !important;
-        }
-
-        .contact-section .section-heading {
-            margin-bottom: 25px !important;
-        }
-
-        .contact-section .section-heading strong {
-            color: #8a881f;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            margin-bottom: 4px;
-        }
-
-        .contact-section .section-heading h2 {
-            color: #333333;
-            font-size: 30px;
-            font-weight: 800;
-            margin: 4px 0 7px !important;
-        }
-
-        .contact-section .section-heading p {
-            color: #777777;
-            font-size: 13px;
-            margin-bottom: 0 !important;
-        }
-
-        .contact-form-card {
-            width: 100%;
-            background: #ffffff;
-            border: 1px solid #e7e7d5;
-            border-radius: 14px;
-            padding: 25px !important;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
-        }
-
-        .contact-form-card .row {
-            --bs-gutter-x: 1rem;
-            --bs-gutter-y: 0.6rem;
-        }
-
-        .contact-form-card .form-label {
-            display: block;
-            color: #333333;
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 4px !important;
-        }
-
-        .contact-form-card .form-control {
-            width: 100%;
-            min-height: 43px;
-            padding: 9px 12px;
-            background: #fafaf5;
-            color: #333333;
-            border: 1px solid #ddddc8;
-            border-radius: 8px;
-            font-family: "Poppins", sans-serif;
-            font-size: 12px;
-            outline: none;
-            box-shadow: none;
-            transition: all 0.25s ease;
-        }
-
-        .contact-form-card textarea.form-control {
-            min-height: 105px;
-            resize: vertical;
-        }
-
-        .contact-form-card .form-control:hover {
-            border-color: #bdbc4d;
-        }
-
-        .contact-form-card .form-control:focus {
-            background: #ffffff;
-            border-color: #b8b63b;
-            box-shadow: 0 0 0 3px rgba(184, 182, 59, 0.15);
-        }
-
-        .contact-form-card .form-control::placeholder {
-            color: #999999;
-            opacity: 1;
-        }
-
-        .contact-form-card .text-danger {
-            color: #b33a3a !important;
-            font-size: 10px;
-            margin-top: 3px !important;
-        }
-
-        .contact-form-card .alert-success {
-            background: #f0f4d7;
-            color: #4f591d;
-            border: 1px solid #d9d75f;
-            border-radius: 8px;
-            font-size: 12px;
-            margin-bottom: 15px !important;
-            padding: 9px 12px;
-        }
-
-        .contact-submit-container {
-            margin-top: 10px !important;
-        }
-
-        .contact-submit-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 165px;
-            min-height: 44px;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            background: #b8b63b;
-            color: #ffffff;
-            font-family: "Poppins", sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(184, 182, 59, 0.22);
-            transition: all 0.25s ease;
-        }
-
-        .contact-submit-btn:hover {
-            background: #99972f;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-        .contact-submit-btn:active {
-            transform: translateY(0);
-        }
-
-
-        /* =====================================================
-           EMPTY BOX
-        ====================================================== */
-
-        .empty-box {
-            background: #ffffff;
-            border: 1px solid #e7e7d5;
-            border-radius: 12px;
-            padding: 22px 15px !important;
-            text-align: center;
-            color: #777777;
-        }
-
-        .empty-box i {
-            display: block;
-            color: #b8b63b;
-            font-size: 32px;
-            margin-bottom: 7px;
-        }
-
-        .empty-box h5,
-        .empty-box h6 {
-            color: #444444;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .empty-box p {
-            font-size: 12px;
-            margin-bottom: 0;
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ====================================================== */
-
-        .footer {
-            background: #171717;
-            color: #ffffff;
-            padding: 42px 0 18px !important;
-        }
-
-        .footer .row {
-            --bs-gutter-x: 1.5rem;
-            --bs-gutter-y: 1.5rem;
-        }
-
-        .footer-brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #ffffff;
-            font-size: 18px;
-            font-weight: 800;
-            margin-bottom: 10px !important;
-        }
-
-        .footer-brand i {
-            color: #d9d75f;
-            font-size: 22px;
-        }
-
-        .footer p {
-            color: #aaaaaa;
-            font-size: 11px;
-            line-height: 1.65;
-            max-width: 360px;
-            margin-bottom: 8px !important;
-        }
-
-        .footer h5 {
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 11px !important;
-        }
-
-        .footer ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .footer ul li {
-            margin-bottom: 5px !important;
-        }
-
-        .footer ul li a {
-            color: #aaaaaa;
-            font-size: 11px;
-            transition: all 0.2s ease;
-        }
-
-        .footer ul li a:hover {
-            color: #d9d75f;
-            padding-left: 3px;
-        }
-
-
-        /* =====================================================
-           SOCIAL LINKS
-        ====================================================== */
-
-        .social-links {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 12px !important;
-        }
-
-        .social-links a {
-            width: 33px;
-            height: 33px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: #292929;
-            color: #ffffff;
-            transition: all 0.25s ease;
-        }
-
-        .social-links a:hover {
-            background: #b8b63b;
-            color: #ffffff;
-            transform: translateY(-3px);
-        }
-
-
-        /* =====================================================
-           FOOTER CONTACT
-        ====================================================== */
-
-        .contact-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            margin-bottom: 8px !important;
-            color: #aaaaaa;
-            font-size: 11px;
-        }
-
-        .contact-item i {
-            color: #d9d75f;
-            font-size: 14px;
-            margin-top: 1px;
-        }
-
-        .contact-item a {
-            color: #aaaaaa;
-        }
-
-        .contact-item a:hover {
-            color: #d9d75f;
-        }
-
-
-        /* =====================================================
-           FOOTER BOTTOM
-        ====================================================== */
-
-        .footer hr {
-            border-color: #333333;
-            margin: 20px 0 13px !important;
-        }
-
-        .footer-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            color: #888888;
-            font-size: 10px;
-        }
-
-
-        /* =====================================================
-           RESPONSIVE - 1199
-        ====================================================== */
-
-        @media (max-width: 1199px) {
-
-            .navbar-nav .nav-link {
-                padding-left: 7px !important;
-                padding-right: 7px !important;
-            }
-
-            .hero-title {
-                font-size: 45px;
-            }
-
-        }
-
-
-        /* =====================================================
-           RESPONSIVE - 991
-        ====================================================== */
-
-        @media (max-width: 991px) {
-
-            .navbar-nav {
-                margin-top: 10px;
-            }
-
-            .navbar-nav .nav-link {
-                text-align: center;
-            }
-
-            .nav-actions {
-                justify-content: center;
-                margin: 9px 0 3px;
-            }
-
-            .hero-section {
-                min-height: 510px;
-                height: 510px;
-                padding: 95px 0 50px;
-            }
-
-            .hero-title {
-                font-size: 40px;
-            }
-
-            .section-padding {
-                padding: 42px 0 !important;
-            }
-
-            #categories,
-            #foods,
-            #about,
-            #reviews,
-            .contact-section {
-                padding: 42px 0 !important;
-            }
-
-            .contact-form-card {
-                padding: 22px !important;
-            }
-
-        }
-
-
-        /* =====================================================
-           RESPONSIVE - 768
-        ====================================================== */
-
-        @media (max-width: 768px) {
-
-            .navbar {
-                padding: 6px 0;
-            }
-
-            .hero-section {
-                min-height: 480px;
-                height: 480px;
-                padding: 90px 0 45px;
-            }
-
-            .hero-title {
-                font-size: 34px;
-            }
-
-            .hero-description {
-                font-size: 13px;
-                line-height: 1.6;
-                margin-bottom: 17px;
-            }
-
-            .hero-stats {
-                gap: 22px;
-                margin-top: 22px;
-            }
-
-            .hero-stats strong {
-                font-size: 19px;
-            }
-
-            .section-heading h2,
-            .contact-section .section-heading h2 {
-                font-size: 27px;
-            }
-
-            .section-heading {
-                margin-bottom: 21px !important;
-            }
-
-            .contact-form-card {
-                padding: 20px 16px !important;
-                border-radius: 12px;
-            }
-
-            .contact-submit-btn {
-                width: 100%;
-            }
-
-            .footer-bottom {
-                flex-direction: column;
-                text-align: center;
-            }
-
-        }
-
-
-        /* =====================================================
-           RESPONSIVE - 576
-        ====================================================== */
-
-        @media (max-width: 576px) {
-
-            .navbar-brand {
-                font-size: 15px;
-            }
-
-            .brand-logo {
-                width: 36px;
-                height: 36px;
-            }
-
-            .hero-section {
-                min-height: 450px;
-                height: 450px;
-                padding: 85px 0 35px;
-            }
-
-            .hero-badge {
-                font-size: 9px;
-                padding: 6px 10px;
-            }
-
-            .hero-title {
-                font-size: 29px;
-            }
-
-            .hero-description {
-                font-size: 12px;
-                line-height: 1.6;
-            }
-
-            .hero-buttons {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 7px;
-            }
-
-            .btn-order,
-            .btn-explore {
-                width: 100%;
-                padding: 10px 15px;
-            }
-
-            .hero-stats {
-                gap: 15px;
-                margin-top: 18px;
-            }
-
-            .hero-stats strong {
-                font-size: 17px;
-            }
-
-            .hero-stats span {
-                font-size: 8px;
-            }
-
-            .section-padding,
-            #categories,
-            #foods,
-            #about,
-            #reviews,
-            .contact-section {
-                padding: 32px 0 !important;
-            }
-
-            .section-heading {
-                margin-bottom: 18px !important;
-            }
-
-            .section-heading strong {
-                font-size: 10px;
-            }
-
-            .section-heading h2,
-            .contact-section .section-heading h2 {
-                font-size: 23px;
-            }
-
-            .section-heading p,
-            .contact-section .section-heading p {
-                font-size: 11px;
-            }
-
-            .category-card {
-                padding: 9px 4px !important;
-            }
-
-            .category-image img {
-                width: 45px !important;
-                height: 45px !important;
-            }
-
-            .category-card h6 {
-                font-size: 10px !important;
-            }
-
-            .food-image {
-                height: 180px;
-            }
-
-            .food-body {
-                padding: 12px !important;
-            }
-
-            .service-card {
-                padding: 17px 12px !important;
-            }
-
-            .review-card {
-                padding: 15px !important;
-            }
-
-            .contact-form-card {
-                padding: 17px 13px !important;
-            }
-
-            .footer {
-                padding-top: 32px !important;
-            }
-
-        }
-
-
-
-        /* =====================================================
-           FINAL RESPONSIVE OVERRIDES
-           Responsive layout only — desktop design remains unchanged
-        ====================================================== */
-
-        .container {
-            width: 100%;
-            padding-left: 15px;
-            padding-right: 15px;
-        }
-
-        @media (max-width: 991.98px) {
-
-            .navbar-collapse {
-                margin-top: 8px;
-                padding: 10px 0 12px;
-                border-top: 1px solid rgba(0,0,0,0.08);
-            }
-
-            .navbar-nav {
-                width: 100%;
-                align-items: stretch;
-            }
-
-            .navbar-nav .nav-item {
-                margin: 2px 0;
-            }
-
-            .navbar-nav .nav-link {
-                width: 100%;
-                text-align: center;
-                padding: 9px 12px !important;
-            }
-
-            .nav-actions {
-                width: 100%;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 8px;
-                margin: 8px 0 0;
-            }
-
-            .hero-container {
-                width: 100%;
-            }
-
-            .hero-section {
-                background-position: center center;
-            }
-
-            .category-card {
-                width: 100%;
-            }
-
-            .food-image {
-                height: 205px;
-            }
-
-            .contact-form-card {
-                width: 100%;
-            }
-        }
-
-        @media (max-width: 767.98px) {
-
-            html {
-                scroll-padding-top: 62px;
-            }
-
-            body {
-                font-size: 13px;
-            }
-
-            .navbar {
-                padding: 5px 0;
-            }
-
-            .navbar-brand {
-                font-size: 15px;
-                gap: 6px;
-            }
-
-            .brand-logo {
-                width: 37px;
-                height: 37px;
-            }
-
-            .navbar-toggler {
-                width: 40px;
-                height: 38px;
-                padding: 5px 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .navbar-toggler-icon {
-                width: 19px;
-                height: 19px;
-            }
-
-            .hero-section {
-                min-height: 560px;
-                height: auto;
-                padding: 115px 0 50px;
-                display: flex;
-                align-items: center;
-            }
-
-            .hero-title {
-                font-size: clamp(30px, 8vw, 42px);
-                line-height: 1.15;
-            }
-
-            .hero-description {
-                max-width: 100%;
-                font-size: 12px;
-            }
-
-            .hero-buttons {
-                width: 100%;
-                flex-direction: column;
-                gap: 9px;
-            }
-
-            .btn-order,
-            .btn-explore {
-                width: 100%;
-                min-height: 44px;
-            }
-
-            .hero-stats {
-                width: 100%;
-                justify-content: space-between;
-                gap: 12px;
-                margin-top: 24px;
-            }
-
-            .hero-stats div {
-                min-width: 0;
-                flex: 1;
-            }
-
-            .hero-stats strong {
-                font-size: 17px;
-            }
-
-            .hero-stats span {
-                font-size: 9px;
-                line-height: 1.4;
-            }
-
-            .section-padding,
-            #categories,
-            #foods,
-            #about,
-            #reviews,
-            .contact-section {
-                padding: 38px 0 !important;
-            }
-
-            .section-heading {
-                width: 100%;
-                margin-bottom: 22px !important;
-            }
-
-            .section-heading h2,
-            .contact-section .section-heading h2 {
-                font-size: 24px;
-            }
-
-            .section-heading p,
-            .contact-section .section-heading p {
-                font-size: 11px;
-                padding: 0 8px;
-            }
-
-            #categories .row {
-                --bs-gutter-x: 0.65rem;
-                --bs-gutter-y: 0.65rem;
-            }
-
-            .category-card {
-                min-height: 112px;
-                padding: 10px 5px !important;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .category-image img {
-                width: 50px !important;
-                height: 50px !important;
-            }
-
-            .category-card h6 {
-                max-width: 100%;
-                font-size: 10px !important;
-            }
-
-            #foods .row,
-            #about .row,
-            #reviews .row {
-                --bs-gutter-x: 0.8rem;
-                --bs-gutter-y: 0.8rem;
-            }
-
-            .food-image {
-                height: 195px;
-            }
-
-            .food-body h4 {
-                font-size: 15px;
-            }
-
-            .food-body > p {
-                min-height: auto;
-                font-size: 11px;
-            }
-
-            .food-bottom strong {
-                font-size: 16px;
-            }
-
-            .add-cart-btn {
-                width: 36px;
-                height: 36px;
-            }
-
-            .service-card {
-                min-height: 155px;
-                padding: 18px 12px !important;
-            }
-
-            .service-card h4 {
-                font-size: 16px;
-            }
-
-            .service-card p {
-                font-size: 11px;
-            }
-
-            .review-card {
-                padding: 16px !important;
-            }
-
-            .review-card > p {
-                min-height: auto;
-                font-size: 11px;
-            }
-
-            .contact-form-card {
-                padding: 18px 14px !important;
-            }
-
-            .contact-form-card .form-control {
-                min-height: 44px;
-            }
-
-            .contact-form-card textarea.form-control {
-                min-height: 110px;
-            }
-
-            .contact-submit-btn {
-                width: 100%;
-                min-width: 0;
-            }
-
-            .footer {
-                padding: 35px 0 18px !important;
-            }
-
-            .footer .row {
-                text-align: center;
-            }
-
-            .footer p {
-                max-width: 100%;
-                margin-left: auto;
-                margin-right: auto;
-            }
-
-            .social-links {
-                justify-content: center;
-            }
-
-            .contact-item {
-                justify-content: center;
-            }
-
-            .footer-bottom {
-                text-align: center;
-                flex-direction: column;
-            }
-        }
-
-        @media (max-width: 575.98px) {
-
-            .container {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-
-            .hero-section {
-                min-height: 535px;
-                padding: 105px 0 38px;
-            }
-
-            .hero-badge {
-                font-size: 9px;
-            }
-
-            .hero-title {
-                font-size: 29px;
-            }
-
-            .hero-description {
-                font-size: 11px;
-            }
-
-            .hero-stats {
-                gap: 8px;
-            }
-
-            .hero-stats strong {
-                font-size: 15px;
-            }
-
-            .hero-stats span {
-                font-size: 8px;
-            }
-
-            .category-card {
-                min-height: 102px;
-            }
-
-            .category-image img {
-                width: 44px !important;
-                height: 44px !important;
-            }
-
-            .category-card h6 {
-                font-size: 9px !important;
-            }
-
-            .food-image {
-                height: 180px;
-            }
-
-            .food-badge {
-                font-size: 10px;
-                padding: 4px 7px;
-            }
-
-            .food-rating i {
-                font-size: 10px;
-            }
-
-            .rating-number,
-            .review-count,
-            .new-rating {
-                font-size: 10px;
-            }
-
-            .view-menu-btn {
-                width: 100%;
-            }
-        }
-
-        @media (max-width: 399.98px) {
-
-            .navbar-brand span {
-                font-size: 14px;
-            }
-
-            .hero-title {
-                font-size: 27px;
-            }
-
-            .hero-stats strong {
-                font-size: 14px;
-            }
-
-            .hero-stats span {
-                font-size: 7px;
-            }
-
-            .section-heading h2,
-            .contact-section .section-heading h2 {
-                font-size: 21px;
-            }
-
-            .category-card {
-                min-height: 96px;
-            }
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
-
-<nav class="navbar navbar-expand-lg navbar-light fixed-top">
-
-    <div class="container">
-        <!-- LOGO -->
-
-        <a
-            class="navbar-brand"
-            href="{% url 'home' %}">
-
-            <img
-                src="{% static 'images/logo.png' %}"
-                height="42"
-                width="42"
-                alt="Hungry Restaurant Logo"
-                class="brand-logo">
-
-            <span>
-                Hungry
-                <span class="brand-highlight">
-                    Restaurant
-                </span>
-            </span>
-
-        </a>
-
-
-        <!-- MOBILE TOGGLE -->
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar"
-            aria-expanded="false"
-            aria-label="Toggle navigation">
-
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-
-        <!-- NAVBAR CONTENT -->
-
-        <div class="collapse navbar-collapse"id="mainNavbar">
-
-
-            <!-- CENTER NAVIGATION -->
-
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link active"
-                        href="{% url 'home' %}">
-
-                        Home
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="#categories">
-
-                        Categories
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="#foods">
-
-                        Menu
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="#reviews">
-
-                        Reviews
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="#contact">
-
-                        Contact
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'about_restaurant' %}">
-
-                        About
-
-                    </a>
-
-                </li>
-
-            </ul>
-
-
-            <!-- =================================================
-                 RIGHT SIDE ACTIONS
-            ================================================== -->
-
-            <div class="nav-actions">
-
-
-                {% if request.user.is_authenticated %}
-
-
-                    <!-- NOTIFICATION -->
-
-                    <a
-                        href="{% url 'notification_list' %}"
-                        class="icon-btn notification-btn"
-                        title="Notifications">
-
-                        <i class="bi bi-bell-fill"></i>
-
-                        {% if unread_notifications > 0 %}
-
-                            <span class="notification-count">
-
-                                {{ unread_notifications }}
-
-                            </span>
-
-                        {% endif %}
-
-                    </a>
-
-
-                    <!-- CART -->
-
-                    <a
-                        href="{% url 'cart' %}"
-                        class="icon-btn cart-btn"
-                        title="My Cart">
-                        <i class="bi bi-cart3"></i>
-
-                        {% comment %} <span class="cart-count">
-
-                            {{ cart_count|default:"0" }} {% endcomment %}
-                        </span>
-
-                    </a>
-
-
-                    <!-- PROFILE -->
-
-                    <div class="dropdown">
-
-                        <button
-                            class="profile-btn dropdown-toggle"
-                            type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false">
-
-                            <i class="bi bi-person-circle"></i>
-
-                            {{ request.user.first_name|default:request.user.username }}
-
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <!-- PROFILE -->
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'profile' %}">
-
-                                    <i class="bi bi-person me-2"></i>
-
-                                    My Profile
-
-                                </a>
-
-                            </li>
-
-
-                            <!-- MY ORDERS -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'my_orders' %}">
-
-                                    <i class="bi bi-bag me-2"></i>
-
-                                    My Orders
-
-                                </a>
-
-                            </li>
-
-
-                            <li>
-
-                                <hr class="dropdown-divider">
-
-                            </li>
-
-
-                            <!-- LOGOUT -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item text-danger"
-                                    href="{% url 'logout' %}">
-
-                                    <i class="bi bi-box-arrow-right me-2"></i>
-
-                                    Logout
-
-                                </a>
-
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-
-                {% else %}
-
-
-                    <!-- LOGIN -->
-
-                    <a
-                        href="{% url 'login' %}"
-                        class="login-btn">
-
-                        Login
-
-                    </a>
-
-
-                    <!-- REGISTER -->
-
-                    <a
-                        href="{% url 'register' %}"
-                        class="register-btn">
-
-                        Register
-
-                    </a>
-
-
-                {% endif %}
-
-
-            </div>
-
-        </div>
-
-    </div>
-
-</nav>
+
+{% block title %}
+    Hungry Restaurant | Home
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* =====================================================
+   HERO
+===================================================== */
+
+.hero-section {
+    position: relative;
+    min-height: 500px;
+    height: 782px;
+    padding: 200px 0 55px;
+
+    background:
+        linear-gradient(
+            rgba(0, 0, 0, 0.48),
+            rgba(0, 0, 0, 0.48)
+        ),
+        url("{% static 'images/hero.jpg' %}");
+
+    background-size: cover;
+    background-position: center;
+
+    display: flex;
+    align-items: center;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.35),
+        rgba(0, 0, 0, 0.10)
+    );
+}
+
+.hero-container {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    background: #e3e179;
+    color: #333214;
+
+    padding: 7px 13px;
+    border-radius: 30px;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    margin-bottom: 13px;
+}
+
+.hero-title {
+    color: #ffffff;
+    font-size: 80px;
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.hero-title span {
+    color: #cecc2a;
+}
+
+.hero-description {
+    max-width: 600px;
+
+    color: rgba(255, 255, 255, 0.90);
+
+    font-size: 16px;
+    line-height: 1.7;
+
+    margin-bottom: 20px;
+}
+
+
+/* =====================================================
+   HERO BUTTONS
+===================================================== */
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-order,
+.btn-explore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 11px 19px;
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    transition: all 0.25s ease;
+}
+
+.btn-order {
+    background: #b5b32d;
+    color: #ffffff;
+}
+
+.btn-order:hover {
+    background: #99972f;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.btn-explore {
+    border: 1px solid rgba(255,255,255,0.75);
+    color: #d3c9c9;
+    background: transparent;
+}
+
+.btn-explore:hover {
+    background: #add02d;
+    color: #666415;
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   HERO STATS
+===================================================== */
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    margin-top: 40px;
+}
+
+.hero-stats div {
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-stats strong {
+    color: #dcd503;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.hero-stats span {
+    color: rgba(255,255,255,0.72);
+    font-size: 12px;
+    margin-top: 1px;
+}
+
+
+/* =====================================================
+   COMMON SECTION
+===================================================== */
+
+.section-padding {
+    padding: 48px 0 !important;
+}
+
+.section-heading {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 25px !important;
+}
+
+.section-heading strong {
+    display: inline-block;
+
+    color: #8a881f;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+
+    margin-bottom: 4px;
+}
+
+.section-heading h2 {
+    color: #333333;
+
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.25;
+
+    margin: 4px 0 7px !important;
+}
+
+.section-heading p {
+    color: #777777;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    margin-bottom: 0 !important;
+}
+
+
+/* =====================================================
+   CATEGORIES
+===================================================== */
+
+#categories {
+    padding: 42px 0 !important;
+}
+
+.category-card {
+    height: 100%;
+    width: 150px;
+
+    background: #ffffff;
+
+    border: 2px solid #d2d2c0;
+
+    border-radius: 11px;
+
+    padding: 10px 6px !important;
+
+    transition: all 0.3s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+
+    border-color: #969404;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+}
+
+.category-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 4px !important;
+}
+
+.category-image img {
+    width: 60px !important;
+    height: 60px !important;
+
+    object-fit: cover;
+}
+
+.category-card h6 {
+    color: #333333;
+
+    font-weight: 700;
+
+    font-size: 15px !important;
+}
+
+
+/* =====================================================
+   FOOD SECTION
+===================================================== */
+
+#foods {
+    background: #f7f7f2;
+    padding: 42px 0 !important;
+}
+
+#foods .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+}
+
+
+/* =====================================================
+   FOOD CARD
+===================================================== */
+
+.food-card {
+    height: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e7e7d5;
+
+    border-radius: 13px;
+
+    overflow: hidden;
+
+    transition: all 0.3s ease;
+}
+
+.food-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 12px 28px rgba(0,0,0,0.09);
+}
+
+
+/* =====================================================
+   FOOD IMAGE
+===================================================== */
+
+.food-image {
+    position: relative;
+
+    width: 100%;
+    height: 190px;
+
+    overflow: hidden;
+
+    background: #eeeece;
+}
+
+.food-image img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.4s ease;
+}
+
+.food-card:hover .food-image img {
+    transform: scale(1.06);
+}
+
+.food-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #8a881f;
+
+    font-size: 38px;
+}
+
+
+/* =====================================================
+   FOOD BADGE
+===================================================== */
+
+.food-badge {
+    position: absolute;
+
+    left: 11px;
+    top: 11px;
+
+    background: rgba(214, 211, 62, 0.95);
+
+    color: #555315;
+
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   FOOD BODY
+===================================================== */
+
+.food-body {
+    padding: 14px !important;
+}
+
+.food-rating {
+    display: flex;
+    align-items: center;
+
+    gap: 2px;
+
+    margin-bottom: 6px !important;
+}
+
+.food-rating i {
+    color: #f2c744;
+    font-size: 11px;
+}
+
+.rating-number {
+    color: #555555;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    margin-left: 4px;
+}
+
+.review-count {
+    color: #999999;
+    font-size: 12px;
+}
+
+.empty-star {
+    color: #cccccc !important;
+}
+
+.new-rating {
+    color: #999999;
+
+    font-size: 11px;
+
+    margin-left: 4px;
+}
+
+.food-body h4 {
+    color: #333333;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    margin-bottom: 5px !important;
+}
+
+.food-body > p {
+    color: #777777;
+
+    font-size: 12px;
+    line-height: 1.55;
+
+    min-height: 35px;
+
+    margin-bottom: 9px !important;
+}
+
+
+/* =====================================================
+   FOOD BOTTOM
+===================================================== */
+
+.food-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    border-top: 1px solid #eeeeee;
+
+    padding-top: 9px;
+}
+
+.food-bottom strong {
+    color: #77751d;
+
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.add-cart-btn {
+    width: 35px;
+    height: 35px;
+
+    border-radius: 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #b8b63b;
+    color: #ffffff;
+
+    transition: all 0.25s ease;
+}
+
+.add-cart-btn:hover {
+    background: #99972f;
+    color: #ffffff;
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   VIEW MENU
+===================================================== */
+
+.view-menu-container {
+    margin-top: 20px !important;
+}
+
+.view-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #b8b63b;
+    color: #ffffff;
+
+    padding: 10px 20px;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    transition: all 0.25s ease;
+}
+
+.view-menu-btn:hover {
+    background: #99972f;
+    color: #ffffff;
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   WHY CHOOSE US
+===================================================== */
+
+#about {
+    padding: 50px 0 !important;
+}
+
+#about .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+}
+
+.service-card {
+    height: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e7e7d5;
+
+    border-radius: 13px;
+
+    padding: 20px 14px !important;
+
+    text-align: center;
+
+    transition: all 0.3s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+
+    border-color: #bfbc15;
+}
+
+.service-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 9px !important;
+
+    border-radius: 50%;
+
+    background: #ececbd;
+    color: #77751d;
+
+    font-size: 25px;
+}
+
+.service-card h4 {
+    color: #333333;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    margin-bottom: 5px !important;
+}
+
+.service-card p {
+    color: #777777;
+
+    font-size: 12px;
+    line-height: 1.55;
+
+    margin: 0 !important;
+}
+
+
+/* =====================================================
+   REVIEWS
+===================================================== */
+
+#reviews {
+    padding: 50px 0 !important;
+}
+
+#reviews .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+}
+
+.review-card {
+    height: 100%;
+    width: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e7e7d5;
+
+    border-radius: 13px;
+
+    padding: 18px !important;
+
+    transition: all 0.3s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 10px 25px rgba(0,0,0,0.07);
+
+    border-color: #bfbc15;
+}
+
+.review-stars {
+    margin-bottom: 10px !important;
+}
+
+.review-stars i {
+    color: #f2c744;
+
+    font-size: 16px;
+
+    margin-right: 1px;
+}
+
+.review-card > p {
+    color: #666666;
+
+    font-size: 12px;
+    line-height: 1.65;
+
+    min-height: 45px;
+
+    margin-bottom: 12px !important;
+}
+
+.review-user {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+}
+
+.review-avatar {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #d9d75f;
+    color: #555315;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.review-user strong {
+    display: block;
+
+    color: #333333;
+
+    font-size: 12px;
+}
+
+.review-user small {
+    display: block;
+
+    color: #999999;
+
+    font-size: 10px;
+
+    margin-top: 1px;
+}
+
+.review-food {
+    border-top: 2px solid #eeeeee;
+
+    margin-top: 11px !important;
+
+    padding-top: 5px;
+
+    color: #8a881f;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   CONTACT
+===================================================== */
+
+.contact-section {
+    background: #e8e8e5;
+
+    padding: 50px 0 !important;
+}
+
+.contact-section .section-heading {
+    margin-bottom: 25px !important;
+}
+
+.contact-section .section-heading strong {
+    color: #8a881f;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    margin-bottom: 4px;
+}
+
+.contact-section .section-heading h2 {
+    color: #333333;
+
+    font-size: 30px;
+    font-weight: 800;
+
+    margin: 4px 0 7px !important;
+}
+
+.contact-section .section-heading p {
+    color: #777777;
+
+    font-size: 13px;
+
+    margin-bottom: 0 !important;
+}
+
+.contact-form-card {
+    width: 100%;
+
+    background: #ffffff;
+
+    border: 1px solid #e7e7d5;
+
+    border-radius: 14px;
+
+    padding: 25px !important;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+}
+
+.contact-form-card .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 0.6rem;
+}
+
+.contact-form-card .form-label {
+    display: block;
+
+    color: #333333;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    margin-bottom: 4px !important;
+}
+
+.contact-form-card .form-control {
+    width: 100%;
+
+    min-height: 43px;
+
+    padding: 9px 12px;
+
+    background: #fafaf5;
+    color: #333333;
+
+    border: 1px solid #ddddc8;
+
+    border-radius: 8px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+
+    outline: none;
+    box-shadow: none;
+
+    transition: all 0.25s ease;
+}
+
+.contact-form-card textarea.form-control {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.contact-form-card .form-control:hover {
+    border-color: #bdbc4d;
+}
+
+.contact-form-card .form-control:focus {
+    background: #ffffff;
+
+    border-color: #b8b63b;
+
+    box-shadow:
+        0 0 0 3px rgba(184, 182, 59, 0.15);
+}
+
+.contact-form-card .form-control::placeholder {
+    color: #999999;
+    opacity: 1;
+}
+
+.contact-form-card .text-danger {
+    color: #b33a3a !important;
+
+    font-size: 10px;
+
+    margin-top: 3px !important;
+}
+
+.contact-submit-container {
+    margin-top: 10px !important;
+}
+
+.contact-submit-btn {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 165px;
+    min-height: 44px;
+
+    padding: 10px 20px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #b8b63b;
+    color: #ffffff;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 4px 12px rgba(184, 182, 59, 0.22);
+
+    transition: all 0.25s ease;
+}
+
+.contact-submit-btn:hover {
+    background: #99972f;
+
+    color: #ffffff;
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   EMPTY BOX
+===================================================== */
+
+.empty-box {
+    background: #ffffff;
+
+    border: 1px solid #e7e7d5;
+
+    border-radius: 12px;
+
+    padding: 22px 15px !important;
+
+    text-align: center;
+
+    color: #777777;
+}
+
+.empty-box i {
+    display: block;
+
+    color: #b8b63b;
+
+    font-size: 32px;
+
+    margin-bottom: 7px;
+}
+
+.empty-box h5,
+.empty-box h6 {
+    color: #444444;
+
+    font-weight: 700;
+
+    margin-bottom: 4px;
+}
+
+.empty-box p {
+    font-size: 12px;
+
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1199px) {
+
+    .hero-title {
+        font-size: 45px;
+    }
+
+}
+
+@media (max-width: 991px) {
+
+    .hero-section {
+        min-height: 510px;
+        height: 510px;
+
+        padding: 95px 0 50px;
+    }
+
+    .hero-title {
+        font-size: 40px;
+    }
+
+    .section-padding,
+    #categories,
+    #foods,
+    #about,
+    #reviews,
+    .contact-section {
+        padding: 42px 0 !important;
+    }
+
+    .category-card {
+        width: 100%;
+    }
+
+    .food-image {
+        height: 205px;
+    }
+
+}
+
+@media (max-width: 767.98px) {
+
+    .hero-section {
+        min-height: 560px;
+        height: auto;
+
+        padding: 115px 0 50px;
+
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-title {
+        font-size: clamp(30px, 8vw, 42px);
+
+        line-height: 1.15;
+    }
+
+    .hero-description {
+        max-width: 100%;
+
+        font-size: 12px;
+    }
+
+    .hero-buttons {
+        width: 100%;
+
+        flex-direction: column;
+
+        gap: 9px;
+    }
+
+    .btn-order,
+    .btn-explore {
+        width: 100%;
+
+        min-height: 44px;
+    }
+
+    .hero-stats {
+        width: 100%;
+
+        justify-content: space-between;
+
+        gap: 12px;
+
+        margin-top: 24px;
+    }
+
+    .hero-stats div {
+        min-width: 0;
+
+        flex: 1;
+    }
+
+    .hero-stats strong {
+        font-size: 17px;
+    }
+
+    .hero-stats span {
+        font-size: 9px;
+
+        line-height: 1.4;
+    }
+
+    .section-padding,
+    #categories,
+    #foods,
+    #about,
+    #reviews,
+    .contact-section {
+        padding: 38px 0 !important;
+    }
+
+    .section-heading h2,
+    .contact-section .section-heading h2 {
+        font-size: 24px;
+    }
+
+    .section-heading p,
+    .contact-section .section-heading p {
+        font-size: 11px;
+
+        padding: 0 8px;
+    }
+
+    .category-card {
+        min-height: 112px;
+
+        padding: 10px 5px !important;
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        justify-content: center;
+    }
+
+    .category-image img {
+        width: 50px !important;
+        height: 50px !important;
+    }
+
+    .category-card h6 {
+        max-width: 100%;
+
+        font-size: 10px !important;
+    }
+
+    .food-image {
+        height: 195px;
+    }
+
+    .food-body h4 {
+        font-size: 15px;
+    }
+
+    .food-body > p {
+        min-height: auto;
+
+        font-size: 11px;
+    }
+
+    .food-bottom strong {
+        font-size: 16px;
+    }
+
+    .service-card {
+        min-height: 155px;
+
+        padding: 18px 12px !important;
+    }
+
+    .service-card h4 {
+        font-size: 16px;
+    }
+
+    .service-card p {
+        font-size: 11px;
+    }
+
+    .review-card {
+        padding: 16px !important;
+    }
+
+    .review-card > p {
+        min-height: auto;
+
+        font-size: 11px;
+    }
+
+    .contact-form-card {
+        padding: 18px 14px !important;
+    }
+
+    .contact-submit-btn {
+        width: 100%;
+
+        min-width: 0;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .hero-section {
+        min-height: 535px;
+
+        padding: 105px 0 38px;
+    }
+
+    .hero-badge {
+        font-size: 9px;
+    }
+
+    .hero-title {
+        font-size: 29px;
+    }
+
+    .hero-description {
+        font-size: 11px;
+    }
+
+    .hero-stats {
+        gap: 8px;
+    }
+
+    .hero-stats strong {
+        font-size: 15px;
+    }
+
+    .hero-stats span {
+        font-size: 8px;
+    }
+
+    .category-card {
+        min-height: 102px;
+    }
+
+    .category-image img {
+        width: 44px !important;
+        height: 44px !important;
+    }
+
+    .category-card h6 {
+        font-size: 9px !important;
+    }
+
+    .food-image {
+        height: 180px;
+    }
+
+    .food-badge {
+        font-size: 10px;
+
+        padding: 4px 7px;
+    }
+
+    .food-rating i {
+        font-size: 10px;
+    }
+
+    .rating-number,
+    .review-count,
+    .new-rating {
+        font-size: 10px;
+    }
+
+    .view-menu-btn {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 399.98px) {
+
+    .hero-title {
+        font-size: 27px;
+    }
+
+    .hero-stats strong {
+        font-size: 14px;
+    }
+
+    .hero-stats span {
+        font-size: 7px;
+    }
+
+    .section-heading h2,
+    .contact-section .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .category-card {
+        min-height: 96px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
 
 
 <!-- =====================================================
@@ -2149,18 +1251,13 @@
 
 <section class="hero-section">
 
-
     <div class="hero-overlay"></div>
-
 
     <div class="container hero-container">
 
-
         <div class="row align-items-center">
 
-
             <div class="col-lg-7">
-
 
                 <div class="hero-badge">
 
@@ -2173,7 +1270,6 @@
 
                 {% if request.user.is_authenticated %}
 
-
                     <h1 class="hero-title">
 
                         Welcome,
@@ -2181,10 +1277,10 @@
                         <span>
                             {{ request.user.first_name|default:request.user.username }}
                         </span>
+
                     </h1>
 
                 {% else %}
-
 
                     <h1 class="hero-title">
 
@@ -2195,7 +1291,6 @@
                         </span>
 
                     </h1>
-
 
                 {% endif %}
 
@@ -2209,14 +1304,12 @@
                 </p>
 
 
-                <!-- CTA -->
-
                 <div class="hero-buttons">
-
 
                     <a
                         href="#foods"
-                        class="btn-order">
+                        class="btn-order"
+                    >
 
                         <i class="bi bi-bag-check me-2"></i>
 
@@ -2227,7 +1320,8 @@
 
                     <a
                         href="#categories"
-                        class="btn-explore">
+                        class="btn-explore"
+                    >
 
                         Explore Menu
 
@@ -2235,14 +1329,10 @@
 
                     </a>
 
-
                 </div>
 
 
-                <!-- STATS -->
-
                 <div class="hero-stats">
-
 
                     <div>
 
@@ -2282,7 +1372,6 @@
 
                     </div>
 
-
                 </div>
 
             </div>
@@ -2300,104 +1389,85 @@
 
 <section
     id="categories"
-    class="section-padding bg-light">
-
+    class="section-padding bg-light"
+>
 
     <div class="container">
 
-
         <div class="section-heading">
-
 
             <strong>
                 EXPLORE
             </strong>
 
-
             <h2>
                 Food Categories
             </h2>
 
-
             <p>
                 Choose from our delicious collection of food categories.
             </p>
-
 
         </div>
 
 
         <div class="row g-2">
 
-
             {% for category in categories %}
-
 
                 <div class="col-lg-2 col-md-3 col-4">
 
-
-                    <div
-                        class="category-card text-center">
-
+                    <div class="category-card text-center">
 
                         {% if category.image %}
-
 
                             <div class="category-image">
 
                                 <img
                                     src="{{ category.image.url }}"
                                     alt="{{ category.name }}"
-                                    class="rounded-circle">
+                                    class="rounded-circle"
+                                >
 
                             </div>
 
-
                         {% else %}
-
 
                             <div
                                 class="category-image"
-                                style="height:50px;">
+                                style="height:50px;"
+                            >
 
                                 <i
                                     class="bi bi-image"
                                     style="
                                         font-size:26px;
                                         color:#77751d;
-                                    ">
-                                </i>
+                                    "
+                                ></i>
 
                             </div>
-
 
                         {% endif %}
 
 
-                        <h6
-                            class="mb-0 text-truncate">
+                        <h6 class="mb-0 text-truncate">
 
                             {{ category.name }}
 
                         </h6>
 
-
                     </div>
 
                 </div>
 
-
             {% empty %}
-
 
                 <div class="col-12">
 
-
                     <div class="empty-box">
 
-
                         <i class="bi bi-grid"></i>
-
 
                         <h6 class="mb-0">
 
@@ -2405,15 +1475,11 @@
 
                         </h6>
 
-
                     </div>
-
 
                 </div>
 
-
             {% endfor %}
-
 
         </div>
 
@@ -2428,60 +1494,49 @@
 
 <section
     id="foods"
-    class="section-padding">
-
+    class="section-padding"
+>
 
     <div class="container">
 
-
         <div class="section-heading">
-
 
             <strong>
                 OUR MENU
             </strong>
 
-
             <h2>
                 Popular Foods
             </h2>
 
-
             <p>
                 Freshly prepared dishes from Hungry Restaurant.
             </p>
-
 
         </div>
 
 
         <div class="row g-4">
 
-
             {% for food in foods %}
 
-
                 <div class="col-xl-3 col-lg-4 col-md-6">
-
 
                     <div class="food-card">
 
 
-                        <!-- FOOD IMAGE -->
+                        <!-- IMAGE -->
 
                         <div class="food-image">
 
-
                             {% if food.dish_image %}
-
 
                                 <img
                                     src="{{ food.dish_image.url }}"
-                                    alt="{{ food.dish_name }}">
-
+                                    alt="{{ food.dish_name }}"
+                                >
 
                             {% else %}
-
 
                                 <div class="food-placeholder">
 
@@ -2489,11 +1544,8 @@
 
                                 </div>
 
-
                             {% endif %}
 
-
-                            <!-- CATEGORY -->
 
                             <span class="food-badge">
 
@@ -2501,11 +1553,10 @@
 
                             </span>
 
-
                         </div>
 
 
-                        <!-- FOOD BODY -->
+                        <!-- BODY -->
 
                         <div class="food-body">
 
@@ -2514,27 +1565,19 @@
 
                             <div class="food-rating">
 
-
                                 {% if food.average_rating %}
-
 
                                     {% for star in "12345" %}
 
-
                                         {% if forloop.counter <= food.average_rating|floatformat:0 %}
-
 
                                             <i class="bi bi-star-fill"></i>
 
-
                                         {% else %}
-
 
                                             <i class="bi bi-star"></i>
 
-
                                         {% endif %}
-
 
                                     {% endfor %}
 
@@ -2552,20 +1595,13 @@
 
                                     </span>
 
-
                                 {% else %}
 
-
                                     <i class="bi bi-star empty-star"></i>
-
                                     <i class="bi bi-star empty-star"></i>
-
                                     <i class="bi bi-star empty-star"></i>
-
                                     <i class="bi bi-star empty-star"></i>
-
                                     <i class="bi bi-star empty-star"></i>
-
 
                                     <span class="new-rating">
 
@@ -2573,19 +1609,15 @@
 
                                     </span>
 
-
                                 {% endif %}
-
 
                             </div>
 
 
-                            <!-- DISH NAME -->
+                            <!-- NAME -->
 
                             <h4>
-
                                 {{ food.dish_name }}
-
                             </h4>
 
 
@@ -2602,7 +1634,6 @@
 
                             <div class="food-bottom">
 
-
                                 <strong>
 
                                     Rs. {{ food.dish_price }}
@@ -2612,87 +1643,72 @@
 
                                 {% if request.user.is_authenticated %}
 
-
                                     <a
                                         href="{% url 'add_to_cart' food.id %}"
                                         class="add-cart-btn"
-                                        title="Add to Cart">
+                                        title="Add to Cart"
+                                    >
 
                                         <i class="bi bi-cart-plus"></i>
 
                                     </a>
 
-
                                 {% else %}
-
 
                                     <a
                                         href="{% url 'login' %}"
                                         class="add-cart-btn"
-                                        title="Login to order">
+                                        title="Login to order"
+                                    >
 
                                         <i class="bi bi-cart-plus"></i>
 
                                     </a>
 
-
                                 {% endif %}
-
 
                             </div>
 
-
                         </div>
 
-
                     </div>
-
 
                 </div>
 
 
             {% empty %}
 
-
                 <div class="col-12">
-
 
                     <div class="empty-box">
 
-
                         <i class="bi bi-basket"></i>
-
 
                         <h5>
                             No Food Available
                         </h5>
 
-
                         <p>
                             Delicious food items will appear here.
                         </p>
 
-
                     </div>
-
 
                 </div>
 
-
             {% endfor %}
-
 
         </div>
 
 
-        <!-- VIEW FULL MENU -->
+        <!-- FULL MENU -->
 
         <div class="text-center view-menu-container">
 
-
             <a
                 href="{% url 'customer_menu' %}"
-                class="view-menu-btn">
+                class="view-menu-btn"
+            >
 
                 View Full Menu
 
@@ -2700,9 +1716,7 @@
 
             </a>
 
-
         </div>
-
 
     </div>
 
@@ -2715,20 +1729,24 @@
 
 <section
     id="about"
-    class="section-padding bg-light">
-
+    class="section-padding bg-light"
+>
 
     <div class="container">
 
-
         <div class="section-heading">
+
             <h2>
                 Why Choose Hungry Restaurant?
             </h2>
+
             <p>
                 We make ordering your favorite food simple and enjoyable.
             </p>
+
         </div>
+
+
         <div class="row g-4">
 
 
@@ -2736,9 +1754,7 @@
 
             <div class="col-lg-3 col-md-6">
 
-
                 <div class="service-card">
-
 
                     <div class="service-icon">
 
@@ -2746,20 +1762,16 @@
 
                     </div>
 
-
                     <h4>
                         Fresh Food
                     </h4>
-
 
                     <p>
                         We prepare every meal using fresh,
                         quality ingredients.
                     </p>
 
-
                 </div>
-
 
             </div>
 
@@ -2768,9 +1780,7 @@
 
             <div class="col-lg-3 col-md-6">
 
-
                 <div class="service-card">
-
 
                     <div class="service-icon">
 
@@ -2778,20 +1788,16 @@
 
                     </div>
 
-
                     <h4>
                         Fast Delivery
                     </h4>
-
 
                     <p>
                         Get your favorite food delivered quickly
                         to your doorstep.
                     </p>
 
-
                 </div>
-
 
             </div>
 
@@ -2800,9 +1806,7 @@
 
             <div class="col-lg-3 col-md-6">
 
-
                 <div class="service-card">
-
 
                     <div class="service-icon">
 
@@ -2810,11 +1814,9 @@
 
                     </div>
 
-
                     <h4>
                         Secure Payment
                     </h4>
-
 
                     <p>
                         Your payment information is protected
@@ -2822,9 +1824,7 @@
                         is also available.
                     </p>
 
-
                 </div>
-
 
             </div>
 
@@ -2833,9 +1833,7 @@
 
             <div class="col-lg-3 col-md-6">
 
-
                 <div class="service-card">
-
 
                     <div class="service-icon">
 
@@ -2843,24 +1841,19 @@
 
                     </div>
 
-
                     <h4>
                         Easy Support
                     </h4>
-
 
                     <p>
                         Our support team is ready to help
                         whenever you need us.
                     </p>
 
-
                 </div>
-
 
             </div>
 
-
         </div>
 
     </div>
@@ -2869,320 +1862,50 @@
 
 
 <!-- =====================================================
-     REVIEWS
-===================================================== -->
-
-<section
-    id="reviews"
-    class="section-padding bg-light">
-
-
-    <div class="container">
-
-
-        <div class="section-heading">
-
-
-            <strong>
-                REVIEWS
-            </strong>
-
-
-            <h2>
-                What Our Customers Say About Food and Service
-            </h2>
-
-
-            <p>
-                See what our customers think about Hungry Restaurant.
-            </p>
-
-
-        </div>
-
-
-        <div class="row g-4">
-
-
-            {% for review in home_reviews %}
-
-
-                <div class="col-lg-4 col-md-6">
-
-
-                    <div class="review-card">
-
-
-                        <!-- RATING -->
-
-                        <div class="review-stars">
-
-
-                            {% for star in "12345" %}
-
-
-                                {% if forloop.counter <= review.rating %}
-
-
-                                    <i class="bi bi-star-fill"></i>
-
-
-                                {% else %}
-
-
-                                    <i class="bi bi-star"></i>
-
-
-                                {% endif %}
-
-
-                            {% endfor %}
-
-
-                        </div>
-
-
-                        <!-- COMMENT -->
-
-                        {% if review.comment %}
-
-
-                            <p>
-
-                                "{{ review.comment|truncatechars:150 }}"
-
-                            </p>
-
-
-                        {% else %}
-
-
-                            <p>
-
-                                Customer gave a
-                                {{ review.rating }}/5 rating.
-
-                            </p>
-
-
-                        {% endif %}
-
-
-                        <!-- CUSTOMER -->
-
-                        <div class="review-user">
-
-
-                            <div class="review-avatar">
-
-
-                                {% if review.customer.user.first_name %}
-
-
-                                    {{ review.customer.user.first_name|first|upper }}
-
-
-                                {% else %}
-
-
-                                    {{ review.customer.user.username|first|upper }}
-
-
-                                {% endif %}
-
-
-                            </div>
-
-
-                            <div>
-
-
-                                <strong>
-
-
-                                    {% if review.customer.user.first_name %}
-
-
-                                        {{ review.customer.user.first_name }}
-
-
-                                        {% if review.customer.user.last_name %}
-
-                                            {{ review.customer.user.last_name }}
-
-                                        {% endif %}
-
-
-                                    {% else %}
-
-
-                                        {{ review.customer.user.username }}
-
-
-                                    {% endif %}
-
-
-                                </strong>
-
-
-                                <small>
-                                    Verified Customer
-                                </small>
-
-
-                            </div>
-
-
-                        </div>
-
-
-                        <!-- FOOD -->
-
-                        <div class="review-food">
-
-                            {{ review.menu.dish_name }}
-
-                        </div>
-
-
-                    </div>
-
-
-                </div>
-
-
-            {% empty %}
-
-
-                <div class="col-12">
-
-
-                    <div class="review-card text-center">
-
-
-                        <div class="review-stars">
-
-                            <i class="bi bi-star"></i>
-                            <i class="bi bi-star"></i>
-                            <i class="bi bi-star"></i>
-                            <i class="bi bi-star"></i>
-                            <i class="bi bi-star"></i>
-
-                        </div>
-
-
-                        <h5>
-                            No Reviews Yet
-                        </h5>
-
-
-                        <p>
-                            Be the first customer to review our food!
-                        </p>
-
-
-                    </div>
-
-
-                </div>
-
-
-            {% endfor %}
-
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- =====================================================
-     CONTACT / CUSTOMER MESSAGE
+     CONTACT
 ===================================================== -->
 
 <section
     id="contact"
-    class="section-padding contact-section">
-
+    class="section-padding contact-section"
+>
 
     <div class="container">
 
 
-        <!-- SECTION HEADING -->
+        <!-- HEADING -->
 
         <div class="section-heading text-center">
-
 
             <strong>
                 CONTACT US
             </strong>
 
-
             <h2>
                 Have a Question?
             </h2>
-
 
             <p>
                 Send us a message and our restaurant team
                 will get back to you.
             </p>
 
-
         </div>
 
 
         <div class="row justify-content-center">
 
-
             <div class="col-lg-8">
-
 
                 <div class="contact-form-card">
 
 
-                    <!-- SUCCESS MESSAGE -->
-
-                    {% if messages %}
-
-
-                        {% for message in messages %}
-
-
-                            <div
-                                class="alert alert-success alert-dismissible fade show"
-                                role="alert">
-
-
-                                <i class="bi bi-check-circle-fill me-2"></i>
-
-
-                                {{ message }}
-
-
-                                <button
-                                    type="button"
-                                    class="btn-close"
-                                    data-bs-dismiss="alert">
-                                </button>
-
-
-                            </div>
-
-
-                        {% endfor %}
-
-
-                    {% endif %}
-
-
-                    <!-- CONTACT FORM -->
+                    <!-- FORM -->
 
                     <form
                         method="POST"
-                        action="{% url 'home' %}">
-
+                        action="{% url 'home' %}"
+                    >
 
                         {% csrf_token %}
 
@@ -3194,21 +1917,17 @@
 
                             <div class="col-md-6">
 
-
                                 <label
                                     for="{{ contact_form.name.id_for_label }}"
-                                    class="form-label">
-
+                                    class="form-label"
+                                >
                                     Your Name
-
                                 </label>
-
 
                                 {{ contact_form.name }}
 
 
                                 {% if contact_form.name.errors %}
-
 
                                     <div class="text-danger small mt-1">
 
@@ -3216,9 +1935,7 @@
 
                                     </div>
 
-
                                 {% endif %}
-
 
                             </div>
 
@@ -3227,21 +1944,17 @@
 
                             <div class="col-md-6">
 
-
                                 <label
                                     for="{{ contact_form.email.id_for_label }}"
-                                    class="form-label">
-
+                                    class="form-label"
+                                >
                                     Email Address
-
                                 </label>
-
 
                                 {{ contact_form.email }}
 
 
                                 {% if contact_form.email.errors %}
-
 
                                     <div class="text-danger small mt-1">
 
@@ -3249,9 +1962,7 @@
 
                                     </div>
 
-
                                 {% endif %}
-
 
                             </div>
 
@@ -3260,21 +1971,17 @@
 
                             <div class="col-md-6">
 
-
                                 <label
                                     for="{{ contact_form.phone.id_for_label }}"
-                                    class="form-label">
-
+                                    class="form-label"
+                                >
                                     Phone Number
-
                                 </label>
-
 
                                 {{ contact_form.phone }}
 
 
                                 {% if contact_form.phone.errors %}
-
 
                                     <div class="text-danger small mt-1">
 
@@ -3282,9 +1989,7 @@
 
                                     </div>
 
-
                                 {% endif %}
-
 
                             </div>
 
@@ -3293,21 +1998,17 @@
 
                             <div class="col-md-6">
 
-
                                 <label
                                     for="{{ contact_form.subject.id_for_label }}"
-                                    class="form-label">
-
+                                    class="form-label"
+                                >
                                     Subject
-
                                 </label>
-
 
                                 {{ contact_form.subject }}
 
 
                                 {% if contact_form.subject.errors %}
-
 
                                     <div class="text-danger small mt-1">
 
@@ -3315,9 +2016,7 @@
 
                                     </div>
 
-
                                 {% endif %}
-
 
                             </div>
 
@@ -3326,21 +2025,17 @@
 
                             <div class="col-12">
 
-
                                 <label
                                     for="{{ contact_form.message.id_for_label }}"
-                                    class="form-label">
-
+                                    class="form-label"
+                                >
                                     Your Message
-
                                 </label>
-
 
                                 {{ contact_form.message }}
 
 
                                 {% if contact_form.message.errors %}
-
 
                                     <div class="text-danger small mt-1">
 
@@ -3348,9 +2043,7 @@
 
                                     </div>
 
-
                                 {% endif %}
-
 
                             </div>
 
@@ -3358,367 +2051,35 @@
                             <!-- BUTTON -->
 
                             <div
-                                class="col-12 text-center contact-submit-container">
-
+                                class="col-12 text-center contact-submit-container"
+                            >
 
                                 <button
                                     type="submit"
-                                    class="contact-submit-btn">
-
+                                    class="contact-submit-btn"
+                                >
 
                                     <i class="bi bi-send-fill me-2"></i>
 
-
                                     Send Message
-
 
                                 </button>
 
-
                             </div>
-
 
                         </div>
 
-
                     </form>
-
 
                 </div>
 
-
             </div>
 
-
         </div>
-
 
     </div>
 
 </section>
 
 
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
-<footer class="footer">
-    <div class="container">
-        <div class="row g-5">
-            <!-- ABOUT -->
-            <div class="col-lg-4">
-                <a
-                    href="{% url 'home' %}"
-                    class="footer-brand">
-                    Hungry Restaurant
-                </a>
-                <p>
-                    Delicious food, fresh ingredients
-                    and fast delivery. Order your favorite
-                    foods anytime, anywhere.
-                </p>
-
-
-                <!-- SOCIAL -->
-
-                <div class="social-links">
-                    <a
-                        href="https://www.facebook.com/janam.shahi.2025"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <i class="bi bi-facebook"></i>
-
-                    </a>
-
-
-                    <a
-                        href="https://www.instagram.com/"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <i class="bi bi-instagram"></i>
-                    </a>
-
-
-                    <a
-                        href="https://youtube.com/@janamshahi2003?si=DAxaQgggq6jf_dmh"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <i class="bi bi-youtube"></i>
-                    </a>
-
-
-                    <a
-                        href="https://x.com/home"
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        <i class="bi bi-twitter-x"></i>
-                    </a>
-
-                </div>
-            </div>
-
-
-            <!-- QUICK LINKS -->
-
-            <div class="col-lg-2 col-md-4">
-
-                <h5>
-                    Quick Links
-                </h5>
-
-
-                <ul>
-
-
-                    <li>
-
-                        <a href="{% url 'home' %}">
-                            Home
-                        </a>
-
-                    </li>
-
-
-                    <li>
-
-                        <a href="#categories">
-                            Categories
-                        </a>
-
-                    </li>
-
-
-                    <li>
-
-                        <a href="#foods">
-                            Menu
-                        </a>
-
-                    </li>
-
-
-                    <li>
-
-                        <a href="#reviews">
-                            Reviews
-                        </a>
-
-                    </li>
-
-
-                    <li>
-
-                        <a href="#contact">
-                            Contact
-                        </a>
-
-                    </li>
-
-
-                </ul>
-
-
-            </div>
-
-
-            <!-- CUSTOMER -->
-
-            <div class="col-lg-2 col-md-4">
-
-
-                <h5>
-                    Customer
-                </h5>
-
-
-                <ul>
-
-
-                    {% if request.user.is_authenticated %}
-
-
-                        <li>
-
-                            <a href="{% url 'profile' %}">
-                                My Profile
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'my_orders' %}">
-                                My Orders
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'cart' %}">
-                                Cart
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'notification_list' %}">
-                                Notifications
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'logout' %}">
-                                Logout
-                            </a>
-
-                        </li>
-
-
-                    {% else %}
-
-
-                        <li>
-
-                            <a href="{% url 'login' %}">
-                                Login
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'register' %}">
-                                Register
-                            </a>
-
-                        </li>
-
-
-                    {% endif %}
-
-
-                </ul>
-
-
-            </div>
-
-
-            <!-- CONTACT -->
-
-            <div class="col-lg-4 col-md-4">
-
-
-                <h5>
-                    Contact Us
-                </h5>
-
-
-                <div class="contact-item">
-
-
-                    <i class="bi bi-geo-alt"></i>
-
-
-                    <span>
-                        Dhangadhi, Kailali
-                    </span>
-
-
-                </div>
-
-
-                <div class="contact-item">
-
-
-                    <i class="bi bi-telephone"></i>
-
-
-                    <span>
-
-                        <a href="tel:+9779748864646">
-
-                            +977 9748864646
-
-                        </a>
-
-                    </span>
-
-
-                </div>
-
-
-                <div class="contact-item">
-
-
-                    <i class="bi bi-envelope"></i>
-
-
-                    <span>
-
-                        <a href="mailto:hungryrestaurant@gmail.com">
-
-                            hungryrestaurant@gmail.com
-
-                        </a>
-
-                    </span>
-
-
-                </div>
-
-
-            </div>
-
-
-        </div>
-
-
-        <!-- FOOTER LINE -->
-
-        <hr>
-
-
-        <!-- FOOTER BOTTOM -->
-
-        <div class="footer-bottom">
-
-
-            <span>
-
-                © 2026 Hungry Restaurant.
-                All Rights Reserved.
-
-            </span>
-
-
-            <span>
-
-                Made with ❤️ Janam Shahi
-
-            </span>
-
-
-        </div>
-
-
-    </div>
-
-</footer>
-
-
-<!--  BOOTSTRAP JAVASCRIPT -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"> </script>
-
-
-</body>
-</html>
+{% endblock %}

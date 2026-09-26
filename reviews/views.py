@@ -268,3 +268,30 @@ def restaurant_reviews(request):
         "reviews/restaurant_reviews.html",
         context
     )
+    
+    # =========================================================
+# ALL CUSTOMER REVIEWS PAGE
+# =========================================================
+
+def reviews_page(request):
+
+    reviews = (
+        Review.objects
+        .select_related(
+            "customer",
+            "customer__user",
+            "menu",
+        )
+        .order_by("-created_at")
+    )
+
+    return render(
+        request,
+        "reviews/reviews_page.html",
+        {
+            "home_reviews": reviews,
+        }
+    )
+    
+    
+    

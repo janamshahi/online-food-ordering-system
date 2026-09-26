@@ -1,383 +1,240 @@
+{% extends "base.html" %}
+
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Edit Profile | Hungry Restaurant</title>
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    
-    <style>
-
-        body {
-
-            background: #f7f7f2;
-
-            font-family:
-                "Segoe UI",
-                Arial,
-                sans-serif;
-
-        }
+{% block title %}
+    Edit Profile | Hungry Restaurant
+{% endblock %}
 
 
-        /* ================= NAVBAR ================= */
+{% block extra_css %}
 
-        .navbar {
+<style>
 
-            background: #d9d75f;
+    /* ================= PAGE ================= */
 
-            box-shadow:
-                0 3px 12px
-                rgba(0,0,0,.10);
-
-        }
-
-
-        .navbar-brand {
-
-            font-weight: 700;
-
-            color: #111;
-
-        }
+    .edit-container {
+        max-width: 800px;
+        margin: 110px auto 60px;
+    }
 
 
-        .navbar-brand:hover {
+    /* ================= CARD ================= */
 
-            color: #111;
-
-        }
-
-
-        .nav-link {
-
-            color: #222;
-
-            font-weight: 500;
-
-            margin-left: 10px;
-
-        }
+    .edit-card {
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
+        overflow: hidden;
+    }
 
 
-        .nav-link:hover {
+    /* ================= HEADER ================= */
 
-            color: #555;
+    .edit-header {
+        background: #d9d75f;
+        padding: 30px;
+    }
 
-        }
+    .edit-header h3 {
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: #111;
+    }
+
+    .edit-header p {
+        margin: 0;
+        color: #555;
+    }
 
 
-        /* ================= PAGE ================= */
+    /* ================= BODY ================= */
+
+    .edit-body {
+        padding: 35px;
+    }
+
+
+    /* ================= FORM ================= */
+
+    .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 7px;
+    }
+
+    .form-control {
+        border-radius: 9px;
+        padding: 11px 13px;
+        border: 1px solid #ddd;
+        min-height: 46px;
+    }
+
+    .form-control:focus {
+        border-color: #b8b63b;
+        box-shadow: 0 0 0 .2rem rgba(184, 182, 59, .20);
+    }
+
+    .form-control[readonly] {
+        background: #f5f5f5;
+        cursor: not-allowed;
+    }
+
+    .form-text,
+    .text-muted {
+        font-size: 12px;
+    }
+
+
+    /* ================= BUTTONS ================= */
+
+    .save-btn {
+        background: #b8b63b;
+        color: #111;
+        border: none;
+        font-weight: 700;
+        padding: 11px 25px;
+        border-radius: 9px;
+        transition: .2s ease;
+    }
+
+    .save-btn:hover {
+        background: #9f9d2d;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+
+    .cancel-btn {
+        background: #eeeeee;
+        color: #333;
+        border: none;
+        font-weight: 600;
+        padding: 11px 25px;
+        border-radius: 9px;
+        transition: .2s ease;
+    }
+
+    .cancel-btn:hover {
+        background: #dddddd;
+        color: #222;
+    }
+
+
+    /* ================= ALERTS ================= */
+
+    .edit-alert {
+        border-radius: 10px;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+
+    /* ================= RESPONSIVE ================= */
+
+    @media (max-width: 991.98px) {
 
         .edit-container {
-
-            max-width: 800px;
-
-            margin: 110px auto 60px;
-
+            margin-top: 90px;
         }
 
+    }
 
-        /* ================= CARD ================= */
 
-        .edit-card {
+    @media (max-width: 767.98px) {
 
-            background: white;
-
-            border-radius: 18px;
-
-            box-shadow:
-                0 8px 30px
-                rgba(0,0,0,.08);
-
-            overflow: hidden;
-
+        .edit-container {
+            margin: 70px 15px 40px;
         }
-
-
-        /* ================= HEADER ================= */
 
         .edit-header {
-
-            background: #d9d75f;
-
-            padding: 30px;
-
+            padding: 25px;
         }
-
 
         .edit-header h3 {
-
-            font-weight: 700;
-
-            margin-bottom: 5px;
-
+            font-size: 22px;
         }
-
-
-        .edit-header p {
-
-            margin: 0;
-
-            color: #555;
-
-        }
-
-
-        /* ================= BODY ================= */
 
         .edit-body {
-
-            padding: 35px;
-
+            padding: 25px;
         }
 
+    }
 
-        .form-label {
 
-            font-weight: 600;
+    @media (max-width: 575.98px) {
 
-            font-size: 14px;
-
+        .edit-container {
+            margin: 50px 10px 30px;
         }
 
+        .edit-card {
+            border-radius: 14px;
+        }
+
+        .edit-header {
+            padding: 22px 20px;
+        }
+
+        .edit-header h3 {
+            font-size: 20px;
+        }
+
+        .edit-body {
+            padding: 20px;
+        }
 
         .form-control {
-
-            border-radius: 9px;
-
-            padding: 11px 13px;
-
-            border: 1px solid #ddd;
-
+            min-height: 44px;
         }
 
-
-        .form-control:focus {
-
-            border-color: #b8b63b;
-
-            box-shadow:
-                0 0 0 .2rem
-                rgba(184,182,59,.20);
-
+        .profile-buttons {
+            flex-direction: column-reverse;
         }
 
-
-        /* ================= BUTTONS ================= */
-
-        .save-btn {
-
-            background: #b8b63b;
-
-            color: #111;
-
-            border: none;
-
-            font-weight: 700;
-
-            padding: 11px 25px;
-
-            border-radius: 9px;
-
+        .profile-buttons .btn {
+            width: 100%;
         }
 
+    }
 
-        .save-btn:hover {
+</style>
 
-            background: #9f9d2d;
+{% endblock %}
 
-            color: white;
 
-        }
 
-
-        .cancel-btn {
-
-            background: #eee;
-
-            color: #333;
-
-            border: none;
-
-            font-weight: 600;
-
-            padding: 11px 25px;
-
-            border-radius: 9px;
-
-        }
-
-
-        .cancel-btn:hover {
-
-            background: #ddd;
-
-        }
-
-
-        /* ================= FOOTER ================= */
-
-        footer {
-
-            background: #222;
-
-            color: white;
-
-            padding: 25px;
-
-            margin-top: 60px;
-
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-
-<!-- ================= NAVBAR ================= -->
-
-<nav class="navbar navbar-expand-lg">
-
-    <div class="container">
-
-        <a
-            class="navbar-brand"
-            href="{% url 'home' %}">
-
-            <i class="bi bi-egg-fried"></i>
-
-            Hungry Restaurant
-
-        </a>
-
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarMenu">
-
-            <span class="navbar-toggler-icon"></span>
-
-        </button>
-
-
-        <div
-            class="collapse navbar-collapse"
-            id="navbarMenu">
-
-            <ul class="navbar-nav ms-auto">
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'home' %}">
-
-                        <i class="bi bi-house"></i>
-
-                        Home
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'profile' %}">
-
-                        <i class="bi bi-person"></i>
-
-                        My Profile
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'my_orders' %}">
-
-                        <i class="bi bi-bag"></i>
-
-                        My Orders
-
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'logout' %}">
-
-                        <i class="bi bi-box-arrow-right"></i>
-
-                        Logout
-
-                    </a>
-
-                </li>
-
-            </ul>
-
-        </div>
-
-    </div>
-
-</nav>
-
-
-<!-- ================= EDIT PROFILE ================= -->
+{% block content %}
 
 <div class="container edit-container">
 
     <div class="edit-card">
 
 
-        <!-- HEADER -->
+        <!-- ================= HEADER ================= -->
 
         <div class="edit-header">
 
             <h3>
-
                 <i class="bi bi-pencil-square me-2"></i>
-
                 Edit Profile
-
             </h3>
 
             <p>
-
                 Update your personal information.
-
             </p>
 
         </div>
 
 
-        <!-- BODY -->
+
+        <!-- ================= BODY ================= -->
 
         <div class="edit-body">
 
+
+            <!-- ================= MESSAGES ================= -->
 
             {% if messages %}
 
@@ -385,14 +242,17 @@
 
                     <div
                         class="alert alert-{{ message.tags }}
-                               alert-dismissible fade show">
+                               alert-dismissible fade show
+                               edit-alert"
+                        role="alert">
 
                         {{ message }}
 
                         <button
                             type="button"
                             class="btn-close"
-                            data-bs-dismiss="alert">
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
                         </button>
 
                     </div>
@@ -402,20 +262,24 @@
             {% endif %}
 
 
-            <form
-                method="POST">
+
+            <!-- ================= FORM ================= -->
+
+            <form method="POST">
 
                 {% csrf_token %}
 
 
-                <!-- ================= NAME ================= -->
-
                 <div class="row g-3">
 
 
+                    <!-- ================= FIRST NAME ================= -->
+
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="first_name"
+                            class="form-label">
 
                             First Name
 
@@ -423,17 +287,25 @@
 
                         <input
                             type="text"
+                            id="first_name"
                             name="first_name"
                             class="form-control"
                             value="{{ request.user.first_name }}"
+                            placeholder="Enter first name"
+                            autocomplete="given-name"
                             required>
 
                     </div>
 
 
+
+                    <!-- ================= LAST NAME ================= -->
+
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="last_name"
+                            class="form-label">
 
                             Last Name
 
@@ -441,19 +313,25 @@
 
                         <input
                             type="text"
+                            id="last_name"
                             name="last_name"
                             class="form-control"
                             value="{{ request.user.last_name }}"
+                            placeholder="Enter last name"
+                            autocomplete="family-name"
                             required>
 
                     </div>
+
 
 
                     <!-- ================= USERNAME ================= -->
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="username"
+                            class="form-label">
 
                             Username
 
@@ -461,24 +339,26 @@
 
                         <input
                             type="text"
+                            id="username"
                             class="form-control"
                             value="{{ request.user.username }}"
                             readonly>
 
                         <small class="text-muted">
-
                             Username cannot be changed.
-
                         </small>
 
                     </div>
+
 
 
                     <!-- ================= EMAIL ================= -->
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="email"
+                            class="form-label">
 
                             Email
 
@@ -486,19 +366,25 @@
 
                         <input
                             type="email"
+                            id="email"
                             name="email"
                             class="form-control"
                             value="{{ request.user.email }}"
+                            placeholder="Enter email address"
+                            autocomplete="email"
                             required>
 
                     </div>
+
 
 
                     <!-- ================= PHONE ================= -->
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="phone"
+                            class="form-label">
 
                             Phone Number
 
@@ -506,19 +392,25 @@
 
                         <input
                             type="text"
+                            id="phone"
                             name="phone"
                             class="form-control"
                             value="{{ customer.phone }}"
+                            placeholder="Enter phone number"
+                            autocomplete="tel"
                             required>
 
                     </div>
+
 
 
                     <!-- ================= ADDRESS ================= -->
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label
+                            for="address"
+                            class="form-label">
 
                             Address
 
@@ -526,9 +418,12 @@
 
                         <input
                             type="text"
+                            id="address"
                             name="address"
                             class="form-control"
                             value="{{ customer.address }}"
+                            placeholder="Enter address"
+                            autocomplete="street-address"
                             required>
 
                     </div>
@@ -537,14 +432,18 @@
                 </div>
 
 
+
                 <!-- ================= BUTTONS ================= -->
 
                 <div
                     class="d-flex
                            justify-content-end
                            gap-2
-                           mt-4">
+                           mt-4
+                           profile-buttons">
 
+
+                    <!-- CANCEL -->
 
                     <a
                         href="{% url 'profile' %}"
@@ -556,6 +455,9 @@
 
                     </a>
 
+
+
+                    <!-- SAVE -->
 
                     <button
                         type="submit"
@@ -579,31 +481,38 @@
 
 </div>
 
-
-<!-- ================= FOOTER ================= -->
-
-{% comment %} <footer>
-    <div class="container text-center">
-        <h6>
-            <i class="bi bi-egg-fried"></i>
-
-            Hungry Restaurant
-
-        </h6>
-
-        <small>
-
-            © 2026 Hungry Restaurant.
-            All Rights Reserved.
-        </small>
-
-    </div>
-
-</footer> {% endcomment %}
+{% endblock %}
 
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"> </script>
 
+{% block extra_js %}
 
-</body>
-</html>
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        /*
+         * Automatically close success/info messages
+         * after 4 seconds.
+         */
+
+        setTimeout(function () {
+
+            const alerts = document.querySelectorAll(".edit-alert");
+
+            alerts.forEach(function (alertElement) {
+
+                const alertInstance =
+                    bootstrap.Alert.getOrCreateInstance(alertElement);
+
+                alertInstance.close();
+
+            });
+
+        }, 4000);
+
+    });
+
+</script>
+
+{% endblock %}

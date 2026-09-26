@@ -13,5 +13,7 @@ urlpatterns = [
 
     # Restaurant Admin
     path( "restaurant/", views.restaurant_reviews, name="restaurant_reviews"  ),
+    
+    path("",views.reviews_page,name="reviews_page"),
 
 ]

@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+    Customer Reviews | Hungry Restaurant
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================================
+       REVIEWS PAGE
+    ===================================================== */
+
+    .reviews-page {
+        padding-top: 45px;
+        padding-bottom: 70px;
+    }
+
+
+    /* =====================================================
+       PAGE HEADER
+    ===================================================== */
+
+    .reviews-heading {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .reviews-heading strong {
+        display: inline-block;
+        color: #b8b63b;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .reviews-heading h1 {
+        margin: 0;
+        color: #222;
+        font-size: 38px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .reviews-heading p {
+        margin: 15px auto 0;
+        max-width: 650px;
+        color: #777;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+
+    /* =====================================================
+       REVIEW CARD
+    ===================================================== */
+
+    .review-card {
+        height: 100%;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 28px;
+        border: 1px solid #eeeeee;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .review-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.10);
+    }
+
+
+    /* =====================================================
+       STARS
+    ===================================================== */
+
+    .review-stars {
+        display: flex;
+        gap: 3px;
+        margin-bottom: 18px;
+    }
+
+    .review-stars i {
+        color: #f5b301;
+        font-size: 17px;
+    }
+
+
+    /* =====================================================
+       COMMENT
+    ===================================================== */
+
+    .review-comment {
+        color: #555;
+        font-size: 15px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+        flex-grow: 1;
+    }
+
+
+    /* =====================================================
+       CUSTOMER
+    ===================================================== */
+
+    .review-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: auto;
+    }
+
+    .review-avatar {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        border-radius: 50%;
+        background: #d9d75f;
+        color: #222;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .review-user strong {
+        display: block;
+        color: #222;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .review-user small {
+        display: block;
+        color: #888;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+
+    /* =====================================================
+       FOOD NAME
+    ===================================================== */
+
+    .review-food {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #eeeeee;
+        color: #b8b63b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+
+    .empty-review {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 55px 25px;
+        border: 1px solid #eeeeee;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-review i {
+        color: #d9d75f;
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    .empty-review h5 {
+        color: #222;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .empty-review p {
+        color: #777;
+        margin-bottom: 0;
+    }
+
+
+    /* =====================================================
+       BACK BUTTON
+    ===================================================== */
+
+    .back-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 30px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: #f0f0e5;
+        color: #333;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .back-home:hover {
+        background: #d9d75f;
+        color: #222;
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+
+    @media (max-width: 768px) {
+
+        .reviews-page {
+            padding-top: 30px;
+            padding-bottom: 50px;
+        }
+
+        .reviews-heading {
+            margin-bottom: 30px;
+        }
+
+        .reviews-heading h1 {
+            font-size: 30px;
+        }
+
+        .reviews-heading p {
+            font-size: 14px;
+        }
+
+        .review-card {
+            padding: 22px;
+        }
+
+    }
+
+
+    @media (max-width: 576px) {
+
+        .reviews-heading h1 {
+            font-size: 26px;
+        }
+
+        .review-card {
+            border-radius: 14px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<main class="container reviews-page">
+
+
+    <!-- =====================================================
+         BACK TO HOME
+    ===================================================== -->
+
+    <a href="{% url 'home' %}" class="back-home">
+
+        <i class="bi bi-arrow-left"></i>
+
+        Back to Home
+
+    </a>
+
+
+    <!-- =====================================================
+         PAGE HEADING
+    ===================================================== -->
+
+    <div class="reviews-heading">
+
+        <strong>
+            CUSTOMER REVIEWS
+        </strong>
+
+        <h1>
+            What Our Customers Say
+        </h1>
+
+        <p>
+            See what our customers think about the food,
+            service, and experience at Hungry Restaurant.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         REVIEWS
+    ===================================================== -->
+
+    <div class="row g-4">
+
+        {% for review in home_reviews %}
+
+            <div class="col-lg-4 col-md-6">
+
+                <div class="review-card">
+
+
+                    <!-- =================================================
+                         RATING
+                    ================================================= -->
+
+                    <div class="review-stars">
+
+                        {% for star in "12345" %}
+
+                            {% if forloop.counter <= review.rating %}
+
+                                <i class="bi bi-star-fill"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-star"></i>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- =================================================
+                         COMMENT
+                    ================================================= -->
+
+                    <div class="review-comment">
+
+                        {% if review.comment %}
+
+                            "{{ review.comment|truncatechars:150 }}"
+
+                        {% else %}
+
+                            Customer gave a
+                            {{ review.rating }}/5 rating.
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- =================================================
+                         CUSTOMER
+                    ================================================= -->
+
+                    <div class="review-user">
+
+
+                        <!-- AVATAR -->
+
+                        <div class="review-avatar">
+
+                            {% if review.customer.user.first_name %}
+
+                                {{ review.customer.user.first_name|first|upper }}
+
+                            {% else %}
+
+                                {{ review.customer.user.username|first|upper }}
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- CUSTOMER NAME -->
+
+                        <div>
+
+                            <strong>
+
+                                {% if review.customer.user.first_name %}
+
+                                    {{ review.customer.user.first_name }}
+
+                                    {% if review.customer.user.last_name %}
+
+                                        {{ review.customer.user.last_name }}
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {{ review.customer.user.username }}
+
+                                {% endif %}
+
+                            </strong>
+
+
+                            <small>
+                                Verified Customer
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOD
+                    ================================================= -->
+
+                    <div class="review-food">
+                        {{ review.menu.dish_name }}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        {% empty %}
+
+
+            <!-- =================================================
+                 NO REVIEWS
+            ================================================= -->
+
+            <div class="col-12">
+
+                <div class="empty-review text-center">
+
+                    <i class="bi bi-chat-square-heart"></i>
+
+                    <h5>
+                        No Reviews Yet
+                    </h5>
+
+                    <p>
+                        Be the first customer to review our food!
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+{% endblock %}

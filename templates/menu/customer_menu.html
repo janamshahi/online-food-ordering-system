@@ -1,2035 +1,1369 @@
+{% extends "base.html" %}
+
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
+{% block title %}
+    Menu | Hungry Restaurant
+{% endblock %}
 
-    <meta charset="UTF-8">
 
-    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+{% block extra_css %}
 
-    <title>Menu | Hungry Restaurant</title>
-    <!--  BOOTSTRAP -->
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-
-    <!-- GOOGLE FONT -->
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"rel="stylesheet">
-
-    <style>
-
-        /* =====================================================
-           GLOBAL
-        ====================================================== */
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-
-        body {
-            margin: 0;
-            padding: 0;
-            background: #f7f7f2;
-            color: #222;
-            font-family: "Poppins", sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-
-        a {
-            text-decoration: none;
-        }
-
-
-        button,
-        input {
-            font-family: inherit;
-        }
-
-
-        /* =====================================================
-           DJANGO MESSAGE
-        ====================================================== */
-
-        .message-container {
-            position: fixed;
-            top: 82px;
-            right: 20px;
-            width: 360px;
-            max-width: calc(100% - 30px);
-            z-index: 10000;
-        }
-
-
-        .message-container .alert {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 10px;
-        }
-
-
-        .message-container .alert-success {
-            border-left: 4px solid #198754;
-        }
-
-
-        .message-container .alert-danger {
-            border-left: 4px solid #dc3545;
-        }
-
-
-        .message-container .alert-warning {
-            border-left: 4px solid #ffc107;
-        }
-
-
-        .message-container .alert-info {
-            border-left: 4px solid #0dcaf0;
-        }
-
-
-        /* =====================================================
-           NAVBAR
-        ====================================================== */
-
-        .customer-navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            min-height: 68px;
-            background: #ccde0a;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
-            z-index: 9999;
-        }
-
-
-        .navbar-inner {
-            min-height: 68px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-
-        /* =====================================================
-           BRAND
-        ====================================================== */
-
-        .brand {
-            color: #111;
-            text-decoration: none;
-            font-size: 19px;
-            font-weight: 700;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            flex-shrink: 0;
-        }
-
-
-        .brand:hover {
-            color: #111;
-        }
-
-
-        /* =====================================================
-           NAV LINKS
-        ====================================================== */
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            flex-wrap: nowrap;
-        }
-
-
-        .nav-link-custom {
-            color: #111;
-            text-decoration: none;
-            padding: 8px 13px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-            transition: all 0.2s ease;
-        }
-
-
-        .nav-link-custom:hover {
-            background: rgba(255, 255, 255, 0.45);
-            color: #111;
-        }
-
-
-        .nav-link-custom.active {
-            background: #b8b63b;
-            color: #111;
-        }
-
-
-        /* =====================================================
-           CART LINK
-        ====================================================== */
-
-        .cart-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-
-        .cart-count {
-            min-width: 18px;
-            height: 18px;
-            padding: 0 5px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 20px;
-            background: #dc3545;
-            color: #ffffff;
-            font-size: 9px;
-            font-weight: 700;
-            line-height: 1;
-        }
-
-
-        /* =====================================================
-           PAGE
-        ====================================================== */
-
-        .page {
-            width: 100%;
-            padding-top: 100px;
-            padding-bottom: 60px;
-        }
-
-
-        /* =====================================================
-           PAGE HEADING
-        ====================================================== */
-
-        .menu-heading {
-            text-align: center;
-            margin: 0 auto 22px;
-            padding: 0 10px;
-        }
-
-
-        .menu-heading strong {
-            display: inline-block;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.8px;
-            color: #99962c;
-        }
-
-
-        .menu-heading h1 {
-            margin: 6px 0;
-            font-size: 30px;
-            line-height: 1.25;
-            font-weight: 700;
-        }
-
-
-        .menu-heading p {
-            margin: 0;
-            color: #777;
-            font-size: 12px;
-            line-height: 1.6;
-        }
-
-
-        /* =====================================================
-           SEARCH
-        ====================================================== */
-
-        .search-box {
-            width: 100%;
-            max-width: 500px;
-            min-height: 45px;
-            margin: 0 auto 20px;
-            display: flex;
-            align-items: center;
-            background: #ffffff;
-            border: 1px solid #e5e5e5;
-            border-radius: 10px;
-            padding: 4px 8px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
-        }
-
-
-        .search-box:focus-within {
-            border-color: #b8b63b;
-            box-shadow: 0 0 0 3px rgba(184, 182, 59, 0.12);
-        }
-
-
-        .search-box i {
-            color: #888;
-            margin-left: 8px;
-            margin-right: 2px;
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-
-
-        .search-box input {
-            flex: 1;
-            width: 100%;
-            min-width: 0;
-            border: none;
-            outline: none;
-            padding: 9px;
-            font-size: 12px;
-            background: transparent;
-            color: #222;
-        }
-
-
-        .search-box input::placeholder {
-            color: #999;
-        }
-
-
-        /* =====================================================
-           CATEGORY FILTER
-        ====================================================== */
-
-        .category-scroll {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            margin-bottom: 24px;
-            padding: 3px 2px 8px;
-            scrollbar-width: thin;
-            scrollbar-color: #d9d75f transparent;
-        }
-
-
-        .category-scroll::-webkit-scrollbar {
-            height: 4px;
-        }
-
-
-        .category-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-
-        .category-scroll::-webkit-scrollbar-thumb {
-            background: #d9d75f;
-            border-radius: 10px;
-        }
-
-
-        .category-btn {
-            flex: 0 0 auto;
-            border: 1px solid #ddd;
-            background: #ffffff;
-            color: #444;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s ease;
-        }
-
-
-        .category-btn:hover,
-        .category-btn.active {
-            background: #b8b63b;
-            border-color: #b8b63b;
-            color: #111;
-        }
-
-
-        /* =====================================================
-           FOOD GRID
-        ====================================================== */
-
-        #foodGrid {
-            width: 100%;
-        }
-
-
-        .food-item {
-            transition: all 0.2s ease;
-        }
-
-
-        .food-card {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            background: #ffffff;
-            border: 1px solid #ededed;
-            border-radius: 12px;
-            overflow: hidden;
-            transition: all 0.25s ease;
-        }
-
-
-        .food-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.09);
-        }
-
-
-        /* =====================================================
-           FOOD IMAGE
-        ====================================================== */
-
-        .food-image {
-            width: 100%;
-            height: 165px;
-            position: relative;
-            overflow: hidden;
-            background: #f0f0f0;
-            flex-shrink: 0;
-        }
-
-
-        .food-image img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            transition: transform 0.35s ease;
-        }
-
-
-        .food-card:hover .food-image img {
-            transform: scale(1.05);
-        }
-
-
-        .food-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #aaa;
-            font-size: 34px;
-        }
-
-
-        .category-badge {
-            position: absolute;
-            top: 9px;
-            left: 9px;
-            max-width: calc(100% - 18px);
-            background: #d9d75f;
-            color: #111;
-            padding: 4px 9px;
-            border-radius: 15px;
-            font-size: 9px;
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-
-        /* =====================================================
-           FOOD BODY
-        ====================================================== */
-
-        .food-body {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 13px;
-            min-width: 0;
-        }
-
-
-        /* =====================================================
-           RATING
-        ====================================================== */
-
-        .food-rating {
-            min-height: 17px;
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1px;
-            color: #f3bd22;
-            font-size: 9px;
-            margin-bottom: 6px;
-        }
-
-
-        .food-rating .rating-number {
-            color: #555;
-            font-size: 9px;
-            font-weight: 600;
-            margin-left: 4px;
-        }
-
-
-        .food-rating .review-count {
-            color: #888;
-            font-size: 8px;
-            margin-left: 2px;
-        }
-
-
-        .food-rating .new-rating {
-            color: #888;
-            font-size: 9px;
-            margin-left: 4px;
-        }
-
-
-        .food-rating .empty-star {
-            color: #ccc;
-        }
-
-
-        /* =====================================================
-           FOOD NAME
-        ====================================================== */
-
-        .food-body h4 {
-            width: 100%;
-            min-height: 21px;
-            font-size: 14px;
-            line-height: 1.45;
-            font-weight: 700;
-            margin: 0 0 5px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-
-        /* =====================================================
-           DESCRIPTION
-        ====================================================== */
-
-        .food-details {
-            color: #777;
-            font-size: 10px;
-            line-height: 1.5;
-            min-height: 31px;
-            overflow: hidden;
-            margin: 0 0 10px;
-        }
-
-
-        /* =====================================================
-           REVIEW ACTIONS
-        ====================================================== */
-
-        .review-actions {
-            width: 100%;
-            display: flex;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-
-
-        .review-btn {
-            flex: 1;
-            min-width: 0;
-            min-height: 31px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 6px 7px;
-            border-radius: 7px;
-            background: #b8b63b;
-            color: #111;
-            font-size: 8.5px;
-            line-height: 1.2;
-            font-weight: 600;
-            text-decoration: none;
-            text-align: center;
-            transition: all 0.2s ease;
-        }
-
-
-        .review-btn:hover {
-            background: #9f9d2d;
-            color: #ffffff;
-        }
-
-
-        .review-btn.secondary {
-            background: #f3f2d2;
-            color: #444;
-        }
-
-
-        .review-btn.secondary:hover {
-            background: #d9d75f;
-            color: #111;
-        }
-
-
-        /* =====================================================
-           PRICE + CART
-        ====================================================== */
-
-        .food-footer {
-            width: 100%;
-            margin-top: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-
-        .food-price {
-            color: #198754;
-            font-size: 15px;
-            font-weight: 800;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-
-        .add-cart-btn {
-            width: 36px;
-            height: 36px;
-            flex: 0 0 36px;
-            border: none;
-            border-radius: 9px;
-            background: #d9d75f;
-            color: #111;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            font-size: 15px;
-            transition: all 0.2s ease;
-        }
-
-
-        .add-cart-btn:hover {
-            background: #b8b63b;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-
-        /* =====================================================
-           EMPTY BOX
-        ====================================================== */
-
-        .empty-box {
-            width: 100%;
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 55px 15px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        }
-
-
-        .empty-box i {
-            font-size: 45px;
-            color: #b8b63b;
-        }
-
-
-        .empty-box h4 {
-            margin-top: 10px;
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-
-        .empty-box p {
-            color: #888;
-            font-size: 11px;
-            margin: 5px 0 0;
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ====================================================== */
-
-        footer {
-            width: 100%;
-            background: #1b1b1b;
-            color: #ffffff;
-            text-align: center;
-            padding: 24px 15px;
-            margin-top: 20px;
-        }
-
-
-        footer strong {
-            font-size: 14px;
-        }
-
-
-        footer p {
-            color: #999;
-            font-size: 10px;
-            margin: 5px 0;
-        }
-
-
-        footer small {
-            color: #777;
-            font-size: 9px;
-        }
-
-
-        /* =====================================================
-           LARGE DESKTOP
-        ====================================================== */
-
-        @media (min-width: 1200px) {
-
-            .page {
-                padding-top: 100px;
-            }
-
-
-            .food-image {
-                height: 170px;
-            }
-
-
-            .food-body {
-                padding: 14px;
-            }
-
-        }
-
-
-        /* =====================================================
-           TABLET / SMALL DESKTOP
-        ====================================================== */
-
-        @media (max-width: 991.98px) {
-
-            .customer-navbar {
-                min-height: 64px;
-            }
-
-
-            .navbar-inner {
-                min-height: 64px;
-            }
-
-
-            .brand {
-                font-size: 17px;
-            }
-
-
-            .nav-links {
-                gap: 3px;
-            }
-
-
-            .nav-link-custom {
-                padding: 7px 9px;
-                font-size: 10px;
-            }
-
-
-            .page {
-                padding-top: 94px;
-            }
-
-
-            .food-image {
-                height: 155px;
-            }
-
-
-            .food-body {
-                padding: 12px;
-            }
-
-        }
-
-
-        /* =====================================================
-           TABLET
-        ====================================================== */
-
-        @media (max-width: 767.98px) {
-
-            .customer-navbar {
-                min-height: 62px;
-            }
-
-
-            .navbar-inner {
-                min-height: 62px;
-                gap: 8px;
-            }
-
-
-            .brand {
-                font-size: 15px;
-            }
-
-
-            .nav-links {
-                flex: 1;
-                justify-content: flex-end;
-                gap: 2px;
-                overflow-x: auto;
-                scrollbar-width: none;
-            }
-
-
-            .nav-links::-webkit-scrollbar {
-                display: none;
-            }
-
-
-            .nav-link-custom {
-                padding: 7px 8px;
-                font-size: 9px;
-            }
-
-
-            .nav-link-custom i {
-                font-size: 11px;
-            }
-
-
-            .page {
-                padding-top: 90px;
-                padding-bottom: 45px;
-            }
-
-
-            .menu-heading {
-                margin-bottom: 18px;
-            }
-
-
-            .menu-heading h1 {
-                font-size: 25px;
-            }
-
-
-            .menu-heading p {
-                font-size: 11px;
-            }
-
-
-            .category-scroll {
-                justify-content: flex-start;
-            }
-
-
-            .food-image {
-                height: 150px;
-            }
-
-
-            .food-body {
-                padding: 11px;
-            }
-
-
-            .food-body h4 {
-                font-size: 13px;
-            }
-
-
-            .food-details {
-                font-size: 9.5px;
-            }
-
-
-            .review-btn {
-                font-size: 8px;
-            }
-
-
-            .food-price {
-                font-size: 14px;
-            }
-
-        }
-
-
-        /* =====================================================
-           MOBILE
-        ====================================================== */
-
-        @media (max-width: 575.98px) {
-
-            .customer-navbar {
-                min-height: 60px;
-            }
-
-
-            .navbar-inner {
-                min-height: 60px;
-                gap: 5px;
-            }
-
-
-            .brand {
-                font-size: 14px;
-                gap: 4px;
-            }
-
-
-            .nav-links {
-                gap: 2px;
-            }
-
-
-            .nav-link-custom {
-                padding: 6px 6px;
-                font-size: 9px;
-            }
-
-
-            .nav-link-custom i {
-                font-size: 10px;
-            }
-
-
-            .cart-count {
-                min-width: 16px;
-                height: 16px;
-                font-size: 8px;
-                padding: 0 4px;
-            }
-
-
-            .page {
-                padding-top: 84px;
-                padding-bottom: 35px;
-            }
-
-
-            .menu-heading {
-                padding: 0 5px;
-            }
-
-
-            .menu-heading strong {
-                font-size: 9px;
-                letter-spacing: 1.5px;
-            }
-
-
-            .menu-heading h1 {
-                font-size: 23px;
-            }
-
-
-            .menu-heading p {
-                font-size: 10px;
-            }
-
-
-            .search-box {
-                min-height: 43px;
-                margin-bottom: 16px;
-            }
-
-
-            .search-box input {
-                font-size: 11px;
-                padding: 8px;
-            }
-
-
-            .category-scroll {
-                gap: 6px;
-                margin-bottom: 20px;
-            }
-
-
-            .category-btn {
-                padding: 7px 12px;
-                font-size: 9px;
-            }
-
-
-            .food-image {
-                height: 160px;
-            }
-
-
-            .food-body {
-                padding: 12px;
-            }
-
-
-            .food-rating {
-                margin-bottom: 5px;
-            }
-
-
-            .food-body h4 {
-                font-size: 13px;
-            }
-
-
-            .food-details {
-                font-size: 9px;
-                min-height: 28px;
-            }
-
-
-            .review-actions {
-                gap: 5px;
-            }
-
-
-            .review-btn {
-                min-height: 32px;
-                padding: 6px 5px;
-                font-size: 8px;
-            }
-
-
-            .add-cart-btn {
-                width: 34px;
-                height: 34px;
-                flex-basis: 34px;
-            }
-
-
-            .food-price {
-                font-size: 14px;
-            }
-
-
-            .message-container {
-                top: 70px;
-                right: 10px;
-                width: auto;
-                left: 10px;
-                max-width: none;
-            }
-
-
-            .message-container .alert {
-                font-size: 11px;
-            }
-
-
-            footer {
-                padding: 20px 12px;
-            }
-
-        }
-
-
-        /* =====================================================
-           EXTRA SMALL MOBILE
-        ====================================================== */
-
-        @media (max-width: 400px) {
-
-            .brand {
-                font-size: 13px;
-            }
-
-
-            .nav-link-custom {
-                padding: 6px 5px;
-                font-size: 8px;
-            }
-
-
-            .nav-link-custom i {
-                font-size: 9px;
-            }
-
-
-            .food-image {
-                height: 145px;
-            }
-
-
-            .food-body {
-                padding: 10px;
-            }
-
-
-            .food-body h4 {
-                font-size: 12px;
-            }
-
-
-            .food-details {
-                font-size: 8.5px;
-            }
-
-
-            .review-actions {
-                flex-direction: column;
-                gap: 5px;
-            }
-
-
-            .review-btn {
-                width: 100%;
-                min-height: 31px;
-                font-size: 8px;
-            }
-
-
-            .food-price {
-                font-size: 13px;
-            }
-
-
-            .add-cart-btn {
-                width: 33px;
-                height: 33px;
-                flex-basis: 33px;
-            }
-
-
-            .empty-box {
-                padding: 45px 12px;
-            }
-
-        }
-
-
-        /* =====================================================
-           VERY SMALL MOBILE
-        ====================================================== */
-
-        @media (max-width: 350px) {
-
-            .brand {
-                font-size: 12px;
-            }
-
-
-            .nav-link-custom {
-                padding: 5px 4px;
-                font-size: 7.5px;
-            }
-
-
-            .nav-link-custom i {
-                display: none;
-            }
-
-
-            .food-image {
-                height: 135px;
-            }
-
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-
-    <!-- =====================================================
-         DJANGO MESSAGES
-    ====================================================== -->
-
-    {% if messages %}
-
-        <div class="message-container">
-
-            {% for message in messages %}
-
-                <div
-                    class="
-                        alert
-                        {% if message.tags == 'success' %}
-                            alert-success
-                        {% elif message.tags == 'error' %}
-                            alert-danger
-                        {% elif message.tags == 'warning' %}
-                            alert-warning
-                        {% else %}
-                            alert-info
-                        {% endif %}
-                        alert-dismissible
-                        fade
-                        show
-                    "
-                    role="alert"
-                >
-
-
-                    {% if message.tags == "success" %}
-
-                        <i class="bi bi-check-circle-fill me-2"></i>
-
-                    {% elif message.tags == "error" %}
-
-                        <i class="bi bi-exclamation-circle-fill me-2"></i>
-
-                    {% elif message.tags == "warning" %}
-
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-
-                    {% else %}
-
-                        <i class="bi bi-info-circle-fill me-2"></i>
-
-                    {% endif %}
-
-
-                    {{ message }}
-
-
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close"
-                    ></button>
-
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    {% endif %}
-
-
-
-    <!-- =====================================================
-         CUSTOMER NAVBAR
-    ====================================================== -->
-
-    <nav class="customer-navbar">
-
-        <div class="container navbar-inner">
-
-
-            <!-- BRAND -->
-
-            <a
-                href="{% url 'home' %}"
-                class="brand"
-            >
-
-                🍽️
-
-                <span>
-                    Hungry Restaurant
-                </span>
-
-            </a>
-
-
-
-            <!-- NAVIGATION -->
-
-            <div class="nav-links">
-
-
-                <!-- HOME -->
-
-                <a
-                    href="{% url 'home' %}"
-                    class="nav-link-custom"
-                >
-
-                    <i class="bi bi-house me-1"></i>
-
-                    Home
-
-                </a>
-
-
-
-                <!-- MENU -->
-
-                <a
-                    href="{% url 'customer_menu' %}"
-                    class="nav-link-custom active"
-                >
-
-                    <i class="bi bi-grid me-1"></i>
-
-                    Menu
-
-                </a>
-
-
-
-                <!-- CART -->
-
-                <a
-                    href="{% url 'cart' %}"
-                    class="nav-link-custom cart-link"
-                >
-
-                    <i class="bi bi-cart3"></i>
-
-                    <span>
-                        Cart
-                    </span>
-
-                    <span class="cart-count">
-
-                        {{ cart_count|default:"0" }}
-
-                    </span>
-
-                </a>
-
-
-
-                <!-- NOTIFICATIONS -->
-
-       <a href="{% url 'notification_list' %}"class="nav-link-custom notification-link"title="Notifications">
-        <span class="notification-circle">
-             <i class="bi bi-bell"></i> </span>
-        </a>
 <style>
-    .notification-circle {
-        width: 40px;
-        height: 35px;
-        border-radius: 40%;
-        background: #bbbb09;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: 0.2s ease;
+
+/* =====================================================
+   MENU PAGE
+===================================================== */
+
+.menu-page {
+    width: 100%;
+    padding-top: 100px;
+    padding-bottom: 60px;
+}
+
+
+/* =====================================================
+   PAGE HEADING
+===================================================== */
+
+.menu-heading {
+    text-align: center;
+    margin: 0 auto 22px;
+    padding: 0 10px;
+}
+
+.menu-heading strong {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: #99962c;
+}
+
+.menu-heading h1 {
+    margin: 6px 0;
+    font-size: 30px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #222;
+}
+
+.menu-heading p {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.search-box {
+    width: 100%;
+    max-width: 500px;
+    min-height: 45px;
+    margin: 0 auto 20px;
+
+    display: flex;
+    align-items: center;
+
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+
+    padding: 4px 8px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+}
+
+.search-box:focus-within {
+    border-color: #b8b63b;
+    box-shadow: 0 0 0 3px rgba(184, 182, 59, 0.12);
+}
+
+.search-box i {
+    color: #888;
+    margin-left: 8px;
+    margin-right: 2px;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.search-box input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+
+    padding: 9px;
+
+    font-size: 12px;
+    background: transparent;
+    color: #222;
+}
+
+.search-box input::placeholder {
+    color: #999;
+}
+
+
+/* =====================================================
+   CATEGORY FILTER
+===================================================== */
+
+.category-scroll {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    margin-bottom: 24px;
+    padding: 3px 2px 8px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #d9d75f transparent;
+}
+
+.category-scroll::-webkit-scrollbar {
+    height: 4px;
+}
+
+.category-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.category-scroll::-webkit-scrollbar-thumb {
+    background: #d9d75f;
+    border-radius: 10px;
+}
+
+.category-btn {
+    flex: 0 0 auto;
+
+    border: 1px solid #ddd;
+    background: #ffffff;
+    color: #444;
+
+    padding: 8px 15px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition: all 0.2s ease;
+}
+
+.category-btn:hover,
+.category-btn.active {
+    background: #b8b63b;
+    border-color: #b8b63b;
+    color: #111;
+}
+
+
+/* =====================================================
+   FOOD GRID
+===================================================== */
+
+#foodGrid {
+    width: 100%;
+}
+
+.food-item {
+    transition: all 0.2s ease;
+}
+
+.food-card {
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #ffffff;
+
+    border: 1px solid #ededed;
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    transition: all 0.25s ease;
+}
+
+.food-card:hover {
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.09);
+}
+
+
+/* =====================================================
+   FOOD IMAGE
+===================================================== */
+
+.food-image {
+    width: 100%;
+    height: 165px;
+
+    position: relative;
+    overflow: hidden;
+
+    background: #f0f0f0;
+
+    flex-shrink: 0;
+}
+
+.food-image img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    transition: transform 0.35s ease;
+}
+
+.food-card:hover .food-image img {
+    transform: scale(1.05);
+}
+
+.food-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #aaa;
+    font-size: 34px;
+}
+
+
+/* =====================================================
+   CATEGORY BADGE
+===================================================== */
+
+.category-badge {
+    position: absolute;
+
+    top: 9px;
+    left: 9px;
+
+    max-width: calc(100% - 18px);
+
+    background: #d9d75f;
+    color: #111;
+
+    padding: 4px 9px;
+
+    border-radius: 15px;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* =====================================================
+   FOOD BODY
+===================================================== */
+
+.food-body {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 13px;
+
+    min-width: 0;
+}
+
+
+/* =====================================================
+   RATING
+===================================================== */
+
+.food-rating {
+    min-height: 17px;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 1px;
+
+    color: #f3bd22;
+
+    font-size: 9px;
+
+    margin-bottom: 6px;
+}
+
+.food-rating .rating-number {
+    color: #555;
+
+    font-size: 9px;
+    font-weight: 600;
+
+    margin-left: 4px;
+}
+
+.food-rating .review-count {
+    color: #888;
+
+    font-size: 8px;
+
+    margin-left: 2px;
+}
+
+.food-rating .new-rating {
+    color: #888;
+
+    font-size: 9px;
+
+    margin-left: 4px;
+}
+
+.food-rating .empty-star {
+    color: #ccc;
+}
+
+
+/* =====================================================
+   FOOD NAME
+===================================================== */
+
+.food-body h4 {
+    width: 100%;
+    min-height: 21px;
+
+    font-size: 14px;
+    line-height: 1.45;
+
+    font-weight: 700;
+
+    margin: 0 0 5px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* =====================================================
+   DESCRIPTION
+===================================================== */
+
+.food-details {
+    color: #777;
+
+    font-size: 10px;
+    line-height: 1.5;
+
+    min-height: 31px;
+
+    overflow: hidden;
+
+    margin: 0 0 10px;
+}
+
+
+/* =====================================================
+   REVIEW ACTIONS
+===================================================== */
+
+.review-actions {
+    width: 100%;
+
+    display: flex;
+
+    gap: 6px;
+
+    margin-bottom: 12px;
+}
+
+.review-btn {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 31px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 7px;
+
+    border-radius: 7px;
+
+    background: #b8b63b;
+    color: #111;
+
+    font-size: 8.5px;
+    line-height: 1.2;
+    font-weight: 600;
+
+    text-decoration: none;
+    text-align: center;
+
+    transition: all 0.2s ease;
+}
+
+.review-btn:hover {
+    background: #9f9d2d;
+    color: #ffffff;
+}
+
+.review-btn.secondary {
+    background: #f3f2d2;
+    color: #444;
+}
+
+.review-btn.secondary:hover {
+    background: #d9d75f;
+    color: #111;
+}
+
+
+/* =====================================================
+   PRICE + CART
+===================================================== */
+
+.food-footer {
+    width: 100%;
+
+    margin-top: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.food-price {
+    color: #198754;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    line-height: 1.2;
+
+    white-space: nowrap;
+}
+
+.add-cart-btn {
+    width: 36px;
+    height: 36px;
+
+    flex: 0 0 36px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: #d9d75f;
+    color: #111;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    transition: all 0.2s ease;
+}
+
+.add-cart-btn:hover {
+    background: #b8b63b;
+    color: #ffffff;
+
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   EMPTY BOX
+===================================================== */
+
+.empty-box {
+    width: 100%;
+
+    background: #ffffff;
+
+    border-radius: 12px;
+
+    padding: 55px 15px;
+
+    text-align: center;
+
+    box-shadow:
+        0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.empty-box i {
+    font-size: 45px;
+    color: #b8b63b;
+}
+
+.empty-box h4 {
+    margin-top: 10px;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.empty-box p {
+    color: #888;
+
+    font-size: 11px;
+
+    margin: 5px 0 0;
+}
+
+
+/* =====================================================
+   LARGE DESKTOP
+===================================================== */
+
+@media (min-width: 1200px) {
+
+    .menu-page {
+        padding-top: 100px;
     }
-    .notification-circle i {
-        font-size: 20px;
-        color: #2a2929;
+
+    .food-image {
+        height: 170px;
     }
-    .notification-circle:hover {
-        background: #e1e0d7;
-        transform: scale(1.08);
+
+    .food-body {
+        padding: 14px;
     }
+
+}
+
+
+/* =====================================================
+   TABLET / SMALL DESKTOP
+===================================================== */
+
+@media (max-width: 991.98px) {
+
+    .menu-page {
+        padding-top: 94px;
+    }
+
+    .food-image {
+        height: 155px;
+    }
+
+    .food-body {
+        padding: 12px;
+    }
+
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 767.98px) {
+
+    .menu-page {
+        padding-top: 90px;
+        padding-bottom: 45px;
+    }
+
+    .menu-heading {
+        margin-bottom: 18px;
+    }
+
+    .menu-heading h1 {
+        font-size: 25px;
+    }
+
+    .menu-heading p {
+        font-size: 11px;
+    }
+
+    .category-scroll {
+        justify-content: flex-start;
+    }
+
+    .food-image {
+        height: 150px;
+    }
+
+    .food-body {
+        padding: 11px;
+    }
+
+    .food-body h4 {
+        font-size: 13px;
+    }
+
+    .food-details {
+        font-size: 9.5px;
+    }
+
+    .review-btn {
+        font-size: 8px;
+    }
+
+    .food-price {
+        font-size: 14px;
+    }
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 575.98px) {
+
+    .menu-page {
+        padding-top: 84px;
+        padding-bottom: 35px;
+    }
+
+    .menu-heading {
+        padding: 0 5px;
+    }
+
+    .menu-heading strong {
+        font-size: 9px;
+        letter-spacing: 1.5px;
+    }
+
+    .menu-heading h1 {
+        font-size: 23px;
+    }
+
+    .menu-heading p {
+        font-size: 10px;
+    }
+
+    .search-box {
+        min-height: 43px;
+        margin-bottom: 16px;
+    }
+
+    .search-box input {
+        font-size: 11px;
+        padding: 8px;
+    }
+
+    .category-scroll {
+        gap: 6px;
+        margin-bottom: 20px;
+    }
+
+    .category-btn {
+        padding: 7px 12px;
+        font-size: 9px;
+    }
+
+    .food-image {
+        height: 160px;
+    }
+
+    .food-body {
+        padding: 12px;
+    }
+
+    .food-rating {
+        margin-bottom: 5px;
+    }
+
+    .food-body h4 {
+        font-size: 13px;
+    }
+
+    .food-details {
+        font-size: 9px;
+        min-height: 28px;
+    }
+
+    .review-actions {
+        gap: 5px;
+    }
+
+    .review-btn {
+        min-height: 32px;
+        padding: 6px 5px;
+        font-size: 8px;
+    }
+
+    .add-cart-btn {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
+    .food-price {
+        font-size: 14px;
+    }
+
+}
+
+
+/* =====================================================
+   EXTRA SMALL MOBILE
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .food-image {
+        height: 145px;
+    }
+
+    .food-body {
+        padding: 10px;
+    }
+
+    .food-body h4 {
+        font-size: 12px;
+    }
+
+    .food-details {
+        font-size: 8.5px;
+    }
+
+    .review-actions {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .review-btn {
+        width: 100%;
+        min-height: 31px;
+        font-size: 8px;
+    }
+
+    .food-price {
+        font-size: 13px;
+    }
+
+    .add-cart-btn {
+        width: 33px;
+        height: 33px;
+        flex-basis: 33px;
+    }
+
+    .empty-box {
+        padding: 45px 12px;
+    }
+
+}
+
+
+/* =====================================================
+   VERY SMALL MOBILE
+===================================================== */
+
+@media (max-width: 350px) {
+
+    .food-image {
+        height: 135px;
+    }
+
+}
+
+
+/* =====================================================
+   NOTIFICATION ICON
+===================================================== */
+
+.notification-circle {
+    width: 40px;
+    height: 35px;
+
+    border-radius: 40%;
+
+    background: #bbbb09;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: 0.2s ease;
+}
+
+.notification-circle i {
+    font-size: 20px;
+    color: #2a2929;
+}
+
+.notification-circle:hover {
+    background: #e1e0d7;
+    transform: scale(1.08);
+}
+
 </style>
 
-            </div>
-
-        </div>
-
-    </nav>
+{% endblock %}
 
 
 
-    <!-- =====================================================
-         MAIN CONTENT
-    ====================================================== -->
+{% block content %}
 
-    <main class="container page">
+<main class="container menu-page">
 
 
-        <!-- =================================================
-             PAGE HEADING
-        ================================================== -->
+    <!-- =================================================
+         PAGE HEADING
+    ================================================== -->
 
-        <div class="menu-heading">
+    <div class="menu-heading">
 
+        <strong>
+            OUR MENU
+        </strong>
 
-            <strong>
-                OUR MENU
-            </strong>
+        <h1>
+            Delicious Food
+        </h1>
 
+        <p>
+            Choose your favorite food and add it to your cart.
+        </p>
 
-            <h1>
-                Delicious Food
-            </h1>
-
-
-            <p>
-                Choose your favorite food and add it to your cart.
-            </p>
-
-
-        </div>
+    </div>
 
 
 
-        <!-- =================================================
-             SEARCH
-        ================================================== -->
+    <!-- =================================================
+         SEARCH
+    ================================================== -->
 
-        <div class="search-box">
+    <div class="search-box">
 
+        <i class="bi bi-search"></i>
 
-            <i class="bi bi-search"></i>
+        <input
+            type="text"
+            id="foodSearch"
+            placeholder="Search food..."
+            autocomplete="off"
+            aria-label="Search food"
+        >
 
-
-            <input
-                type="text"
-                id="foodSearch"
-                placeholder="Search food..."
-                autocomplete="off"
-                aria-label="Search food"
-            >
-
-
-        </div>
+    </div>
 
 
 
-        <!-- =================================================
-             CATEGORY FILTER
-        ================================================== -->
+    <!-- =================================================
+         CATEGORY FILTER
+    ================================================== -->
 
-        <div class="category-scroll">
+    <div class="category-scroll">
+
+        <!-- ALL -->
+
+        <button
+            type="button"
+            class="category-btn active"
+            data-category="all"
+        >
+            All
+        </button>
 
 
-            <!-- ALL -->
+        <!-- DATABASE CATEGORIES -->
+
+        {% for category in categories %}
 
             <button
                 type="button"
-                class="category-btn active"
-                data-category="all"
+                class="category-btn"
+                data-category="{{ category.id }}"
             >
-
-                All
-
+                {{ category.name }}
             </button>
 
+        {% endfor %}
 
+    </div>
 
-            <!-- DATABASE CATEGORIES -->
 
-            {% for category in categories %}
 
-                <button
-                    type="button"
-                    class="category-btn"
-                    data-category="{{ category.id }}"
-                >
+    <!-- =================================================
+         FOOD GRID
+    ================================================== -->
 
-                    {{ category.name }}
+    <div
+        class="row g-3"
+        id="foodGrid"
+    >
 
-                </button>
+        {% for food in foods %}
 
-            {% endfor %}
+            <div
+                class="col-12 col-sm-6 col-md-4 col-lg-3 food-item"
+                data-name="{{ food.dish_name|lower }}"
+                data-category="{{ food.category.id }}"
+            >
 
+                <div class="food-card">
 
-        </div>
 
+                    <!-- =====================================
+                         FOOD IMAGE
+                    ====================================== -->
 
+                    <div class="food-image">
 
-        <!-- =================================================
-             FOOD GRID
-        ================================================== -->
+                        {% if food.dish_image %}
 
-        <div
-            class="row g-3"
-            id="foodGrid"
-        >
+                            <img
+                                src="{{ food.dish_image.url }}"
+                                alt="{{ food.dish_name }}"
+                                loading="lazy"
+                            >
 
+                        {% else %}
 
-            {% for food in foods %}
+                            <div class="food-placeholder">
 
-
-                <div
-                    class="col-12 col-sm-6 col-md-4 col-lg-3 food-item"
-                    data-name="{{ food.dish_name|lower }}"
-                    data-category="{{ food.category.id }}"
-                >
-
-
-                    <div class="food-card">
-
-
-                        <!-- =====================================
-                             FOOD IMAGE
-                        ====================================== -->
-
-                        <div class="food-image">
-
-
-                            {% if food.dish_image %}
-
-                                <img
-                                    src="{{ food.dish_image.url }}"
-                                    alt="{{ food.dish_name }}"
-                                    loading="lazy"
-                                >
-
-                            {% else %}
-
-                                <div class="food-placeholder">
-
-                                    <i class="bi bi-image"></i>
-
-                                </div>
-
-                            {% endif %}
-
-
-
-                            <!-- CATEGORY -->
-
-                            <span class="category-badge">
-
-                                {{ food.category.name }}
-
-                            </span>
-
-
-                        </div>
-
-
-
-                        <!-- =====================================
-                             FOOD BODY
-                        ====================================== -->
-
-                        <div class="food-body">
-
-
-                            <!-- =================================
-                                 RATING
-                            ================================== -->
-
-                            <div class="food-rating">
-
-
-                                {% if food.average_rating %}
-
-
-                                    {% for star in "12345" %}
-
-
-                                        {% if forloop.counter <= food.average_rating|floatformat:0 %}
-
-                                            <i class="bi bi-star-fill"></i>
-
-                                        {% else %}
-
-                                            <i class="bi bi-star"></i>
-
-                                        {% endif %}
-
-
-                                    {% endfor %}
-
-
-                                    <span class="rating-number">
-
-                                        {{ food.average_rating|floatformat:1 }}
-
-                                    </span>
-
-
-                                    <span class="review-count">
-
-                                        ({{ food.review_count }} reviews)
-
-                                    </span>
-
-
-                                {% else %}
-
-
-                                    <i class="bi bi-star empty-star"></i>
-
-                                    <i class="bi bi-star empty-star"></i>
-
-                                    <i class="bi bi-star empty-star"></i>
-
-                                    <i class="bi bi-star empty-star"></i>
-
-                                    <i class="bi bi-star empty-star"></i>
-
-
-                                    <span class="new-rating">
-
-                                        No ratings yet
-
-                                    </span>
-
-
-                                {% endif %}
-
+                                <i class="bi bi-image"></i>
 
                             </div>
 
+                        {% endif %}
 
 
-                            <!-- =================================
-                                 FOOD NAME
-                            ================================== -->
+                        <!-- CATEGORY -->
 
-                            <h4>
+                        <span class="category-badge">
 
-                                {{ food.dish_name }}
+                            {{ food.category.name }}
 
-                            </h4>
+                        </span>
 
-
-
-                            <!-- =================================
-                                 DESCRIPTION
-                            ================================== -->
-
-                            <p class="food-details">
-
-                                {{ food.dish_details|truncatechars:65 }}
-
-                            </p>
+                    </div>
 
 
 
-                            <!-- =================================
-                                 REVIEW ACTIONS
-                            ================================== -->
+                    <!-- =====================================
+                         FOOD BODY
+                    ====================================== -->
 
-                            <div class="review-actions">
-
-
-                                {% if request.user.is_authenticated %}
+                    <div class="food-body">
 
 
-                                    <a
-                                        href="{% url 'add_review' food.id %}"
-                                        class="review-btn"
-                                    >
+                        <!-- =================================
+                             RATING
+                        ================================== -->
 
-                                        <i class="bi bi-star me-1"></i>
+                        <div class="food-rating">
 
-                                        Review Food
+                            {% if food.average_rating %}
 
-                                    </a>
+                                {% for star in "12345" %}
 
+                                    {% if forloop.counter <= food.average_rating|floatformat:0 %}
 
-                                {% else %}
+                                        <i class="bi bi-star-fill"></i>
 
+                                    {% else %}
 
-                                    <a
-                                        href="{% url 'login' %}"
-                                        class="review-btn"
-                                    >
+                                        <i class="bi bi-star"></i>
 
-                                        <i class="bi bi-person me-1"></i>
+                                    {% endif %}
 
-                                        Login to Review
-
-                                    </a>
+                                {% endfor %}
 
 
-                                {% endif %}
+                                <span class="rating-number">
 
-
-
-                                <a
-                                    href="{% url 'food_reviews' food.id %}"
-                                    class="review-btn secondary"
-                                >
-
-                                    <i class="bi bi-chat-left-text me-1"></i>
-
-                                    View Reviews
-
-                                </a>
-
-
-                            </div>
-
-
-
-                            <!-- =================================
-                                 PRICE + CART
-                            ================================== -->
-
-                            <div class="food-footer">
-
-
-                                <span class="food-price">
-
-                                    Rs. {{ food.dish_price }}
+                                    {{ food.average_rating|floatformat:1 }}
 
                                 </span>
 
 
+                                <span class="review-count">
 
-                                {% if request.user.is_authenticated %}
+                                    ({{ food.review_count }} reviews)
 
+                                </span>
 
-                                    <a
-                                        href="{% url 'add_to_cart' food.id %}"
-                                        class="add-cart-btn"
-                                        title="Add to Cart"
-                                        aria-label="Add {{ food.dish_name }} to cart"
-                                    >
+                            {% else %}
 
-                                        <i class="bi bi-cart-plus"></i>
+                                <i class="bi bi-star empty-star"></i>
+                                <i class="bi bi-star empty-star"></i>
+                                <i class="bi bi-star empty-star"></i>
+                                <i class="bi bi-star empty-star"></i>
+                                <i class="bi bi-star empty-star"></i>
 
-                                    </a>
+                                <span class="new-rating">
 
+                                    No ratings yet
 
-                                {% else %}
+                                </span>
 
+                            {% endif %}
 
-                                    <a
-                                        href="{% url 'login' %}"
-                                        class="add-cart-btn"
-                                        title="Login to order"
-                                        aria-label="Login to order"
-                                    >
-
-                                        <i class="bi bi-cart-plus"></i>
-
-                                    </a>
+                        </div>
 
 
-                                {% endif %}
+
+                        <!-- =================================
+                             FOOD NAME
+                        ================================== -->
+
+                        <h4>
+
+                            {{ food.dish_name }}
+
+                        </h4>
 
 
-                            </div>
 
+                        <!-- =================================
+                             DESCRIPTION
+                        ================================== -->
+
+                        <p class="food-details">
+
+                            {{ food.dish_details|truncatechars:65 }}
+
+                        </p>
+
+
+
+                        <!-- =================================
+                             REVIEW ACTIONS
+                        ================================== -->
+
+                        <div class="review-actions">
+
+                            {% if request.user.is_authenticated %}
+
+                                <a
+                                    href="{% url 'add_review' food.id %}"
+                                    class="review-btn"
+                                >
+
+                                    <i class="bi bi-star me-1"></i>
+
+                                    Review Food
+
+                                </a>
+
+                            {% else %}
+
+                                <a
+                                    href="{% url 'login' %}"
+                                    class="review-btn"
+                                >
+
+                                    <i class="bi bi-person me-1"></i>
+
+                                    Login to Review
+
+                                </a>
+
+                            {% endif %}
+
+
+                            <a
+                                href="{% url 'food_reviews' food.id %}"
+                                class="review-btn secondary"
+                            >
+
+                                <i class="bi bi-chat-left-text me-1"></i>
+
+                                View Reviews
+
+                            </a>
+
+                        </div>
+
+
+
+                        <!-- =================================
+                             PRICE + CART
+                        ================================== -->
+
+                        <div class="food-footer">
+
+                            <span class="food-price">
+
+                                Rs. {{ food.dish_price }}
+
+                            </span>
+
+
+                            {% if request.user.is_authenticated %}
+
+                                <a
+                                    href="{% url 'add_to_cart' food.id %}"
+                                    class="add-cart-btn"
+                                    title="Add to Cart"
+                                    aria-label="Add {{ food.dish_name }} to cart"
+                                >
+
+                                    <i class="bi bi-cart-plus"></i>
+
+                                </a>
+
+                            {% else %}
+
+                                <a
+                                    href="{% url 'login' %}"
+                                    class="add-cart-btn"
+                                    title="Login to order"
+                                    aria-label="Login to order"
+                                >
+
+                                    <i class="bi bi-cart-plus"></i>
+
+                                </a>
+
+                            {% endif %}
 
                         </div>
 
 
                     </div>
 
+                </div>
+
+            </div>
+
+        {% empty %}
+
+
+            <!-- =========================================
+                 NO FOOD FROM DATABASE
+            ========================================== -->
+
+            <div class="col-12">
+
+                <div class="empty-box">
+
+                    <i class="bi bi-basket"></i>
+
+                    <h4>
+                        No Food Available
+                    </h4>
+
+                    <p>
+                        Our menu will be updated soon.
+                    </p>
 
                 </div>
 
+            </div>
 
-            {% empty %}
+        {% endfor %}
 
-
-                <!-- =========================================
-                     NO FOOD FROM DATABASE
-                ========================================== -->
-
-                <div class="col-12">
-
-
-                    <div class="empty-box">
-
-
-                        <i class="bi bi-basket"></i>
-
-
-                        <h4>
-                            No Food Available
-                        </h4>
-
-
-                        <p>
-                            Our menu will be updated soon.
-                        </p>
-
-
-                    </div>
-
-
-                </div>
-
-
-            {% endfor %}
-
-
-        </div>
+    </div>
 
 
 
-        <!-- =================================================
-             NO SEARCH RESULTS
-        ================================================== -->
+    <!-- =================================================
+         NO SEARCH RESULTS
+    ================================================== -->
 
-        <div
-            id="noResults"
-            class="empty-box mt-4"
-            style="display: none;"
-        >
+    <div
+        id="noResults"
+        class="empty-box mt-4"
+        style="display: none;"
+    >
 
+        <i class="bi bi-search"></i>
 
-            <i class="bi bi-search"></i>
-
-
-            <h4>
-                No Food Found
-            </h4>
-
-
-            <p>
-                Try another food name or category.
-            </p>
-
-
-        </div>
-
-
-    </main>
-
-
-
-    <!-- =====================================================
-         FOOTER
-    ====================================================== -->
-
-    <footer>
-
-
-        <strong>
-            🍽️ Hungry Restaurant
-        </strong>
-
+        <h4>
+            No Food Found
+        </h4>
 
         <p>
-            Delicious food delivered to your doorstep.
+            Try another food name or category.
         </p>
 
+    </div>
 
-        <small>
-            © 2026 Hungry Restaurant. All Rights Reserved.
-        </small>
+</main>
 
-
-    </footer>
+{% endblock %}
 
 
 
-    <!-- =====================================================
-         BOOTSTRAP JAVASCRIPT
-    ====================================================== -->
+{% block extra_js %}
 
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    ></script>
+<script>
 
+/* =====================================================
+   ELEMENTS
+===================================================== */
 
+const searchInput =
+    document.getElementById("foodSearch");
 
-    <!-- =====================================================
-         MENU JAVASCRIPT
-    ====================================================== -->
+const categoryButtons =
+    document.querySelectorAll(".category-btn");
 
-    <script>
+const foodItems =
+    document.querySelectorAll(".food-item");
 
-        /* =====================================================
-           ELEMENTS
-        ====================================================== */
-
-        const searchInput =
-            document.getElementById("foodSearch");
-
-        const categoryButtons =
-            document.querySelectorAll(".category-btn");
-
-        const foodItems =
-            document.querySelectorAll(".food-item");
-
-        const noResults =
-            document.getElementById("noResults");
+const noResults =
+    document.getElementById("noResults");
 
 
-        let selectedCategory = "all";
+let selectedCategory = "all";
 
 
-        /* =====================================================
-           FILTER FOODS
-        ====================================================== */
+/* =====================================================
+   FILTER FOODS
+===================================================== */
 
-        function filterFoods() {
+function filterFoods() {
 
-            const search =
-                searchInput.value
-                    .toLowerCase()
-                    .trim();
-
-
-            let visibleCount = 0;
-
-
-            foodItems.forEach(function(item) {
+    const search =
+        searchInput
+            ? searchInput.value
+                .toLowerCase()
+                .trim()
+            : "";
 
 
-                const name =
-                    item.dataset.name || "";
+    let visibleCount = 0;
 
 
-                const category =
-                    item.dataset.category || "";
+    foodItems.forEach(function(item) {
+
+        const name =
+            item.dataset.name || "";
+
+        const category =
+            item.dataset.category || "";
 
 
-                const matchesSearch =
-                    name.includes(search);
+        const matchesSearch =
+            name.includes(search);
 
 
-                const matchesCategory =
-                    selectedCategory === "all"
-                    ||
-                    category === selectedCategory;
+        const matchesCategory =
+            selectedCategory === "all"
+            ||
+            category === selectedCategory;
 
 
-                if (
-                    matchesSearch &&
-                    matchesCategory
-                ) {
+        if (
+            matchesSearch &&
+            matchesCategory
+        ) {
 
-                    item.style.display = "";
+            item.style.display = "";
 
-                    visibleCount++;
+            visibleCount++;
 
-                } else {
+        } else {
 
-                    item.style.display = "none";
-
-                }
-
-            });
-
-
-            if (noResults) {
-
-                noResults.style.display =
-                    visibleCount === 0
-                        ? "block"
-                        : "none";
-
-            }
+            item.style.display = "none";
 
         }
 
-
-        /* =====================================================
-           SEARCH EVENT
-        ====================================================== */
-
-        if (searchInput) {
-
-            searchInput.addEventListener(
-                "input",
-                filterFoods
-            );
-
-        }
+    });
 
 
-        /* =====================================================
-           CATEGORY EVENT
-        ====================================================== */
+    if (noResults) {
 
-        categoryButtons.forEach(function(button) {
+        noResults.style.display =
+            visibleCount === 0
+                ? "block"
+                : "none";
 
+    }
 
-            button.addEventListener(
-                "click",
-                function() {
-
-
-                    categoryButtons.forEach(
-                        function(btn) {
-
-                            btn.classList.remove(
-                                "active"
-                            );
-
-                        }
-                    );
+}
 
 
-                    this.classList.add(
+/* =====================================================
+   SEARCH EVENT
+===================================================== */
+
+if (searchInput) {
+
+    searchInput.addEventListener(
+        "input",
+        filterFoods
+    );
+
+}
+
+
+/* =====================================================
+   CATEGORY EVENT
+===================================================== */
+
+categoryButtons.forEach(function(button) {
+
+    button.addEventListener(
+        "click",
+        function() {
+
+
+            categoryButtons.forEach(
+                function(btn) {
+
+                    btn.classList.remove(
                         "active"
                     );
 
-
-                    selectedCategory =
-                        this.dataset.category;
-
-
-                    filterFoods();
-
                 }
             );
 
-        });
+
+            this.classList.add(
+                "active"
+            );
 
 
-        /* =====================================================
-           AUTO CLOSE DJANGO MESSAGES
-        ====================================================== */
-
-        setTimeout(
-            function() {
+            selectedCategory =
+                this.dataset.category;
 
 
-                const alerts =
-                    document.querySelectorAll(
-                        ".message-container .alert"
-                    );
+            filterFoods();
+
+        }
+    );
+
+});
 
 
-                alerts.forEach(
-                    function(alert) {
+/* =====================================================
+   INITIAL FILTER
+===================================================== */
 
+filterFoods();
 
-                        if (
-                            typeof bootstrap !== "undefined"
-                        ) {
+</script>
 
-                            const instance =
-                                bootstrap.Alert
-                                    .getOrCreateInstance(
-                                        alert
-                                    );
-
-
-                            instance.close();
-
-                        }
-
-                    }
-                );
-
-
-            },
-            3500
-        );
-
-    </script>
-
-
-</body>
-
-</html>
+{% endblock %}

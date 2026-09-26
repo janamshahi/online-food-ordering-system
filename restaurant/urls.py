@@ -7,4 +7,5 @@ urlpatterns = [
         name="about_restaurant"
     ),
 
+
 ]

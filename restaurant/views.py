@@ -16,3 +16,4 @@ def about_restaurant(request):
             "restaurant": restaurant
         }
     )
+    
