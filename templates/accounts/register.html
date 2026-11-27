@@ -1,16 +1,287 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Customer Registration</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration | Hungry Restaurant</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dff5e7, #e3f2fd);
+        }
+
+        .register-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px 15px;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 760px;
+            background: white;
+            padding: 32px 38px;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .13);
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 23px;
+        }
+
+        .icon-circle {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #198754;
+            color: white;
+            border-radius: 50%;
+            font-size: 24px;
+        }
+
+        .register-header h2 {
+            font-size: 25px;
+            font-weight: 700;
+            color: #212529;
+            margin: 0;
+        }
+
+        .register-header p {
+            color: #777;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px;
+        }
+
+        .input-group-text {
+            background: #f8f9fa;
+            color: #198754;
+            border-color: #dee2e6;
+        }
+
+        .form-control {
+            height: 43px;
+            font-size: 13px;
+            border-color: #dee2e6;
+        }
+
+        .form-control:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, .12);
+        }
+
+        .form-control.is-invalid {
+            background-image: none;
+        }
+
+        .password-toggle {
+            border: 1px solid #dee2e6;
+            background: #f8f9fa;
+            color: #666;
+            padding: 0 13px;
+        }
+
+        .password-toggle:hover {
+            color: #198754;
+        }
+
+        .field-hint {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .invalid-feedback {
+            font-size: 11px;
+        }
+
+        .register-btn {
+            height: 47px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #198754, #20c997);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        .register-btn:hover {
+            background: linear-gradient(135deg, #147648, #198754);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(25, 135, 84, .25);
+        }
+
+        .register-btn:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 19px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .login-text a {
+            color: #198754;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        .home-wrapper {
+            text-align: center;
+        }
+
+        .home-btn {
+            display: inline-block;
+            margin-top: 13px;
+            padding: 9px 19px;
+            background: #0d6efd;
+            color: white;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        .home-btn:hover {
+            background: #0b5ed7;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .form-check-label {
+            font-size: 12px;
+            color: #555;
+        }
+
+        .form-check-label a {
+            color: #198754;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .alert {
+            font-size: 13px;
+        }
+
+        /* OTP STYLES */
+
+        .otp-btn {
+            background: #198754;
+            color: white;
+            border: 1px solid #198754;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 0 13px;
+            white-space: nowrap;
+        }
+
+        .otp-btn:hover {
+            background: #146c43;
+            color: white;
+        }
+
+        .otp-btn:disabled {
+            background: #8aaf9c;
+            border-color: #8aaf9c;
+            cursor: not-allowed;
+        }
+
+        .otp-section {
+            margin-top: 12px;
+            padding: 15px;
+            background: #f5fbf7;
+            border: 1px solid #d7eee0;
+            border-radius: 10px;
+        }
+
+        .otp-section .form-control {
+            background: white;
+        }
+
+        .otp-status {
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .otp-success {
+            color: #198754;
+        }
+
+        .otp-error {
+            color: #dc3545;
+        }
+
+        .verified-label {
+            display: none;
+            color: #198754;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 576px) {
+            .register-card {
+                padding: 25px 19px;
+            }
+
+            .register-header h2 {
+                font-size: 22px;
+            }
+
+            .register-page {
+                align-items: flex-start;
+            }
+
+            .otp-btn {
+                font-size: 11px;
+                padding: 0 9px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -19,7 +290,7 @@
 
     <div class="register-card">
 
-        <!-- Header -->
+        <!-- HEADER -->
         <div class="register-header">
             <div class="icon-circle">
                 <i class="bi bi-person-plus-fill"></i>
@@ -29,172 +300,344 @@
             <p>Create your account to continue</p>
         </div>
 
-        <!-- Messages -->
+        <!-- DJANGO MESSAGES -->
         {% if messages %}
             {% for message in messages %}
-                <div class="alert alert-danger py-2 mb-3">
+                <div class="alert alert-danger py-2">
                     <i class="bi bi-exclamation-circle me-1"></i>
                     {{ message }}
                 </div>
             {% endfor %}
         {% endif %}
 
-        <!-- Registration Form -->
-        <form method="POST">
+        <!-- REGISTRATION FORM -->
+        <form method="POST" id="registerForm" novalidate>
             {% csrf_token %}
 
-            <div class="row g-2">
+            <div class="row g-3">
 
-                <!-- First Name -->
+                <!-- FIRST NAME -->
                 <div class="col-md-6">
-                    <label>First Name</label>
+                    <label class="field-label" for="first_name">First Name</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-person"></i>
                         </span>
+
                         <input type="text"
                                name="first_name"
+                               id="first_name"
                                class="form-control"
                                placeholder="First name"
+                               minlength="2"
+                               maxlength="100"
+                               pattern="[A-Za-z][A-Za-z '\-]*"
+                               autocomplete="given-name"
                                required>
+                    </div>
+
+                    <div class="invalid-feedback">
+                        Enter a valid first name (at least 2 characters).
                     </div>
                 </div>
 
-                <!-- Last Name -->
+                <!-- LAST NAME -->
                 <div class="col-md-6">
-                    <label>Last Name</label>
+                    <label class="field-label" for="last_name">Last Name</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-person"></i>
                         </span>
+
                         <input type="text"
                                name="last_name"
+                               id="last_name"
                                class="form-control"
                                placeholder="Last name"
+                               minlength="2"
+                               maxlength="100"
+                               pattern="[A-Za-z][A-Za-z '\-]*"
+                               autocomplete="family-name"
                                required>
+                    </div>
+
+                    <div class="invalid-feedback">
+                        Enter a valid last name.
                     </div>
                 </div>
 
-                <!-- Username -->
+                <!-- USERNAME -->
                 <div class="col-md-6">
-                    <label>Username</label>
+                    <label class="field-label" for="username">Username</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-at"></i>
                         </span>
+
                         <input type="text"
                                name="username"
+                               id="username"
                                class="form-control"
-                               placeholder="Username"
+                               placeholder="Choose username"
+                               minlength="4"
+                               maxlength="150"
+                               pattern="[A-Za-z0-9_]+"
+                               autocomplete="username"
                                required>
+                    </div>
+
+                    <small class="field-hint">
+                        At least 4 characters. Letters, numbers and underscores only.
+                    </small>
+
+                    <div class="invalid-feedback">
+                        Enter a valid username.
                     </div>
                 </div>
 
-                <!-- Email -->
+                <!-- EMAIL -->
                 <div class="col-md-6">
-                    <label>Email</label>
+                    <label class="field-label" for="email">Email Address</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-envelope"></i>
                         </span>
+
                         <input type="email"
                                name="email"
+                               id="email"
                                class="form-control"
-                               placeholder="Email address"
+                               placeholder="example@gmail.com"
+                               maxlength="254"
+                               autocomplete="email"
                                required>
+                    </div>
+
+                    <div class="invalid-feedback">
+                        Enter a valid email address.
                     </div>
                 </div>
 
-                <!-- Phone -->
+                <!-- PHONE NUMBER -->
                 <div class="col-md-6">
-                    <label>Phone Number</label>
+                    <label class="field-label" for="phone">Phone Number</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-telephone"></i>
                         </span>
-                        <input type="text"
+
+                        <input type="tel"
                                name="phone"
+                               id="phone"
                                class="form-control"
-                               placeholder="Phone number"
+                               placeholder="98XXXXXXXX"
+                               inputmode="numeric"
+                               pattern="[0-9]{10}"
+                               minlength="10"
+                               maxlength="10"
+                               autocomplete="tel"
                                required>
+
+                        <button type="button"
+                                class="btn otp-btn"
+                                id="sendOtpBtn">
+                            <i class="bi bi-send me-1"></i>
+                            Send OTP
+                        </button>
+                    </div>
+
+                    <small class="field-hint">
+                        Enter your 10-digit mobile number and verify it using OTP.
+                    </small>
+
+                    <div class="invalid-feedback">
+                        Phone number must contain exactly 10 digits.
+                    </div>
+
+                    <div class="verified-label" id="verifiedLabel">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Phone number verified successfully.
+                    </div>
+
+                    <!-- OTP INPUT SECTION -->
+                    <div class="otp-section" id="otpSection" hidden>
+
+                        <label class="field-label" for="otp">
+                            Enter 6-Digit OTP
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-shield-lock"></i>
+                            </span>
+
+                            <input type="text"
+                                   id="otp"
+                                   class="form-control"
+                                   placeholder="Enter OTP"
+                                   inputmode="numeric"
+                                   maxlength="6"
+                                   pattern="[0-9]{6}"
+                                   autocomplete="one-time-code"
+                                   disabled>
+
+                            <button type="button"
+                                    class="btn otp-btn"
+                                    id="verifyOtpBtn"
+                                    disabled>
+                                <i class="bi bi-check-circle me-1"></i>
+                                Verify
+                            </button>
+                        </div>
+
+                        <small class="field-hint">
+                            Enter the 6-digit OTP shown in your Django terminal.
+                        </small>
+
+                        <div class="otp-status" id="otpStatus" aria-live="polite"></div>
+
                     </div>
                 </div>
 
-                <!-- Address -->
+                <!-- ADDRESS -->
                 <div class="col-md-6">
-                    <label>Address</label>
+                    <label class="field-label" for="address">Address</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-geo-alt"></i>
                         </span>
+
                         <input type="text"
                                name="address"
+                               id="address"
                                class="form-control"
                                placeholder="Your address"
+                               minlength="5"
+                               maxlength="255"
+                               autocomplete="street-address"
                                required>
+                    </div>
+
+                    <div class="invalid-feedback">
+                        Address must contain at least 5 characters.
                     </div>
                 </div>
 
-                <!-- Password -->
+                <!-- PASSWORD -->
                 <div class="col-md-6">
-                    <label>Password</label>
+                    <label class="field-label" for="password">Password</label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-lock"></i>
                         </span>
+
                         <input type="password"
                                name="password"
+                               id="password"
                                class="form-control"
-                               placeholder="Password"
+                               placeholder="Create password"
+                               minlength="8"
+                               maxlength="128"
+                               autocomplete="new-password"
                                required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                onclick="togglePassword('password', this)"
+                                aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <small class="field-hint">
+                        Minimum 8 characters.
+                    </small>
+
+                    <div class="invalid-feedback">
+                        Password must contain at least 8 characters.
                     </div>
                 </div>
 
-                <!-- Confirm Password -->
+                <!-- CONFIRM PASSWORD -->
                 <div class="col-md-6">
-                    <label>Confirm Password</label>
+                    <label class="field-label" for="confirm_password">
+                        Confirm Password
+                    </label>
+
                     <div class="input-group">
                         <span class="input-group-text">
                             <i class="bi bi-shield-lock"></i>
                         </span>
+
                         <input type="password"
                                name="confirm_password"
+                               id="confirm_password"
                                class="form-control"
                                placeholder="Confirm password"
+                               minlength="8"
+                               maxlength="128"
+                               autocomplete="new-password"
                                required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                onclick="togglePassword('confirm_password', this)"
+                                aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <div class="invalid-feedback">
+                        Passwords do not match.
                     </div>
                 </div>
 
             </div>
 
-            <!-- Terms -->
-            <div class="form-check mt-3 mb-3">
+            <!-- TERMS -->
+            <div class="form-check mt-4 mb-3">
                 <input class="form-check-input"
                        type="checkbox"
+                       name="terms"
                        id="terms"
                        required>
 
                 <label class="form-check-label" for="terms">
-                    I agree to the <a href="#">Terms & Conditions</a>
+                    I agree to the
+                    <a href="#">Terms & Conditions</a>
                 </label>
+
+                <div class="invalid-feedback">
+                    You must accept the terms.
+                </div>
             </div>
 
-            <!-- Register Button -->
-            <button type="submit" class="btn register-btn w-100">
+            <!-- SUBMIT -->
+            <button type="submit"
+                    class="btn register-btn w-100"
+                    id="registerBtn">
+
                 <i class="bi bi-person-plus-fill me-2"></i>
                 Create Account
             </button>
 
         </form>
 
-        <!-- Login -->
+        <!-- LOGIN -->
         <div class="login-text">
             Already have an account?
             <a href="{% url 'login' %}">Login</a>
         </div>
 
-        <!-- Home -->
-        <div class="text-center">
+        <!-- HOME -->
+        <div class="home-wrapper">
             <a href="{% url 'home' %}" class="home-btn">
                 <i class="bi bi-house-door me-1"></i>
                 Back to Home
@@ -202,8 +645,496 @@
         </div>
 
     </div>
-
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("registerForm");
+
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirm_password");
+
+    const phone = document.getElementById("phone");
+    const otp = document.getElementById("otp");
+
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+    const registerBtn = document.getElementById("registerBtn");
+
+    const otpSection = document.getElementById("otpSection");
+    const otpStatus = document.getElementById("otpStatus");
+    const verifiedLabel = document.getElementById("verifiedLabel");
+
+    let phoneVerified = false;
+    let verifiedPhone = "";
+    let otpCountdown = null;
+
+    let sendingOtp = false;
+    let verifyingOtp = false;
+
+    const SEND_OTP_URL = "{% url 'send_otp' %}";
+    const VERIFY_OTP_URL = "{% url 'verify_otp' %}";
+
+    // CSRF TOKEN
+    function getCSRFToken() {
+        const csrfInput = document.querySelector(
+            '[name=csrfmiddlewaretoken]'
+        );
+
+        return csrfInput ? csrfInput.value : "";
+    }
+
+    // PASSWORD SHOW / HIDE
+    window.togglePassword = function (inputId, button) {
+
+        const input = document.getElementById(inputId);
+        const icon = button.querySelector("i");
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("bi-eye", "bi-eye-slash");
+            button.setAttribute("aria-label", "Hide password");
+        } else {
+            input.type = "password";
+            icon.classList.replace("bi-eye-slash", "bi-eye");
+            button.setAttribute("aria-label", "Show password");
+        }
+    };
+
+    // OTP STATUS
+    function showOtpStatus(message, type) {
+
+        otpStatus.textContent = message;
+        otpStatus.className = "otp-status";
+
+        if (type === "success") {
+            otpStatus.classList.add("otp-success");
+        } else if (type === "error") {
+            otpStatus.classList.add("otp-error");
+        }
+    }
+
+    // STOP COUNTDOWN
+    function stopCountdown() {
+
+        if (otpCountdown) {
+            clearInterval(otpCountdown);
+            otpCountdown = null;
+        }
+    }
+
+    // RESET OTP
+    function resetOtpVerification() {
+
+        phoneVerified = false;
+        verifiedPhone = "";
+
+        verifiedLabel.style.display = "none";
+
+        phone.readOnly = false;
+        phone.classList.remove("is-valid");
+
+        otpSection.hidden = true;
+        otp.value = "";
+        otp.disabled = true;
+
+        verifyOtpBtn.disabled = true;
+        verifyOtpBtn.innerHTML =
+            '<i class="bi bi-check-circle me-1"></i> Verify';
+
+        showOtpStatus("", "");
+
+        stopCountdown();
+
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.innerHTML =
+            '<i class="bi bi-send me-1"></i> Send OTP';
+    }
+
+    // HANDLE PHONE INPUT
+    phone.addEventListener("input", function () {
+
+        if (this.readOnly) {
+            return;
+        }
+
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+
+        if (this.value !== verifiedPhone) {
+
+            if (phoneVerified || !otpSection.hidden) {
+                resetOtpVerification();
+            }
+        }
+
+        if (this.value.length !== 10) {
+            this.classList.remove("is-valid");
+        }
+    });
+
+    // SEND OTP
+    sendOtpBtn.addEventListener("click", async function () {
+
+        if (sendingOtp) {
+            return;
+        }
+
+        const phoneNumber = phone.value.trim();
+
+        if (!/^[0-9]{10}$/.test(phoneNumber)) {
+
+            phone.classList.add("is-invalid");
+            phone.focus();
+
+            showOtpStatus(
+                "Please enter a valid 10-digit phone number.",
+                "error"
+            );
+
+            return;
+        }
+
+        phone.classList.remove("is-invalid");
+
+        sendingOtp = true;
+        sendOtpBtn.disabled = true;
+
+        sendOtpBtn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+
+        try {
+
+            const response = await fetch(SEND_OTP_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCSRFToken()
+                },
+                body: JSON.stringify({
+                    phone: phoneNumber
+                })
+            });
+
+            const data = await response.json().catch(() => ({
+                success: false,
+                message: "Server error. Please try again."
+            }));
+
+            if (!response.ok || data.success !== true) {
+                throw new Error(
+                    data.message || "Unable to send OTP."
+                );
+            }
+
+            // A new OTP invalidates previous verification.
+            phoneVerified = false;
+            verifiedPhone = "";
+
+            verifiedLabel.style.display = "none";
+            phone.classList.remove("is-valid");
+
+            otpSection.hidden = false;
+
+            otp.value = "";
+            otp.disabled = false;
+
+            verifyOtpBtn.disabled = false;
+            verifyOtpBtn.innerHTML =
+                '<i class="bi bi-check-circle me-1"></i> Verify';
+
+            showOtpStatus(
+                data.message || "OTP generated successfully. Check your Django terminal.",
+                "success"
+            );
+
+            otp.focus();
+
+            // RESEND COUNTDOWN
+            stopCountdown();
+
+            let seconds = 60;
+
+            sendOtpBtn.innerHTML = `Resend OTP (${seconds}s)`;
+
+            otpCountdown = setInterval(function () {
+
+                seconds--;
+
+                if (seconds <= 0) {
+
+                    stopCountdown();
+
+                    if (!phoneVerified) {
+                        sendOtpBtn.disabled = false;
+
+                        sendOtpBtn.innerHTML =
+                            '<i class="bi bi-arrow-clockwise me-1"></i> Resend OTP';
+                    }
+
+                } else {
+
+                    sendOtpBtn.innerHTML =
+                        `Resend OTP (${seconds}s)`;
+                }
+
+            }, 1000);
+
+        } catch (error) {
+
+            showOtpStatus(
+                error.message || "Something went wrong. Please try again.",
+                "error"
+            );
+
+            sendOtpBtn.disabled = false;
+
+            sendOtpBtn.innerHTML =
+                '<i class="bi bi-send me-1"></i> Send OTP';
+
+        } finally {
+
+            sendingOtp = false;
+        }
+    });
+
+    // VERIFY OTP
+    verifyOtpBtn.addEventListener("click", async function () {
+
+        if (verifyingOtp) {
+            return;
+        }
+
+        const phoneNumber = phone.value.trim();
+        const otpValue = otp.value.trim();
+
+        if (!/^[0-9]{10}$/.test(phoneNumber)) {
+
+            showOtpStatus(
+                "Please enter a valid phone number.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (!/^[0-9]{6}$/.test(otpValue)) {
+
+            showOtpStatus(
+                "Please enter a valid 6-digit OTP.",
+                "error"
+            );
+
+            otp.focus();
+            return;
+        }
+
+        verifyingOtp = true;
+        verifyOtpBtn.disabled = true;
+
+        verifyOtpBtn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-1"></span> Verifying...';
+
+        try {
+
+            const response = await fetch(VERIFY_OTP_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCSRFToken()
+                },
+                body: JSON.stringify({
+                    phone: phoneNumber,
+                    otp: otpValue
+                })
+            });
+
+            const data = await response.json().catch(() => ({
+                success: false,
+                message: "Server error. Please try again."
+            }));
+
+            if (!response.ok || data.success !== true) {
+
+                throw new Error(
+                    data.message || "Invalid OTP. Please try again."
+                );
+            }
+
+            // SUCCESSFUL VERIFICATION
+            phoneVerified = true;
+            verifiedPhone = phoneNumber;
+
+            verifiedLabel.style.display = "block";
+
+            showOtpStatus(
+                data.message || "Phone number verified successfully!",
+                "success"
+            );
+
+            otp.disabled = true;
+
+            verifyOtpBtn.disabled = true;
+            verifyOtpBtn.innerHTML =
+                '<i class="bi bi-check-circle-fill me-1"></i> Verified';
+
+            // Lock phone after successful verification.
+            phone.readOnly = true;
+            phone.classList.remove("is-invalid");
+            phone.classList.add("is-valid");
+
+            stopCountdown();
+
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.innerHTML =
+                '<i class="bi bi-check-circle-fill me-1"></i> Verified';
+
+        } catch (error) {
+
+            showOtpStatus(
+                error.message || "OTP verification failed.",
+                "error"
+            );
+
+            verifyOtpBtn.disabled = false;
+
+            verifyOtpBtn.innerHTML =
+                '<i class="bi bi-check-circle me-1"></i> Verify';
+
+        } finally {
+
+            verifyingOtp = false;
+        }
+    });
+
+    // OTP NUMBERS ONLY
+    otp.addEventListener("input", function () {
+
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6);
+    });
+
+    // PASSWORD MATCH VALIDATION
+    function validatePasswords() {
+
+        if (confirmPassword.value !== password.value) {
+
+            confirmPassword.setCustomValidity(
+                "Passwords do not match."
+            );
+
+        } else {
+
+            confirmPassword.setCustomValidity("");
+        }
+    }
+
+    password.addEventListener("input", validatePasswords);
+    confirmPassword.addEventListener("input", validatePasswords);
+
+    // FORM SUBMISSION
+    form.addEventListener("submit", function (event) {
+
+        validatePasswords();
+
+        // Prevent duplicate submission.
+        if (registerBtn.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        // PHONE VERIFICATION CHECK
+        if (
+            !phoneVerified ||
+            verifiedPhone !== phone.value.trim()
+        ) {
+
+            event.preventDefault();
+
+            showOtpStatus(
+                "Please verify your phone number before creating your account.",
+                "error"
+            );
+
+            phone.focus();
+            return;
+        }
+
+        // FORM VALIDATION
+        if (!form.checkValidity()) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const firstInvalid = form.querySelector(":invalid");
+
+            if (firstInvalid) {
+                firstInvalid.focus();
+            }
+
+            form.classList.add("was-validated");
+
+            return;
+        }
+
+        // Disable submit button after valid submission.
+        registerBtn.disabled = true;
+
+        registerBtn.innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span> Creating Account...';
+    });
+
+    // LIVE FIELD VALIDATION
+    form.querySelectorAll("input").forEach(function (input) {
+
+        input.addEventListener("input", function () {
+
+            if (input === password || input === confirmPassword) {
+                validatePasswords();
+            }
+
+            if (input === otp) {
+                return;
+            }
+
+            if (input.checkValidity()) {
+
+                input.classList.remove("is-invalid");
+                input.classList.add("is-valid");
+
+            } else {
+
+                input.classList.remove("is-valid");
+
+                if (form.classList.contains("was-validated")) {
+                    input.classList.add("is-invalid");
+                }
+            }
+        });
+
+        input.addEventListener("change", function () {
+
+            if (input === otp) {
+                return;
+            }
+
+            if (input.checkValidity()) {
+
+                input.classList.remove("is-invalid");
+                input.classList.add("is-valid");
+
+            } else {
+
+                input.classList.remove("is-valid");
+
+                if (form.classList.contains("was-validated")) {
+                    input.classList.add("is-invalid");
+                }
+            }
+        });
+    });
+
+});
+</script>
 
 </body>
 </html>

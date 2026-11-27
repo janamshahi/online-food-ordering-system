@@ -1,16 +1,13 @@
-from datetime import timedelta
-
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 
 from accounts.models import Customer
-
 from .models import Notification
 
 
 # ============================================================
 # NOTIFICATION LIST
+# SHOW ALL NOTIFICATIONS
 # ============================================================
 
 @login_required(login_url="login")
@@ -24,16 +21,13 @@ def notification_list(request):
     )
 
     # --------------------------------------------------------
-    # Only show notifications from the last 24 hours
+    # Get ALL customer notifications
     # --------------------------------------------------------
-
-    one_day_ago = timezone.now() - timedelta(days=1)
 
     notifications = (
         Notification.objects
         .filter(
-            customer=customer,
-            created_at__gte=one_day_ago
+            customer=customer
         )
         .select_related(
             "order"
@@ -44,7 +38,7 @@ def notification_list(request):
     )
 
     # --------------------------------------------------------
-    # Count unread notifications
+    # Count ALL unread notifications
     # --------------------------------------------------------
 
     unread_notifications = notifications.filter(
@@ -84,10 +78,7 @@ def mark_notification_read(
         role="customer"
     )
 
-    # --------------------------------------------------------
     # Get notification belonging to this customer
-    # --------------------------------------------------------
-
     notification = get_object_or_404(
         Notification,
         id=notification_id,
@@ -95,7 +86,7 @@ def mark_notification_read(
     )
 
     # --------------------------------------------------------
-    # Mark as read
+    # Mark notification as read
     # --------------------------------------------------------
 
     if not notification.is_read:
@@ -106,17 +97,13 @@ def mark_notification_read(
             update_fields=["is_read"]
         )
 
-    # --------------------------------------------------------
-    # Return to notification list
-    # --------------------------------------------------------
-
     return redirect(
         "notification_list"
     )
 
 
 # ============================================================
-# MARK ALL RECENT NOTIFICATIONS AS READ
+# MARK ALL NOTIFICATIONS AS READ
 # ============================================================
 
 @login_required(login_url="login")
@@ -130,22 +117,15 @@ def mark_all_notifications_read(request):
     )
 
     # --------------------------------------------------------
-    # Only mark notifications from the last 24 hours
+    # Mark ALL unread notifications as read
     # --------------------------------------------------------
-
-    one_day_ago = timezone.now() - timedelta(days=1)
 
     Notification.objects.filter(
         customer=customer,
-        is_read=False,
-        created_at__gte=one_day_ago
+        is_read=False
     ).update(
         is_read=True
     )
-
-    # --------------------------------------------------------
-    # Return to notification list
-    # --------------------------------------------------------
 
     return redirect(
         "notification_list"

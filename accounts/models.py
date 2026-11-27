@@ -1,3 +1,4 @@
+
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -19,6 +20,11 @@ class Customer(models.Model):
 
     phone = models.CharField(
         max_length=15
+    )
+
+    # OTP phone verification status
+    phone_verified = models.BooleanField(
+        default=False
     )
 
     address = models.TextField()

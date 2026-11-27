@@ -1,32 +1,37 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>
-        {% block title %}
-            Hungry Restaurant
-        {% endblock %}
-    </title>
-    <!--  BOOTSTRAP -->
+    <title>{% block title %}Hungry Restaurant{% endblock %}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-
     <style>
+        /* =========================================
+           GLOBAL RESET
+        ========================================= */
+        :root {
+            --primary: #ccde0a;
+            --primary-dark: #77751d;
+            --primary-light: #d9d75f;
+            --body-bg: #f7f7f2;
+            --text-color: #333333;
+            --footer-bg: #171717;
 
-        /* =====================================================
-           GLOBAL
-        ====================================================== */
+            /* Consistent responsive page padding */
+            --page-padding: 24px;
+        }
 
         * {
             margin: 0;
@@ -36,42 +41,78 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 70px;
+            scroll-padding-top: 85px;
+            width: 100%;
+            max-width: 100%;
         }
 
         body {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
             font-family: "Poppins", sans-serif;
-            background: #f7f7f2;
-            color: #333333;
-            overflow-x: hidden;
+            background: var(--body-bg);
+            color: var(--text-color);
+            overflow-x: clip;
         }
 
         a {
             text-decoration: none;
         }
 
-        img {
+        img,
+        video,
+        iframe {
             max-width: 100%;
+        }
+
+        img {
             display: block;
         }
 
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            padding-left: 15px;
-            padding-right: 15px;
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
         }
 
+        /* =========================================
+           RESPONSIVE CONTAINER / PAGE PADDING
+        ========================================= */
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: var(--page-padding);
+            padding-right: var(--page-padding);
+        }
 
-        /* =====================================================
+        .container-fluid {
+            padding-left: var(--page-padding);
+            padding-right: var(--page-padding);
+        }
+
+        /* Bootstrap nested rows should remain aligned */
+        .container > .row,
+        .container-fluid > .row {
+            max-width: 100%;
+        }
+
+        /* =========================================
            NAVBAR
-        ====================================================== */
-
+        ========================================= */
         .navbar {
-            background: #ccde0a;
-            padding: 7px 0;
+            background: var(--primary);
+            padding: 8px 0;
             box-shadow: 0 3px 15px rgba(0, 0, 0, 0.10);
             z-index: 9999;
+        }
+
+        .navbar > .container {
+            display: flex;
+            flex-wrap: wrap;
         }
 
         .navbar-brand {
@@ -82,6 +123,7 @@
             font-size: 19px;
             font-weight: 800;
             white-space: nowrap;
+            margin-right: 12px;
         }
 
         .navbar-brand:hover {
@@ -89,22 +131,21 @@
         }
 
         .brand-logo {
-            width: 50px;
+            width: 45px;
             height: 45px;
             object-fit: cover;
             border-radius: 50%;
             border: 2px solid #ffffff;
+            flex-shrink: 0;
         }
 
         .brand-highlight {
             color: #77751d;
         }
 
-
-        /* =====================================================
-           NAVIGATION
-        ====================================================== */
-
+        /* =========================================
+           NAVIGATION LINKS
+        ========================================= */
         .navbar-nav {
             align-items: center;
         }
@@ -115,20 +156,21 @@
 
         .navbar-nav .nav-link {
             color: #222222 !important;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
-            padding: 7px 10px !important;
+            padding: 8px 10px !important;
             border-radius: 7px;
-            transition: all 0.25s ease;
+            transition: background 0.25s ease, color 0.25s ease;
+            white-space: nowrap;
         }
 
         .navbar-nav .nav-link:hover {
-            background: rgba(255, 255, 255, 0.35);
-            color: #7b781e !important;
+            background: rgba(255, 255, 255, 0.40);
+            color: var(--primary-dark) !important;
         }
 
         .navbar-nav .nav-link.active {
-            background: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.50);
             color: #5f5d16 !important;
         }
 
@@ -137,46 +179,49 @@
             box-shadow: none !important;
         }
 
+        .navbar-toggler:focus {
+            box-shadow: none;
+        }
 
-        /* =====================================================
+        /* =========================================
            NAV ACTIONS
-        ====================================================== */
-
+        ========================================= */
         .nav-actions {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             margin-left: 8px;
+            flex-shrink: 0;
         }
 
         .icon-btn {
             position: relative;
-            width: 36px;
-            height: 36px;
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.40);
             color: #222222;
             transition: all 0.25s ease;
         }
 
         .icon-btn:hover {
             background: #ffffff;
-            color: #77751d;
+            color: var(--primary-dark);
             transform: translateY(-2px);
         }
 
         .icon-btn i {
-            font-size: 20px;
+            font-size: 19px;
         }
 
-
-        /* =====================================================
-           NOTIFICATION / CART COUNT
-        ====================================================== */
-
+        /* =========================================
+           NOTIFICATION AND CART COUNTS
+        ========================================= */
         .notification-count,
         .cart-count {
             position: absolute;
@@ -195,73 +240,75 @@
             justify-content: center;
         }
 
-
-        /* =====================================================
-           PROFILE
-        ====================================================== */
-
+        /* =========================================
+           PROFILE BUTTON
+        ========================================= */
         .profile-btn {
+            max-width: 200px;
             border: none;
-            background: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.40);
             color: #222222;
             border-radius: 22px;
-            padding: 6px 10px;
+            padding: 7px 11px;
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 600;
             transition: all 0.25s ease;
         }
 
-        .profile-btn:hover {
+        .profile-btn:hover,
+        .profile-btn:focus {
             background: #ffffff;
             color: #666415;
         }
 
         .profile-btn i {
             font-size: 17px;
+            flex-shrink: 0;
         }
 
+        .profile-btn::after {
+            flex-shrink: 0;
+        }
 
-        /* =====================================================
+        /* =========================================
            DROPDOWN
-        ====================================================== */
-
+        ========================================= */
         .dropdown-menu {
             border: none;
             border-radius: 10px;
-            padding: 6px;
-            min-width: 185px;
+            padding: 7px;
+            min-width: 190px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
         }
 
         .dropdown-item {
-            padding: 8px 10px;
+            padding: 9px 10px;
             border-radius: 7px;
             font-size: 12px;
             font-weight: 500;
         }
 
         .dropdown-item:hover {
-            background: #c7ca7a;
-            color: #77751d;
+            background: #f0f0cf;
+            color: var(--primary-dark);
         }
 
-
-        /* =====================================================
-           LOGIN / REGISTER
-        ====================================================== */
-
+        /* =========================================
+           LOGIN AND REGISTER BUTTONS
+        ========================================= */
         .login-btn,
         .register-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 7px 13px;
+            padding: 8px 13px;
             border-radius: 7px;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 700;
+            white-space: nowrap;
             transition: all 0.25s ease;
         }
 
@@ -271,13 +318,13 @@
         }
 
         .login-btn:hover {
-            background: #77751d;
+            background: var(--primary-dark);
             color: #ffffff;
             transform: translateY(-2px);
         }
 
         .register-btn {
-            background: #77751d;
+            background: var(--primary-dark);
             color: #ffffff;
         }
 
@@ -287,24 +334,51 @@
             transform: translateY(-2px);
         }
 
-
-        /* =====================================================
+        /* =========================================
            MAIN CONTENT
-        ====================================================== */
-
+        ========================================= */
         main {
+            width: 100%;
+            min-width: 0;
             min-height: calc(100vh - 100px);
+            padding-top: 76px;
+            overflow-wrap: break-word;
         }
 
+        main > * {
+            max-width: 100%;
+        }
 
-        /* =====================================================
+        main .table-responsive {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        /* =========================================
+           DJANGO MESSAGES
+        ========================================= */
+        .messages-container {
+            position: fixed;
+            top: 88px;
+            right: max(var(--page-padding), calc((100vw - 1240px) / 2));
+            z-index: 10000;
+            width: min(400px, calc(100% - 2 * var(--page-padding)));
+        }
+
+        .messages-container .alert {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        /* =========================================
            FOOTER
-        ====================================================== */
-
+        ========================================= */
         .footer {
-            background: #171717;
+            background: var(--footer-bg);
             color: #ffffff;
             padding: 42px 0 18px !important;
+            width: 100%;
         }
 
         .footer .row {
@@ -319,27 +393,31 @@
             color: #ffffff;
             font-size: 18px;
             font-weight: 800;
-            margin-bottom: 10px !important;
+            margin-bottom: 10px;
+        }
+
+        .footer-brand:hover {
+            color: var(--primary-light);
         }
 
         .footer-brand i {
-            color: #d9d75f;
+            color: var(--primary-light);
             font-size: 22px;
         }
 
         .footer p {
             color: #aaaaaa;
             font-size: 11px;
-            line-height: 1.65;
+            line-height: 1.8;
             max-width: 360px;
-            margin-bottom: 8px !important;
+            margin-bottom: 8px;
         }
 
         .footer h5 {
             color: #ffffff;
             font-size: 13px;
             font-weight: 700;
-            margin-bottom: 11px !important;
+            margin-bottom: 13px;
         }
 
         .footer ul {
@@ -349,7 +427,7 @@
         }
 
         .footer ul li {
-            margin-bottom: 5px !important;
+            margin-bottom: 7px;
         }
 
         .footer ul li a {
@@ -359,25 +437,23 @@
         }
 
         .footer ul li a:hover {
-            color: #d9d75f;
+            color: var(--primary-light);
             padding-left: 3px;
         }
 
-
-        /* =====================================================
+        /* =========================================
            SOCIAL LINKS
-        ====================================================== */
-
+        ========================================= */
         .social-links {
             display: flex;
             align-items: center;
-            gap: 6px;
-            margin-top: 12px !important;
+            gap: 8px;
+            margin-top: 14px;
         }
 
         .social-links a {
-            width: 33px;
-            height: 33px;
+            width: 34px;
+            height: 34px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -393,24 +469,24 @@
             transform: translateY(-3px);
         }
 
-
-        /* =====================================================
+        /* =========================================
            FOOTER CONTACT
-        ====================================================== */
-
+        ========================================= */
         .contact-item {
             display: flex;
             align-items: flex-start;
-            gap: 8px;
-            margin-bottom: 8px !important;
+            gap: 9px;
+            margin-bottom: 10px;
             color: #aaaaaa;
             font-size: 11px;
+            overflow-wrap: anywhere;
         }
 
         .contact-item i {
-            color: #d9d75f;
+            color: var(--primary-light);
             font-size: 14px;
-            margin-top: 1px;
+            margin-top: 2px;
+            flex-shrink: 0;
         }
 
         .contact-item a {
@@ -418,17 +494,16 @@
         }
 
         .contact-item a:hover {
-            color: #d9d75f;
+            color: var(--primary-light);
         }
 
-
-        /* =====================================================
+        /* =========================================
            FOOTER BOTTOM
-        ====================================================== */
-
+        ========================================= */
         .footer hr {
             border-color: #333333;
-            margin: 20px 0 13px !important;
+            margin: 24px 0 15px;
+            opacity: 1;
         }
 
         .footer-bottom {
@@ -440,22 +515,53 @@
             font-size: 10px;
         }
 
+        /* =========================================
+           RESPONSIVE: SMALL DESKTOP / TABLET
+        ========================================= */
+        @media (max-width: 1199.98px) {
+            :root {
+                --page-padding: 22px;
+            }
 
-        /* =====================================================
-           RESPONSIVE NAVBAR
-        ====================================================== */
+            .navbar-brand {
+                font-size: 17px;
+                gap: 6px;
+            }
 
+            .navbar-nav .nav-link {
+                font-size: 12px;
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+
+            .nav-actions {
+                gap: 6px;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE NAVBAR COLLAPSE
+        ========================================= */
         @media (max-width: 991.98px) {
+            :root {
+                --page-padding: 20px;
+            }
+
+            .navbar {
+                padding: 7px 0;
+            }
 
             .navbar-collapse {
-                margin-top: 8px;
+                flex-basis: 100%;
+                margin-top: 10px;
                 padding: 10px 0 12px;
-                border-top: 1px solid rgba(0,0,0,0.08);
+                border-top: 1px solid rgba(0, 0, 0, 0.10);
             }
 
             .navbar-nav {
                 width: 100%;
                 align-items: stretch;
+                margin: 0 !important;
             }
 
             .navbar-nav .nav-item {
@@ -465,28 +571,41 @@
             .navbar-nav .nav-link {
                 width: 100%;
                 text-align: center;
-                padding: 9px 12px !important;
+                padding: 10px 12px !important;
+                font-size: 13px;
             }
 
             .nav-actions {
                 width: 100%;
                 justify-content: center;
                 flex-wrap: wrap;
-                gap: 8px;
-                margin: 8px 0 0;
+                gap: 10px;
+                margin: 12px 0 0;
             }
 
+            .profile-btn {
+                max-width: 240px;
+            }
+
+            main {
+                padding-top: 70px;
+            }
+
+            .messages-container {
+                top: 80px;
+            }
         }
 
-
-        /* =====================================================
-           RESPONSIVE
-        ====================================================== */
-
+        /* =========================================
+           RESPONSIVE: MOBILE
+        ========================================= */
         @media (max-width: 767.98px) {
+            :root {
+                --page-padding: 16px;
+            }
 
             html {
-                scroll-padding-top: 62px;
+                scroll-padding-top: 72px;
             }
 
             body {
@@ -500,11 +619,12 @@
             .navbar-brand {
                 font-size: 15px;
                 gap: 6px;
+                margin-right: 8px;
             }
 
             .brand-logo {
-                width: 37px;
-                height: 37px;
+                width: 38px;
+                height: 38px;
             }
 
             .navbar-toggler {
@@ -521,11 +641,17 @@
                 height: 19px;
             }
 
+            main {
+                padding-top: 64px;
+            }
+
             .footer {
-                padding: 35px 0 18px !important;
+                padding: 34px 0 18px !important;
             }
 
             .footer .row {
+                --bs-gutter-x: 1rem;
+                --bs-gutter-y: 1.5rem;
                 text-align: center;
             }
 
@@ -541,737 +667,468 @@
 
             .contact-item {
                 justify-content: center;
+                text-align: left;
             }
 
             .footer-bottom {
                 text-align: center;
                 flex-direction: column;
+                gap: 8px;
             }
 
+            .messages-container {
+                right: var(--page-padding);
+                width: calc(100% - 2 * var(--page-padding));
+            }
         }
 
-
+        /* =========================================
+           RESPONSIVE: SMALL MOBILE
+        ========================================= */
         @media (max-width: 575.98px) {
-
-            .container {
-                padding-left: 12px;
-                padding-right: 12px;
+            :root {
+                --page-padding: 12px;
             }
 
-        }
-
-
-        @media (max-width: 399.98px) {
-
-            .navbar-brand span {
+            .navbar-brand {
                 font-size: 14px;
             }
 
+            .brand-logo {
+                width: 35px;
+                height: 35px;
+            }
+
+            .navbar-toggler {
+                width: 36px;
+                height: 36px;
+                padding: 4px;
+            }
+
+            .login-btn,
+            .register-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .footer {
+                padding-top: 30px !important;
+            }
+
+            .footer .row {
+                --bs-gutter-x: 0.75rem;
+            }
+
+            .footer-bottom {
+                font-size: 9px;
+            }
         }
 
+        /* =========================================
+           EXTRA SMALL DEVICES
+        ========================================= */
+        @media (max-width: 359.98px) {
+            :root {
+                --page-padding: 10px;
+            }
 
-        /* =====================================================
-           EXTRA PAGE SUPPORT
-        ====================================================== */
+            .navbar-brand {
+                font-size: 12px;
+                gap: 5px;
+            }
 
-        .messages-container {
-            position: fixed;
-            top: 85px;
-            right: 20px;
-            z-index: 10000;
-            width: min(400px, calc(100% - 40px));
+            .brand-logo {
+                width: 32px;
+                height: 32px;
+            }
+
+            .navbar-toggler {
+                width: 34px;
+                height: 34px;
+            }
         }
 
+        /* =========================================
+           ACCESSIBILITY
+        ========================================= */
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid #5f5d16;
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
     </style>
 
-    {% block extra_css %}
-    {% endblock %}
-
+    {% block extra_css %}{% endblock %}
 </head>
-
 
 <body>
 
-
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
-
-<nav class="navbar navbar-expand-lg navbar-light fixed-top">
-
-    <div class="container">
-
-
-        <!-- LOGO -->
-
-        <a
-            class="navbar-brand"
-            href="{% url 'home' %}"
-        >
-
-            <img
-                src="{% static 'images/logo.png' %}"
-                height="42"
-                width="42"
-                alt="Hungry Restaurant Logo"
-                class="brand-logo"
-            >
-
-            <span>
-                Hungry
-                <span class="brand-highlight">
-                    Restaurant
-                </span>
-            </span>
-
-        </a>
-
-
-        <!-- MOBILE TOGGLE -->
-
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-
-            <span class="navbar-toggler-icon"></span>
-
-        </button>
-
-
-        <!-- NAVBAR CONTENT -->
-
-        <div
-            class="collapse navbar-collapse"
-            id="mainNavbar"
-        >
-
-
-            <!-- CENTER NAVIGATION -->
-
-            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                        href="{% url 'home' %}"
-                    >
-                        Home
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'home' %}#categories"
-                    >
-                        Categories
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'customer_menu' %}"
-                    >
-                        Menu
-                    </a>
-
-                </li>
-
-
-<li class="nav-item">
-    <a 
-        class="nav-link" 
-        href="{% url 'reviews_page' %}"
-    >
-        Reviews
-    </a>
-
-</li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'home' %}#contact"
-                    >
-                        Contact
-                    </a>
-
-                </li>
-
-
-                <li class="nav-item">
-
-                    <a
-                        class="nav-link"
-                        href="{% url 'about_restaurant' %}"
-                    >
-                        About
-                    </a>
-
-                </li>
-
-            </ul>
-
-
-            <!-- RIGHT SIDE ACTIONS -->
-
-            <div class="nav-actions">
-
-
-                {% if request.user.is_authenticated %}
-
-
-                    <!-- NOTIFICATION -->
-
-                    <a
-                        href="{% url 'notification_list' %}"
-                        class="icon-btn notification-btn"
-                        title="Notifications"
-                    >
-
-                        <i class="bi bi-bell-fill"></i>
-
-
-                        {% if unread_notifications > 0 %}
-
-                            <span class="notification-count">
-                                {{ unread_notifications }}
-                            </span>
-
-                        {% endif %}
-
-                    </a>
-
-
-                    <!-- CART -->
-
-                    <a
-                        href="{% url 'cart' %}"
-                        class="icon-btn cart-btn"
-                        title="My Cart"
-                    >
-
-                        <i class="bi bi-cart3"></i>
-
-                        {% if cart_count > 0 %}
-
-                            <span class="cart-count">
-                                {{ cart_count }}
-                            </span>
-
-                        {% endif %}
-
-                    </a>
-
-
-                    <!-- PROFILE -->
-
-                    <div class="dropdown">
-
-                        <button
-                            class="profile-btn dropdown-toggle"
-                            type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                        >
-
-                            <i class="bi bi-person-circle"></i>
-
-                            {{ request.user.first_name|default:request.user.username }}
-
-                        </button>
-
-
-                        <ul class="dropdown-menu dropdown-menu-end">
-
-
-                            <!-- PROFILE -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'profile' %}"
-                                >
-
-                                    <i class="bi bi-person me-2"></i>
-
-                                    My Profile
-
-                                </a>
-
-                            </li>
-
-
-                            <!-- MY ORDERS -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item"
-                                    href="{% url 'my_orders' %}"
-                                >
-
-                                    <i class="bi bi-bag me-2"></i>
-
-                                    My Orders
-
-                                </a>
-
-                            </li>
-
-
-                            <li>
-
-                                <hr class="dropdown-divider">
-
-                            </li>
-
-
-                            <!-- LOGOUT -->
-
-                            <li>
-
-                                <a
-                                    class="dropdown-item text-danger"
-                                    href="{% url 'logout' %}"
-                                >
-
-                                    <i class="bi bi-box-arrow-right me-2"></i>
-
-                                    Logout
-
-                                </a>
-
-                            </li>
-
-
-                        </ul>
-
-                    </div>
-
-
-                {% else %}
-
-
-                    <!-- LOGIN -->
-
-                    <a
-                        href="{% url 'login' %}"
-                        class="login-btn"
-                    >
-                        Login
-                    </a>
-
-
-                    <!-- REGISTER -->
-
-                    <a
-                        href="{% url 'register' %}"
-                        class="register-btn"
-                    >
-                        Register
-                    </a>
-
-
-                {% endif %}
-
-
-            </div>
-
-        </div>
-
-    </div>
-
-</nav>
-
-
-<!-- =====================================================
-     DJANGO MESSAGES
-===================================================== -->
-
-{% if messages %}
-
-    <div class="messages-container">
-
-        {% for message in messages %}
-
-            <div
-                class="alert alert-success alert-dismissible fade show shadow-sm"
-                role="alert"
-            >
-
-                <i class="bi bi-check-circle-fill me-2"></i>
-
-                {{ message }}
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                ></button>
-
-            </div>
-
-        {% endfor %}
-
-    </div>
-
-{% endif %}
-
-
-<!-- =====================================================
-     MAIN CONTENT
-===================================================== -->
-
-<main>
-
-    {% block content %}
-    {% endblock %}
-
-</main>
-
-
-<!-- =====================================================
-     FOOTER
-===================================================== -->
-
-<footer class="footer">
-
-    <div class="container">
-
-        <div class="row g-5">
-
-
-            <!-- ABOUT -->
-
-            <div class="col-lg-4">
-
-                <a
-                    href="{% url 'home' %}"
-                    class="footer-brand"
+    <!-- =========================================
+         NAVBAR
+    ========================================= -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+
+            <!-- Logo -->
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img
+                    src="{% static 'images/logo.png' %}"
+                    alt="Hungry Restaurant Logo"
+                    class="brand-logo"
                 >
-                    Hungry Restaurant
-                </a>
+                <span>
+                    Hungry
+                    <span class="brand-highlight">Restaurant</span>
+                </span>
+            </a>
 
+            <!-- Mobile Toggle -->
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <p>
-                    Delicious food, fresh ingredients
-                    and fast delivery. Order your favorite
-                    foods anytime, anywhere.
-                </p>
+            <!-- Navbar Content -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
 
+                <!-- Center Navigation -->
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
 
-                <!-- SOCIAL -->
-
-                <div class="social-links">
-
-
-                    <a
-                        href="https://www.facebook.com/janam.shahi.2025"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Facebook"
-                    >
-                        <i class="bi bi-facebook"></i>
-                    </a>
-
-
-                    <a
-                        href="https://www.instagram.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Instagram"
-                    >
-                        <i class="bi bi-instagram"></i>
-                    </a>
-
-
-                    <a
-                        href="https://youtube.com/@janamshahi2003?si=DAxaQggg6jf_dmh"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="YouTube"
-                    >
-                        <i class="bi bi-youtube"></i>
-                    </a>
-
-
-                    <a
-                        href="https://x.com/home"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="X"
-                    >
-                        <i class="bi bi-twitter-x"></i>
-                    </a>
-
-
-                </div>
-
-            </div>
-
-
-            <!-- QUICK LINKS -->
-
-            <div class="col-lg-2 col-md-4">
-
-                <h5>
-                    Quick Links
-                </h5>
-
-
-                <ul>
-
-
-                    <li>
-
-                        <a href="{% url 'home' %}">
-                            Home
-                        </a>
-
+                    <li class="nav-item">
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                            href="{% url 'home' %}"
+                        >Home</a>
                     </li>
 
-
-                    <li>
-
-                        <a href="{% url 'home' %}#categories">
-                            Categories
-                        </a>
-
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="{% url 'home' %}#categories"
+                        >Categories</a>
                     </li>
 
-
-                    <li>
-
-                        <a href="{% url 'home' %}#foods">
-                            Menu
-                        </a>
-
+                    <li class="nav-item">
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'customer_menu' %}active{% endif %}"
+                            href="{% url 'customer_menu' %}"
+                        >Menu</a>
                     </li>
 
-
-                    <li>
-
-                        <a href="{% url 'home' %}#reviews">
-                            Reviews
-                        </a>
-
+                    <li class="nav-item">
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'reviews_page' %}active{% endif %}"
+                            href="{% url 'reviews_page' %}"
+                        >Reviews</a>
                     </li>
 
-
-                    <li>
-
-                        <a href="{% url 'home' %}#contact">
-                            Contact
-                        </a>
-
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
+                            href="{% url 'home' %}#contact"
+                        >Contact</a>
                     </li>
 
+                    <li class="nav-item">
+                        <a
+                            class="nav-link {% if request.resolver_match.url_name == 'about_restaurant' %}active{% endif %}"
+                            href="{% url 'about_restaurant' %}"
+                        >About</a>
+                    </li>
 
                 </ul>
 
-            </div>
-
-
-            <!-- CUSTOMER -->
-
-            <div class="col-lg-2 col-md-4">
-
-                <h5>
-                    Customer
-                </h5>
-
-
-                <ul>
-
+                <!-- Right Side Actions -->
+                <div class="nav-actions">
 
                     {% if request.user.is_authenticated %}
 
+                        <!-- Notifications -->
+                        <a
+                            href="{% url 'notification_list' %}"
+                            class="icon-btn"
+                            title="Notifications"
+                            aria-label="Notifications"
+                        >
+                            <i class="bi bi-bell-fill"></i>
 
-                        <li>
+                            {% if unread_notifications > 0 %}
+                                <span class="notification-count">
+                                    {{ unread_notifications }}
+                                </span>
+                            {% endif %}
+                        </a>
 
-                            <a href="{% url 'profile' %}">
-                                My Profile
-                            </a>
+                        <!-- Cart -->
+                        <a
+                            href="{% url 'cart' %}"
+                            class="icon-btn"
+                            title="My Cart"
+                            aria-label="My Cart"
+                        >
+                            <i class="bi bi-cart3"></i>
 
-                        </li>
+                            {% if cart_count > 0 %}
+                                <span class="cart-count">
+                                    {{ cart_count }}
+                                </span>
+                            {% endif %}
+                        </a>
 
+                        <!-- Profile Dropdown -->
+                        <div class="dropdown">
+                            <button
+                                class="profile-btn dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                            >
+                                <i class="bi bi-person-circle"></i>
+                                <span>
+                                    {{ request.user.first_name|default:request.user.username }}
+                                </span>
+                            </button>
 
-                        <li>
+                            <ul class="dropdown-menu dropdown-menu-end">
 
-                            <a href="{% url 'my_orders' %}">
-                                My Orders
-                            </a>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'profile' %}">
+                                        <i class="bi bi-person me-2"></i>
+                                        My Profile
+                                    </a>
+                                </li>
 
-                        </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'my_orders' %}">
+                                        <i class="bi bi-bag me-2"></i>
+                                        My Orders
+                                    </a>
+                                </li>
 
+                                <li><hr class="dropdown-divider"></li>
 
-                        <li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                        <i class="bi bi-box-arrow-right me-2"></i>
+                                        Logout
+                                    </a>
+                                </li>
 
-                            <a href="{% url 'cart' %}">
-                                Cart
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'notification_list' %}">
-                                Notifications
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'logout' %}">
-                                Logout
-                            </a>
-
-                        </li>
-
+                            </ul>
+                        </div>
 
                     {% else %}
 
+                        <!-- Login -->
+                        <a href="{% url 'login' %}" class="login-btn">
+                            Login
+                        </a>
 
-                        <li>
-
-                            <a href="{% url 'login' %}">
-                                Login
-                            </a>
-
-                        </li>
-
-
-                        <li>
-
-                            <a href="{% url 'register' %}">
-                                Register
-                            </a>
-
-                        </li>
-
+                        <!-- Register -->
+                        <a href="{% url 'register' %}" class="register-btn">
+                            Register
+                        </a>
 
                     {% endif %}
 
+                </div>
+            </div>
+        </div>
+    </nav>
 
-                </ul>
+    <!-- =========================================
+         DJANGO MESSAGES
+    ========================================= -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div
+                    class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}success{% endif %} alert-dismissible fade show shadow-sm"
+                    role="alert"
+                >
+                    {% if message.tags == 'error' %}
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    {% else %}
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                    {% endif %}
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"
+                    ></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================= -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- =========================================
+         FOOTER
+    ========================================= -->
+    <footer class="footer">
+        <div class="container">
+
+            <div class="row g-4">
+
+                <!-- About -->
+                <div class="col-lg-4 col-md-6">
+                    <a href="{% url 'home' %}" class="footer-brand">
+                        Hungry Restaurant
+                    </a>
+
+                    <p>
+                        Delicious food, fresh ingredients and fast delivery.
+                        Order your favorite foods anytime, anywhere.
+                    </p>
+
+                    <!-- Social Links -->
+                    <div class="social-links">
+
+                        <a
+                            href="https://www.facebook.com/janam.shahi.2025"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Facebook"
+                        >
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a
+                            href="https://www.instagram.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram"
+                        >
+                            <i class="bi bi-instagram"></i>
+                        </a>
+
+                        <a
+                            href="https://youtube.com/@janamshahi2003"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="YouTube"
+                        >
+                            <i class="bi bi-youtube"></i>
+                        </a>
+
+                        <a
+                            href="https://x.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="X"
+                        >
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h5>Quick Links</h5>
+
+                    <ul>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'home' %}#categories">Categories</a></li>
+                        <li><a href="{% url 'customer_menu' %}">Menu</a></li>
+                        <li><a href="{% url 'reviews_page' %}">Reviews</a></li>
+                        <li><a href="{% url 'home' %}#contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer -->
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h5>Customer</h5>
+
+                    <ul>
+                        {% if request.user.is_authenticated %}
+
+                            <li><a href="{% url 'profile' %}">My Profile</a></li>
+                            <li><a href="{% url 'my_orders' %}">My Orders</a></li>
+                            <li><a href="{% url 'cart' %}">Cart</a></li>
+                            <li><a href="{% url 'notification_list' %}">Notifications</a></li>
+                            <li><a href="{% url 'logout' %}">Logout</a></li>
+
+                        {% else %}
+
+                            <li><a href="{% url 'login' %}">Login</a></li>
+                            <li><a href="{% url 'register' %}">Register</a></li>
+
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div class="col-lg-4 col-md-6">
+                    <h5>Contact Us</h5>
+
+                    <div class="contact-item">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>Dhangadhi, Kailali, Nepal</span>
+                    </div>
+
+                    <div class="contact-item">
+                        <i class="bi bi-telephone"></i>
+                        <span>
+                            <a href="tel:+9779748864646">+977 9748864646</a>
+                        </span>
+                    </div>
+
+                    <div class="contact-item">
+                        <i class="bi bi-envelope"></i>
+                        <span>
+                            <a href="mailto:hungryrestaurant@gmail.com">
+                                hungryrestaurant@gmail.com
+                            </a>
+                        </span>
+                    </div>
+                </div>
 
             </div>
 
+            <hr>
 
-            <!-- CONTACT -->
-
-            <div class="col-lg-4 col-md-4">
-
-                <h5>
-                    Contact Us
-                </h5>
-
-
-                <div class="contact-item">
-
-                    <i class="bi bi-geo-alt"></i>
-
-                    <span>
-                        Dhangadhi, Kailali
-                    </span>
-
-                </div>
-
-
-                <div class="contact-item">
-
-                    <i class="bi bi-telephone"></i>
-
-                    <span>
-
-                        <a href="tel:+9779748864646">
-                            +977 9748864646
-                        </a>
-
-                    </span>
-
-                </div>
-
-
-                <div class="contact-item">
-
-                    <i class="bi bi-envelope"></i>
-
-                    <span>
-
-                        <a href="mailto:hungryrestaurant@gmail.com">
-                            hungryrestaurant@gmail.com
-                        </a>
-
-                    </span>
-
-                </div>
-
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <span>© 2026 Hungry Restaurant. All Rights Reserved.</span>
+                <span>Made with ❤️ by Janam Shahi</span>
             </div>
 
-
         </div>
+    </footer>
 
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-        <hr>
-
-
-        <!-- FOOTER BOTTOM -->
-
-        <div class="footer-bottom">
-
-            <span>
-                © 2026 Hungry Restaurant.
-                All Rights Reserved.
-            </span>
-
-
-            <span>
-                Made with ❤️ Janam Shahi
-            </span>
-
-        </div>
-
-    </div>
-
-</footer>
-
-
-<!-- =====================================================
-     BOOTSTRAP JAVASCRIPT
-===================================================== -->
-
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-
-{% block extra_js %}
-{% endblock %}
-
+    {% block extra_js %}{% endblock %}
 
 </body>
-
 </html>

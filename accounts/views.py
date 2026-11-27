@@ -1,10 +1,19 @@
+
 # =========================================================
 # ACCOUNTS / VIEWS.PY
+# HUNGRY RESTAURANT
+# CUSTOMER + RESTAURANT ADMIN + INLINE OTP
 # =========================================================
 
-from datetime import timedelta
+import json
+import re
+import secrets
+import time
 import uuid
 
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import (
     authenticate,
@@ -13,20 +22,343 @@ from django.contrib.auth import (
     update_session_auth_hash,
 )
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.models import User
-from django.shortcuts import (
-    get_object_or_404,
-    redirect,
-    render,
-)
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.validators import validate_email
+from django.db import transaction
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.module_loading import import_string
+from django.views.decorators.http import require_POST
 
 from .forms import ForgotPasswordForm, ResetPasswordForm
 from .models import Customer
 
 from menu.models import Menu, Category
-
 from notifications.models import Notification
+
+
+# =========================================================
+# OTP CONFIGURATION
+# =========================================================
+
+OTP_LENGTH = 6
+OTP_EXPIRY_SECONDS = 300
+OTP_RESEND_SECONDS = 60
+OTP_MAX_ATTEMPTS = 5
+OTP_VERIFICATION_SECONDS = 600
+
+
+# =========================================================
+# DEVELOPMENT SMS BACKEND
+# =========================================================
+
+def send_sms(phone, otp):
+    """
+    Development-only SMS backend.
+    Prints OTP in Django terminal.
+    Replace with a real SMS provider for production.
+    """
+
+    print("\n================================")
+    print("       TEST OTP MESSAGE")
+    print("================================")
+    print(f"Phone Number: {phone}")
+    print(f"Your OTP is: {otp}")
+    print("================================\n")
+
+    return True
+
+
+# =========================================================
+# SEND OTP SMS
+# =========================================================
+
+def send_otp_sms(phone, otp):
+
+    backend_path = getattr(
+        settings,
+        "OTP_SMS_BACKEND",
+        "accounts.views.send_sms"
+    )
+
+    if not backend_path:
+        raise ImproperlyConfigured(
+            "OTP_SMS_BACKEND is not configured."
+        )
+
+    sms_backend = import_string(backend_path)
+
+    result = sms_backend(phone, otp)
+
+    if result is False:
+        raise Exception("SMS delivery failed.")
+
+    return True
+
+
+# =========================================================
+# CLEAR OTP SESSION
+# =========================================================
+
+def clear_otp_session(request):
+
+    keys = [
+        "otp_phone",
+        "otp_hash",
+        "otp_expires_at",
+        "otp_attempts",
+        "otp_last_sent",
+        "verified_phone",
+        "verified_phone_at",
+    ]
+
+    for key in keys:
+        request.session.pop(key, None)
+
+    request.session.modified = True
+
+
+# =========================================================
+# SEND OTP
+# =========================================================
+
+@require_POST
+def send_otp(request):
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid JSON data.")
+
+        phone = str(data.get("phone", "")).strip()
+
+    except (json.JSONDecodeError, ValueError, TypeError, UnicodeDecodeError):
+
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid request data."
+        }, status=400)
+
+    # Validate phone number
+    if not re.fullmatch(r"[0-9]{10}", phone):
+
+        return JsonResponse({
+            "success": False,
+            "message": "Enter a valid 10-digit phone number."
+        }, status=400)
+
+    # Check duplicate phone number
+    if Customer.objects.filter(phone=phone).exists():
+
+        return JsonResponse({
+            "success": False,
+            "message": "This phone number is already registered."
+        }, status=400)
+
+    current_time = time.time()
+
+    previous_phone = request.session.get("otp_phone")
+    last_sent = request.session.get("otp_last_sent", 0)
+
+    # Resend cooldown
+    try:
+        last_sent = float(last_sent)
+    except (TypeError, ValueError):
+        last_sent = 0
+
+    if (
+        previous_phone == phone
+        and current_time - last_sent < OTP_RESEND_SECONDS
+    ):
+
+        remaining = int(
+            OTP_RESEND_SECONDS - (current_time - last_sent)
+        ) + 1
+
+        return JsonResponse({
+            "success": False,
+            "message": (
+                f"Please wait {remaining} seconds "
+                "before requesting another OTP."
+            )
+        }, status=429)
+
+    # Generate six-digit OTP
+    otp = str(
+        secrets.randbelow(900000) + 100000
+    )
+
+    # Send OTP
+    try:
+        send_otp_sms(phone, otp)
+
+    except Exception as error:
+
+        print("OTP SENDING ERROR:", error)
+
+        return JsonResponse({
+            "success": False,
+            "message": "Unable to send OTP. Please try again later."
+        }, status=503)
+
+    # Store OTP information in session
+    request.session["otp_phone"] = phone
+    request.session["otp_hash"] = make_password(otp)
+
+    request.session["otp_expires_at"] = (
+        current_time + OTP_EXPIRY_SECONDS
+    )
+
+    request.session["otp_attempts"] = 0
+    request.session["otp_last_sent"] = current_time
+
+    # Remove old phone verification
+    request.session.pop("verified_phone", None)
+    request.session.pop("verified_phone_at", None)
+
+    request.session.modified = True
+
+    # Return JSON - stay on registration page
+    return JsonResponse({
+        "success": True,
+        "message": (
+            "OTP sent successfully. "
+            "Check your Django terminal."
+        )
+    })
+
+
+# =========================================================
+# VERIFY OTP
+# =========================================================
+
+@require_POST
+def verify_otp(request):
+
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+
+        if not isinstance(data, dict):
+            raise ValueError("Invalid JSON data.")
+
+        phone = str(data.get("phone", "")).strip()
+        otp = str(data.get("otp", "")).strip()
+
+    except (json.JSONDecodeError, ValueError, TypeError, UnicodeDecodeError):
+
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid request data."
+        }, status=400)
+
+    # Validate phone
+    if not re.fullmatch(r"[0-9]{10}", phone):
+
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid phone number."
+        }, status=400)
+
+    # Validate OTP
+    if not re.fullmatch(r"[0-9]{6}", otp):
+
+        return JsonResponse({
+            "success": False,
+            "message": "Enter a valid 6-digit OTP."
+        }, status=400)
+
+    # Get session data
+    stored_phone = request.session.get("otp_phone")
+    stored_hash = request.session.get("otp_hash")
+    expires_at = request.session.get("otp_expires_at")
+
+    if not stored_phone or not stored_hash or not expires_at:
+
+        return JsonResponse({
+            "success": False,
+            "message": "OTP not found. Please request a new OTP."
+        }, status=400)
+
+    # Check phone match
+    if phone != stored_phone:
+
+        return JsonResponse({
+            "success": False,
+            "message": "Phone number does not match."
+        }, status=400)
+
+    # Check expiry
+    try:
+        expired = time.time() > float(expires_at)
+    except (TypeError, ValueError):
+        expired = True
+
+    if expired:
+
+        request.session.pop("otp_hash", None)
+        request.session.pop("otp_expires_at", None)
+        request.session.pop("otp_attempts", None)
+
+        return JsonResponse({
+            "success": False,
+            "message": "OTP expired. Please request a new OTP."
+        }, status=400)
+
+    # Check maximum attempts
+    try:
+        attempts = int(request.session.get("otp_attempts", 0))
+    except (TypeError, ValueError):
+        attempts = OTP_MAX_ATTEMPTS
+
+    if attempts >= OTP_MAX_ATTEMPTS:
+
+        request.session.pop("otp_hash", None)
+        request.session.pop("otp_expires_at", None)
+
+        return JsonResponse({
+            "success": False,
+            "message": (
+                "Maximum OTP attempts reached. "
+                "Please request a new OTP."
+            )
+        }, status=400)
+
+    # Verify OTP
+    if not check_password(otp, stored_hash):
+
+        attempts += 1
+        request.session["otp_attempts"] = attempts
+        request.session.modified = True
+
+        remaining = OTP_MAX_ATTEMPTS - attempts
+
+        return JsonResponse({
+            "success": False,
+            "message": (
+                f"Incorrect OTP. {remaining} attempts remaining."
+            )
+        }, status=400)
+
+    # OTP successfully verified
+    request.session["verified_phone"] = phone
+    request.session["verified_phone_at"] = time.time()
+
+    # Remove temporary OTP information
+    request.session.pop("otp_phone", None)
+    request.session.pop("otp_hash", None)
+    request.session.pop("otp_expires_at", None)
+    request.session.pop("otp_attempts", None)
+
+    request.session.modified = True
+
+    return JsonResponse({
+        "success": True,
+        "message": "Phone number verified successfully!"
+    })
 
 
 # =========================================================
@@ -35,60 +367,27 @@ from notifications.models import Notification
 
 def logout_view(request):
 
-    # -----------------------------------------------------
-    # CHECK USER ROLE BEFORE LOGOUT
-    # -----------------------------------------------------
-
     is_admin = False
 
     if request.user.is_authenticated:
 
         try:
-
-            customer = Customer.objects.get(
-                user=request.user
-            )
+            customer = Customer.objects.get(user=request.user)
 
             if customer.role == "admin":
                 is_admin = True
 
         except Customer.DoesNotExist:
+            pass
 
-            is_admin = False
-
-
-    # -----------------------------------------------------
-    # CLEAR OLD MESSAGES
-    # -----------------------------------------------------
-
-    list(
-        messages.get_messages(request)
-    )
-
-
-    # -----------------------------------------------------
-    # LOGOUT USER
-    # -----------------------------------------------------
+    list(messages.get_messages(request))
 
     logout(request)
 
-
-    # -----------------------------------------------------
-    # ROLE-BASED REDIRECT
-    # -----------------------------------------------------
-
     if is_admin:
+        return redirect("restaurant_login")
 
-        # Restaurant Admin → Admin Login
-        return redirect(
-            "restaurant_login"
-        )
-
-
-    # Customer → Customer Login
-    return redirect(
-        "login"
-    )
+    return redirect("login")
 
 
 # =========================================================
@@ -97,64 +396,28 @@ def logout_view(request):
 
 def customer_login_view(request):
 
-    # -----------------------------------------------------
-    # IF USER IS ALREADY LOGGED IN
-    # -----------------------------------------------------
-
     if request.user.is_authenticated:
 
         try:
+            customer = Customer.objects.get(user=request.user)
 
-            customer = Customer.objects.get(
-                user=request.user
-            )
-
-            # Admin → Dashboard
             if customer.role == "admin":
+                return redirect("dashboard")
 
-                return redirect(
-                    "dashboard"
-                )
-
-            # Customer → Home
-            return redirect(
-                "home"
-            )
+            return redirect("home")
 
         except Customer.DoesNotExist:
 
             logout(request)
 
-            messages.error(
-                request,
-                "User profile not found."
-            )
+            messages.error(request, "User profile not found.")
 
-            return redirect(
-                "login"
-            )
-
-
-    # -----------------------------------------------------
-    # POST - CUSTOMER LOGIN
-    # -----------------------------------------------------
+            return redirect("login")
 
     if request.method == "POST":
 
-        username = request.POST.get(
-            "username",
-            ""
-        ).strip()
-
-        password = request.POST.get(
-            "password",
-            ""
-        )
-
-
-        # -------------------------------------------------
-        # EMPTY FIELD CHECK
-        # -------------------------------------------------
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
 
         if not username or not password:
 
@@ -163,25 +426,13 @@ def customer_login_view(request):
                 "Please enter your username and password."
             )
 
-            return redirect(
-                "login"
-            )
-
-
-        # -------------------------------------------------
-        # AUTHENTICATE USER
-        # -------------------------------------------------
+            return redirect("login")
 
         user = authenticate(
             request,
             username=username,
             password=password
         )
-
-
-        # -------------------------------------------------
-        # INVALID LOGIN
-        # -------------------------------------------------
 
         if user is None:
 
@@ -190,20 +441,10 @@ def customer_login_view(request):
                 "Invalid username or password."
             )
 
-            return redirect(
-                "login"
-            )
-
-
-        # -------------------------------------------------
-        # GET CUSTOMER PROFILE
-        # -------------------------------------------------
+            return redirect("login")
 
         try:
-
-            customer = Customer.objects.get(
-                user=user
-            )
+            customer = Customer.objects.get(user=user)
 
         except Customer.DoesNotExist:
 
@@ -212,14 +453,7 @@ def customer_login_view(request):
                 "Customer profile not found."
             )
 
-            return redirect(
-                "login"
-            )
-
-
-        # -------------------------------------------------
-        # CHECK CUSTOMER ROLE
-        # -------------------------------------------------
+            return redirect("login")
 
         if customer.role != "customer":
 
@@ -229,55 +463,18 @@ def customer_login_view(request):
                 "Please use Restaurant Admin Login."
             )
 
-            return redirect(
-                "login"
-            )
+            return redirect("login")
 
-
-        # -------------------------------------------------
-        # LOGIN CUSTOMER
-        # -------------------------------------------------
-
-        login(
-            request,
-            user
-        )
-
-
-        # -------------------------------------------------
-        # REMEMBER ME
-        # -------------------------------------------------
+        login(request, user)
 
         if request.POST.get("remember"):
-
-            # Keep logged in for 14 days
-            request.session.set_expiry(
-                60 * 60 * 24 * 14
-            )
-
+            request.session.set_expiry(60 * 60 * 24 * 14)
         else:
-
-            # Session expires when browser closes
             request.session.set_expiry(0)
 
+        return redirect("home")
 
-        # -------------------------------------------------
-        # REDIRECT CUSTOMER TO HOME
-        # -------------------------------------------------
-
-        return redirect(
-            "home"
-        )
-
-
-    # -----------------------------------------------------
-    # GET - CUSTOMER LOGIN PAGE
-    # -----------------------------------------------------
-
-    return render(
-        request,
-        "accounts/login.html"
-    )
+    return render(request, "accounts/login.html")
 
 
 # =========================================================
@@ -286,98 +483,48 @@ def customer_login_view(request):
 
 def restaurant_login_view(request):
 
-    # -----------------------------------------------------
-    # IF USER IS ALREADY LOGGED IN
-    # -----------------------------------------------------
-
     if request.user.is_authenticated:
 
         try:
-
             customer = Customer.objects.select_related(
                 "restaurant",
                 "user"
-            ).get(
-                user=request.user
-            )
-
-
-            # -------------------------------------------------
-            # ADMIN
-            # -------------------------------------------------
+            ).get(user=request.user)
 
             if customer.role == "admin":
 
-                # Make sure restaurant is assigned
                 if customer.restaurant is not None:
+                    return redirect("dashboard")
 
-                    return redirect(
-                        "dashboard"
-                    )
+                logout(request)
 
-                else:
+                messages.error(
+                    request,
+                    "No restaurant has been assigned "
+                    "to this admin account."
+                )
 
-                    logout(request)
-
-                    messages.error(
-                        request,
-                        "No restaurant has been assigned "
-                        "to this admin account."
-                    )
-
-                    return redirect(
-                        "restaurant_login"
-                    )
-
-
-            # -------------------------------------------------
-            # CUSTOMER
-            # -------------------------------------------------
+                return redirect("restaurant_login")
 
             messages.info(
                 request,
                 "You are logged in as a customer."
             )
 
-            return redirect(
-                "home"
-            )
-
+            return redirect("home")
 
         except Customer.DoesNotExist:
 
             logout(request)
 
-            messages.error(
-                request,
-                "User profile not found."
-            )
+            messages.error(request, "User profile not found.")
 
-            return redirect(
-                "restaurant_login"
-            )
-
-
-    # -----------------------------------------------------
-    # POST - ADMIN LOGIN
-    # -----------------------------------------------------
+            return redirect("restaurant_login")
 
     if request.method == "POST":
 
-        username = request.POST.get(
-            "username",
-            ""
-        ).strip()
-
-        password = request.POST.get(
-            "password",
-            ""
-        )
-
-
-        # -------------------------------------------------
-        # EMPTY FIELD CHECK
-        # -------------------------------------------------
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
 
         if not username or not password:
 
@@ -386,25 +533,13 @@ def restaurant_login_view(request):
                 "Please enter your username and password."
             )
 
-            return redirect(
-                "restaurant_login"
-            )
-
-
-        # -------------------------------------------------
-        # AUTHENTICATE USER
-        # -------------------------------------------------
+            return redirect("restaurant_login")
 
         user = authenticate(
             request,
             username=username,
             password=password
         )
-
-
-        # -------------------------------------------------
-        # INVALID LOGIN
-        # -------------------------------------------------
 
         if user is None:
 
@@ -413,23 +548,13 @@ def restaurant_login_view(request):
                 "Invalid username or password."
             )
 
-            return redirect(
-                "restaurant_login"
-            )
-
-
-        # -------------------------------------------------
-        # GET CUSTOMER PROFILE
-        # -------------------------------------------------
+            return redirect("restaurant_login")
 
         try:
-
             customer = Customer.objects.select_related(
                 "restaurant",
                 "user"
-            ).get(
-                user=user
-            )
+            ).get(user=user)
 
         except Customer.DoesNotExist:
 
@@ -438,14 +563,7 @@ def restaurant_login_view(request):
                 "Restaurant Admin profile not found."
             )
 
-            return redirect(
-                "restaurant_login"
-            )
-
-
-        # -------------------------------------------------
-        # CHECK ADMIN ROLE
-        # -------------------------------------------------
+            return redirect("restaurant_login")
 
         if customer.role != "admin":
 
@@ -455,14 +573,7 @@ def restaurant_login_view(request):
                 "Please use Customer Login."
             )
 
-            return redirect(
-                "restaurant_login"
-            )
-
-
-        # -------------------------------------------------
-        # CHECK RESTAURANT ASSIGNMENT
-        # -------------------------------------------------
+            return redirect("restaurant_login")
 
         if customer.restaurant is None:
 
@@ -472,55 +583,18 @@ def restaurant_login_view(request):
                 "to this admin account."
             )
 
-            return redirect(
-                "restaurant_login"
-            )
+            return redirect("restaurant_login")
 
-
-        # -------------------------------------------------
-        # LOGIN ADMIN
-        # -------------------------------------------------
-
-        login(
-            request,
-            user
-        )
-
-
-        # -------------------------------------------------
-        # REMEMBER ME
-        # -------------------------------------------------
+        login(request, user)
 
         if request.POST.get("remember"):
-
-            # Keep logged in for 14 days
-            request.session.set_expiry(
-                60 * 60 * 24 * 14
-            )
-
+            request.session.set_expiry(60 * 60 * 24 * 14)
         else:
-
-            # Session expires when browser closes
             request.session.set_expiry(0)
 
+        return redirect("dashboard")
 
-        # -------------------------------------------------
-        # REDIRECT TO RESTAURANT DASHBOARD
-        # -------------------------------------------------
-
-        return redirect(
-            "dashboard"
-        )
-
-
-    # -----------------------------------------------------
-    # GET - ADMIN LOGIN PAGE
-    # -----------------------------------------------------
-
-    return render(
-        request,
-        "accounts/restaurant_login.html"
-    )
+    return render(request, "accounts/restaurant_login.html")
 
 
 # =========================================================
@@ -529,125 +603,89 @@ def restaurant_login_view(request):
 
 def register(request):
 
-    # -----------------------------------------------------
-    # POST - REGISTRATION
-    # -----------------------------------------------------
+    if request.user.is_authenticated:
+        return redirect("home")
 
     if request.method == "POST":
 
-        # -------------------------------------------------
-        # GET FORM VALUES
-        # -------------------------------------------------
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        address = request.POST.get("address", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
 
-        first_name = request.POST.get(
-            "first_name",
-            ""
-        ).strip()
-
-        last_name = request.POST.get(
-            "last_name",
-            ""
-        ).strip()
-
-        username = request.POST.get(
-            "username",
-            ""
-        ).strip()
-
-        email = request.POST.get(
-            "email",
-            ""
-        ).strip()
-
-        phone = request.POST.get(
-            "phone",
-            ""
-        ).strip()
-
-        address = request.POST.get(
-            "address",
-            ""
-        ).strip()
-
-        password = request.POST.get(
-            "password",
-            ""
-        )
-
-        confirm_password = request.POST.get(
-            "confirm_password",
-            ""
-        )
-
-
-        # -------------------------------------------------
-        # REQUIRED FIELD CHECK
-        # -------------------------------------------------
-
-        if not first_name:
+        if not all([
+            first_name,
+            username,
+            email,
+            phone,
+            address,
+            password,
+            confirm_password
+        ]):
 
             messages.error(
                 request,
-                "First name is required."
+                "Please fill in all required fields."
             )
 
-            return redirect(
-                "register"
-            )
+            return redirect("register")
 
-
-        if not username:
+        # Terms validation
+        if request.POST.get("terms") not in ("on", "true", "1"):
 
             messages.error(
                 request,
-                "Username is required."
+                "You must accept the Terms & Conditions."
             )
 
-            return redirect(
-                "register"
-            )
+            return redirect("register")
 
-
-        if not email:
+        # Phone validation
+        if not re.fullmatch(r"[0-9]{10}", phone):
 
             messages.error(
                 request,
-                "Email is required."
+                "Enter a valid 10-digit phone number."
             )
 
-            return redirect(
-                "register"
+            return redirect("register")
+
+        # Server-side OTP verification
+        verified_phone = request.session.get("verified_phone")
+        verified_at = request.session.get("verified_phone_at")
+
+        try:
+            verification_expired = (
+                not verified_at
+                or time.time() - float(verified_at) > OTP_VERIFICATION_SECONDS
             )
+        except (TypeError, ValueError):
+            verification_expired = True
 
-
-        if not phone:
+        if verified_phone != phone or verification_expired:
 
             messages.error(
                 request,
-                "Phone number is required."
+                "Please verify your phone number using OTP first."
             )
 
-            return redirect(
-                "register"
-            )
+            return redirect("register")
 
-
-        if not address:
+        # Duplicate phone check
+        if Customer.objects.filter(phone=phone).exists():
 
             messages.error(
                 request,
-                "Address is required."
+                "This phone number is already registered."
             )
 
-            return redirect(
-                "register"
-            )
+            return redirect("register")
 
-
-        # -------------------------------------------------
-        # PASSWORD MATCH
-        # -------------------------------------------------
-
+        # Password validation
         if password != confirm_password:
 
             messages.error(
@@ -655,14 +693,7 @@ def register(request):
                 "Passwords do not match."
             )
 
-            return redirect(
-                "register"
-            )
-
-
-        # -------------------------------------------------
-        # PASSWORD LENGTH
-        # -------------------------------------------------
+            return redirect("register")
 
         if len(password) < 8:
 
@@ -671,100 +702,133 @@ def register(request):
                 "Password must be at least 8 characters long."
             )
 
-            return redirect(
-                "register"
+            return redirect("register")
+
+        # First name validation
+        if not re.fullmatch(
+            r"[A-Za-z][A-Za-z '\-]*",
+            first_name
+        ):
+
+            messages.error(
+                request,
+                "Enter a valid first name."
             )
 
+            return redirect("register")
 
-        # -------------------------------------------------
-        # USERNAME VALIDATION
-        # -------------------------------------------------
+        # Last name validation
+        if last_name and not re.fullmatch(
+            r"[A-Za-z][A-Za-z '\-]*",
+            last_name
+        ):
 
-        if User.objects.filter(
-            username=username
-        ).exists():
+            messages.error(
+                request,
+                "Enter a valid last name."
+            )
+
+            return redirect("register")
+
+        # Username validation
+        if not re.fullmatch(r"[A-Za-z0-9_]{4,150}", username):
+
+            messages.error(
+                request,
+                "Username must contain at least 4 characters "
+                "and use only letters, numbers and underscores."
+            )
+
+            return redirect("register")
+
+        if User.objects.filter(username=username).exists():
 
             messages.error(
                 request,
                 "Username already exists."
             )
 
-            return redirect(
-                "register"
+            return redirect("register")
+
+        # Email validation
+        try:
+            validate_email(email)
+
+        except ValidationError:
+
+            messages.error(
+                request,
+                "Enter a valid email address."
             )
 
+            return redirect("register")
 
-        # -------------------------------------------------
-        # EMAIL VALIDATION
-        # -------------------------------------------------
-
-        if User.objects.filter(
-            email=email
-        ).exists():
+        if User.objects.filter(email__iexact=email).exists():
 
             messages.error(
                 request,
                 "Email already exists."
             )
 
-            return redirect(
-                "register"
+            return redirect("register")
+
+        # Address validation
+        if len(address) < 5:
+
+            messages.error(
+                request,
+                "Address must contain at least 5 characters."
             )
 
+            return redirect("register")
 
-        # -------------------------------------------------
-        # CREATE USER
-        # -------------------------------------------------
+        # Create user and customer
+        try:
 
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password,
-            first_name=first_name,
-            last_name=last_name,
-        )
+            with transaction.atomic():
 
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password,
+                    first_name=first_name,
+                    last_name=last_name,
+                )
 
-        # -------------------------------------------------
-        # CREATE CUSTOMER PROFILE
-        # -------------------------------------------------
+                Customer.objects.create(
+                    user=user,
+                    phone=phone,
+                    phone_verified=True,
+                    address=address,
+                    role="customer",
+                    restaurant=None,
+                )
 
-        Customer.objects.create(
-            user=user,
-            phone=phone,
-            address=address,
-            role="customer",
-            restaurant=None,
-        )
+        except Exception as error:
 
+            print("REGISTRATION ERROR:", error)
 
-        # -------------------------------------------------
-        # SUCCESS MESSAGE
-        # -------------------------------------------------
+            messages.error(
+                request,
+                "Unable to create your account. "
+                "Please check your details and try again."
+            )
+
+            return redirect("register")
+
+        # Clear OTP session
+        clear_otp_session(request)
 
         messages.success(
             request,
-            "Registration successful. Please login."
+            "Registration successful! "
+            "Your phone number has been verified. "
+            "Please login."
         )
 
+        return redirect("login")
 
-        # -------------------------------------------------
-        # REDIRECT TO CUSTOMER LOGIN
-        # -----------------------------------------------------
-
-        return redirect(
-            "login"
-        )
-
-
-    # -----------------------------------------------------
-    # GET - REGISTRATION PAGE
-    # -----------------------------------------------------
-
-    return render(
-        request,
-        "accounts/register.html"
-    )
+    return render(request, "accounts/register.html")
 
 
 # =========================================================
@@ -773,40 +837,17 @@ def register(request):
 
 def home(request):
 
-    # -----------------------------------------------------
-    # DEFAULT UNREAD NOTIFICATION COUNT
-    # -----------------------------------------------------
-
     unread_notifications = 0
-
-
-    # -----------------------------------------------------
-    # CHECK LOGGED-IN CUSTOMER
-    # -----------------------------------------------------
 
     if request.user.is_authenticated:
 
         try:
-
             customer = Customer.objects.get(
                 user=request.user,
                 role="customer"
             )
 
-
-            # -------------------------------------------------
-            # LAST 24 HOURS
-            # -------------------------------------------------
-
-            one_day_ago = (
-                timezone.now()
-                - timedelta(days=1)
-            )
-
-
-            # -------------------------------------------------
-            # UNREAD NOTIFICATION COUNT
-            # -------------------------------------------------
+            one_day_ago = timezone.now() - timedelta(days=1)
 
             unread_notifications = Notification.objects.filter(
                 customer=customer,
@@ -814,38 +855,16 @@ def home(request):
                 created_at__gte=one_day_ago
             ).count()
 
-
         except Customer.DoesNotExist:
-
             unread_notifications = 0
 
-
-    # -----------------------------------------------------
-    # HOME CONTEXT
-    # -----------------------------------------------------
-
     context = {
-
-        "foods": Menu.objects.filter(
-            is_available=True
-        ),
-
+        "foods": Menu.objects.filter(is_available=True),
         "categories": Category.objects.all(),
-
         "unread_notifications": unread_notifications,
-
     }
 
-
-    # -----------------------------------------------------
-    # RENDER HOME
-    # -----------------------------------------------------
-
-    return render(
-        request,
-        "home.html",
-        context
-    )
+    return render(request, "home.html", context)
 
 
 # =========================================================
@@ -855,25 +874,15 @@ def home(request):
 @login_required(login_url="login")
 def profile(request):
 
-    customer = Customer.objects.select_related(
-        "user",
-        "restaurant"
-    ).get(
+    customer = get_object_or_404(
+        Customer.objects.select_related("user", "restaurant"),
         user=request.user
     )
-
-
-    context = {
-
-        "customer": customer,
-
-    }
-
 
     return render(
         request,
         "accounts/profile.html",
-        context
+        {"customer": customer}
     )
 
 
@@ -884,127 +893,103 @@ def profile(request):
 @login_required(login_url="login")
 def edit_profile(request):
 
-    # -----------------------------------------------------
-    # GET CUSTOMER PROFILE
-    # -----------------------------------------------------
-
-    customer = Customer.objects.get(
+    customer = get_object_or_404(
+        Customer,
         user=request.user
     )
 
-
-    # -----------------------------------------------------
-    # POST - UPDATE PROFILE
-    # -----------------------------------------------------
-
     if request.method == "POST":
 
-        # -------------------------------------------------
-        # USER FIELDS
-        # -------------------------------------------------
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        address = request.POST.get("address", "").strip()
 
-        first_name = request.POST.get(
-            "first_name",
-            ""
-        ).strip()
+        if not first_name or not email or not phone or not address:
 
-        last_name = request.POST.get(
-            "last_name",
-            ""
-        ).strip()
+            messages.error(
+                request,
+                "Please fill in all required fields."
+            )
 
-        email = request.POST.get(
-            "email",
-            ""
-        ).strip()
+            return redirect("edit_profile")
 
+        try:
+            validate_email(email)
 
-        # -------------------------------------------------
-        # CUSTOMER FIELDS
-        # -------------------------------------------------
+        except ValidationError:
 
-        phone = request.POST.get(
-            "phone",
-            ""
-        ).strip()
+            messages.error(
+                request,
+                "Enter a valid email address."
+            )
 
-        address = request.POST.get(
-            "address",
-            ""
-        ).strip()
-
-
-        # -------------------------------------------------
-        # EMAIL CHECK
-        # -------------------------------------------------
+            return redirect("edit_profile")
 
         if User.objects.filter(
-            email=email
-        ).exclude(
-            id=request.user.id
-        ).exists():
+            email__iexact=email
+        ).exclude(id=request.user.id).exists():
 
             messages.error(
                 request,
                 "This email address is already being used."
             )
 
-            return redirect(
-                "edit_profile"
+            return redirect("edit_profile")
+
+        if not re.fullmatch(r"[0-9]{10}", phone):
+
+            messages.error(
+                request,
+                "Enter a valid 10-digit phone number."
             )
 
+            return redirect("edit_profile")
 
-        # -------------------------------------------------
-        # UPDATE USER
-        # -------------------------------------------------
+        if Customer.objects.filter(
+            phone=phone
+        ).exclude(id=customer.id).exists():
+
+            messages.error(
+                request,
+                "This phone number is already being used."
+            )
+
+            return redirect("edit_profile")
+
+        if len(address) < 5:
+
+            messages.error(
+                request,
+                "Address must contain at least 5 characters."
+            )
+
+            return redirect("edit_profile")
 
         request.user.first_name = first_name
         request.user.last_name = last_name
         request.user.email = email
-
         request.user.save()
 
+        if customer.phone != phone:
+            customer.phone = phone
+            customer.phone_verified = False
 
-        # -------------------------------------------------
-        # UPDATE CUSTOMER
-        # -------------------------------------------------
-
-        customer.phone = phone
         customer.address = address
-
         customer.save()
-
-
-        # -------------------------------------------------
-        # SUCCESS
-        # -------------------------------------------------
 
         messages.success(
             request,
             "Your profile has been updated successfully."
         )
 
-
-        return redirect(
-            "profile"
-        )
-
-
-    # -----------------------------------------------------
-    # GET - SHOW EDIT PAGE
-    # -----------------------------------------------------
-
-    context = {
-
-        "customer": customer,
-
-    }
-
+        return redirect("profile")
 
     return render(
         request,
         "accounts/edit_profile.html",
-        context
+        {"customer": customer}
     )
 
 
@@ -1015,47 +1000,18 @@ def edit_profile(request):
 @login_required(login_url="login")
 def change_password(request):
 
-    # -----------------------------------------------------
-    # ONLY POST REQUEST
-    # -----------------------------------------------------
-
     if request.method != "POST":
+        return redirect("profile")
 
-        return redirect(
-            "profile"
-        )
-
-
-    # -----------------------------------------------------
-    # GET FORM VALUES
-    # -----------------------------------------------------
-
-    current_password = request.POST.get(
-        "current_password",
-        ""
-    )
-
-    new_password = request.POST.get(
-        "new_password",
-        ""
-    )
-
-    confirm_password = request.POST.get(
-        "confirm_password",
-        ""
-    )
-
-
-    # -----------------------------------------------------
-    # CHECK CURRENT PASSWORD
-    # -----------------------------------------------------
+    current_password = request.POST.get("current_password", "")
+    new_password = request.POST.get("new_password", "")
+    confirm_password = request.POST.get("confirm_password", "")
 
     user = authenticate(
         request,
         username=request.user.username,
         password=current_password
     )
-
 
     if user is None:
 
@@ -1064,14 +1020,7 @@ def change_password(request):
             "Current password is incorrect."
         )
 
-        return redirect(
-            "profile"
-        )
-
-
-    # -----------------------------------------------------
-    # CHECK NEW PASSWORD
-    # -----------------------------------------------------
+        return redirect("profile")
 
     if new_password != confirm_password:
 
@@ -1080,14 +1029,7 @@ def change_password(request):
             "New passwords do not match."
         )
 
-        return redirect(
-            "profile"
-        )
-
-
-    # -----------------------------------------------------
-    # PASSWORD LENGTH
-    # -----------------------------------------------------
+        return redirect("profile")
 
     if len(new_password) < 8:
 
@@ -1096,14 +1038,7 @@ def change_password(request):
             "New password must be at least 8 characters long."
         )
 
-        return redirect(
-            "profile"
-        )
-
-
-    # -----------------------------------------------------
-    # SAME PASSWORD CHECK
-    # -----------------------------------------------------
+        return redirect("profile")
 
     if new_password == current_password:
 
@@ -1113,45 +1048,19 @@ def change_password(request):
             "from your current password."
         )
 
-        return redirect(
-            "profile"
-        )
+        return redirect("profile")
 
-
-    # -----------------------------------------------------
-    # SAVE NEW PASSWORD
-    # -----------------------------------------------------
-
-    request.user.set_password(
-        new_password
-    )
-
+    request.user.set_password(new_password)
     request.user.save()
 
-
-    # -----------------------------------------------------
-    # KEEP USER LOGGED IN
-    # -----------------------------------------------------
-
-    update_session_auth_hash(
-        request,
-        request.user
-    )
-
-
-    # -----------------------------------------------------
-    # SUCCESS
-    # -----------------------------------------------------
+    update_session_auth_hash(request, request.user)
 
     messages.success(
         request,
         "Your password has been changed successfully."
     )
 
-
-    return redirect(
-        "profile"
-    )
+    return redirect("profile")
 
 
 # =========================================================
@@ -1162,26 +1071,15 @@ def forgot_password(request):
 
     if request.method == "POST":
 
-        form = ForgotPasswordForm(
-            request.POST
-        )
-
+        form = ForgotPasswordForm(request.POST)
 
         if form.is_valid():
 
-            email = form.cleaned_data[
-                "email"
-            ]
-
-
-            # -------------------------------------------------
-            # FIND USER BY EMAIL
-            # -------------------------------------------------
+            email = form.cleaned_data["email"]
 
             user = User.objects.filter(
                 email__iexact=email
             ).first()
-
 
             if user:
 
@@ -1190,32 +1088,14 @@ def forgot_password(request):
                     role="customer"
                 ).first()
 
-
                 if customer:
 
-                    reset_token = str(
-                        uuid.uuid4()
-                    )
+                    reset_token = str(uuid.uuid4())
 
+                    request.session["password_reset_token"] = reset_token
+                    request.session["password_reset_user_id"] = user.id
 
-                    request.session[
-                        "password_reset_token"
-                    ] = reset_token
-
-
-                    request.session[
-                        "password_reset_user_id"
-                    ] = user.id
-
-
-                    return redirect(
-                        "reset_password"
-                    )
-
-
-            # -------------------------------------------------
-            # ACCOUNT NOT FOUND
-            # -------------------------------------------------
+                    return redirect("reset_password")
 
             messages.error(
                 request,
@@ -1223,18 +1103,13 @@ def forgot_password(request):
                 "with this email address."
             )
 
-
     else:
-
         form = ForgotPasswordForm()
-
 
     return render(
         request,
         "accounts/forgot_password.html",
-        {
-            "form": form
-        }
+        {"form": form}
     )
 
 
@@ -1244,18 +1119,8 @@ def forgot_password(request):
 
 def reset_password(request):
 
-    reset_token = request.session.get(
-        "password_reset_token"
-    )
-
-    user_id = request.session.get(
-        "password_reset_user_id"
-    )
-
-
-    # -----------------------------------------------------
-    # CHECK RESET SESSION
-    # -----------------------------------------------------
+    reset_token = request.session.get("password_reset_token")
+    user_id = request.session.get("password_reset_user_id")
 
     if not reset_token or not user_id:
 
@@ -1265,73 +1130,24 @@ def reset_password(request):
             "Please try again."
         )
 
-        return redirect(
-            "forgot_password"
-        )
+        return redirect("forgot_password")
 
-
-    # -----------------------------------------------------
-    # GET USER
-    # -----------------------------------------------------
-
-    user = get_object_or_404(
-        User,
-        id=user_id
-    )
-
-
-    # -----------------------------------------------------
-    # POST - RESET PASSWORD
-    # -----------------------------------------------------
+    user = get_object_or_404(User, id=user_id)
 
     if request.method == "POST":
 
-        form = ResetPasswordForm(
-            request.POST
-        )
-
+        form = ResetPasswordForm(request.POST)
 
         if form.is_valid():
 
-            new_password = form.cleaned_data[
-                "new_password"
-            ]
+            new_password = form.cleaned_data["new_password"]
 
+            user.set_password(new_password)
 
-            # -------------------------------------------------
-            # SET NEW PASSWORD
-            # -------------------------------------------------
+            user.save(update_fields=["password"])
 
-            user.set_password(
-                new_password
-            )
-
-
-            user.save(
-                update_fields=[
-                    "password"
-                ]
-            )
-
-
-            # -------------------------------------------------
-            # CLEAR RESET SESSION
-            # -------------------------------------------------
-
-            request.session.pop(
-                "password_reset_token",
-                None
-            )
-
-            request.session.pop(
-                "password_reset_user_id",
-                None
-            )
-
-
-            # -------------------------------------------------
-            # SUCCESS
-            # -------------------------------------------------
+            request.session.pop("password_reset_token", None)
+            request.session.pop("password_reset_user_id", None)
 
             messages.success(
                 request,
@@ -1339,21 +1155,13 @@ def reset_password(request):
                 "Please login with your new password."
             )
 
-
-            return redirect(
-                "login"
-            )
-
+            return redirect("login")
 
     else:
-
         form = ResetPasswordForm()
-
 
     return render(
         request,
         "accounts/reset_password.html",
-        {
-            "form": form
-        }
+        {"form": form}
     )
