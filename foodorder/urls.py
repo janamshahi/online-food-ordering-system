@@ -19,6 +19,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from accounts import views
+from accounts import views as account_views
 
 urlpatterns = [
     path('admin/', admin.site.urls), 
@@ -35,7 +36,7 @@ urlpatterns = [
     path("reviews/",  include("reviews.urls")),
     path("notifications/", include("notifications.urls")),
     path("dashboardadmin/",views.restaurant_login_view,name="restaurant_login"),
-    
+    path("contact", account_views.contact, name="contact"),    
 ]
 
 if settings.DEBUG:

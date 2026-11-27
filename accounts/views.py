@@ -2,7 +2,7 @@
 # =========================================================
 # ACCOUNTS / VIEWS.PY
 # HUNGRY RESTAURANT
-# CUSTOMER + RESTAURANT ADMIN + INLINE OTP
+# CUSTOMER + RESTAURANT ADMIN + INLINE OTP + CONTACT
 # =========================================================
 
 import json
@@ -143,7 +143,6 @@ def send_otp(request):
             "message": "Invalid request data."
         }, status=400)
 
-    # Validate phone number
     if not re.fullmatch(r"[0-9]{10}", phone):
 
         return JsonResponse({
@@ -151,7 +150,6 @@ def send_otp(request):
             "message": "Enter a valid 10-digit phone number."
         }, status=400)
 
-    # Check duplicate phone number
     if Customer.objects.filter(phone=phone).exists():
 
         return JsonResponse({
@@ -164,7 +162,6 @@ def send_otp(request):
     previous_phone = request.session.get("otp_phone")
     last_sent = request.session.get("otp_last_sent", 0)
 
-    # Resend cooldown
     try:
         last_sent = float(last_sent)
     except (TypeError, ValueError):
@@ -187,12 +184,10 @@ def send_otp(request):
             )
         }, status=429)
 
-    # Generate six-digit OTP
     otp = str(
         secrets.randbelow(900000) + 100000
     )
 
-    # Send OTP
     try:
         send_otp_sms(phone, otp)
 
@@ -205,7 +200,6 @@ def send_otp(request):
             "message": "Unable to send OTP. Please try again later."
         }, status=503)
 
-    # Store OTP information in session
     request.session["otp_phone"] = phone
     request.session["otp_hash"] = make_password(otp)
 
@@ -216,13 +210,11 @@ def send_otp(request):
     request.session["otp_attempts"] = 0
     request.session["otp_last_sent"] = current_time
 
-    # Remove old phone verification
     request.session.pop("verified_phone", None)
     request.session.pop("verified_phone_at", None)
 
     request.session.modified = True
 
-    # Return JSON - stay on registration page
     return JsonResponse({
         "success": True,
         "message": (
@@ -255,7 +247,6 @@ def verify_otp(request):
             "message": "Invalid request data."
         }, status=400)
 
-    # Validate phone
     if not re.fullmatch(r"[0-9]{10}", phone):
 
         return JsonResponse({
@@ -263,7 +254,6 @@ def verify_otp(request):
             "message": "Invalid phone number."
         }, status=400)
 
-    # Validate OTP
     if not re.fullmatch(r"[0-9]{6}", otp):
 
         return JsonResponse({
@@ -271,7 +261,6 @@ def verify_otp(request):
             "message": "Enter a valid 6-digit OTP."
         }, status=400)
 
-    # Get session data
     stored_phone = request.session.get("otp_phone")
     stored_hash = request.session.get("otp_hash")
     expires_at = request.session.get("otp_expires_at")
@@ -283,7 +272,6 @@ def verify_otp(request):
             "message": "OTP not found. Please request a new OTP."
         }, status=400)
 
-    # Check phone match
     if phone != stored_phone:
 
         return JsonResponse({
@@ -291,7 +279,6 @@ def verify_otp(request):
             "message": "Phone number does not match."
         }, status=400)
 
-    # Check expiry
     try:
         expired = time.time() > float(expires_at)
     except (TypeError, ValueError):
@@ -308,7 +295,6 @@ def verify_otp(request):
             "message": "OTP expired. Please request a new OTP."
         }, status=400)
 
-    # Check maximum attempts
     try:
         attempts = int(request.session.get("otp_attempts", 0))
     except (TypeError, ValueError):
@@ -327,7 +313,6 @@ def verify_otp(request):
             )
         }, status=400)
 
-    # Verify OTP
     if not check_password(otp, stored_hash):
 
         attempts += 1
@@ -343,11 +328,9 @@ def verify_otp(request):
             )
         }, status=400)
 
-    # OTP successfully verified
     request.session["verified_phone"] = phone
     request.session["verified_phone_at"] = time.time()
 
-    # Remove temporary OTP information
     request.session.pop("otp_phone", None)
     request.session.pop("otp_hash", None)
     request.session.pop("otp_expires_at", None)
@@ -634,7 +617,6 @@ def register(request):
 
             return redirect("register")
 
-        # Terms validation
         if request.POST.get("terms") not in ("on", "true", "1"):
 
             messages.error(
@@ -644,7 +626,6 @@ def register(request):
 
             return redirect("register")
 
-        # Phone validation
         if not re.fullmatch(r"[0-9]{10}", phone):
 
             messages.error(
@@ -654,7 +635,6 @@ def register(request):
 
             return redirect("register")
 
-        # Server-side OTP verification
         verified_phone = request.session.get("verified_phone")
         verified_at = request.session.get("verified_phone_at")
 
@@ -675,7 +655,6 @@ def register(request):
 
             return redirect("register")
 
-        # Duplicate phone check
         if Customer.objects.filter(phone=phone).exists():
 
             messages.error(
@@ -685,7 +664,6 @@ def register(request):
 
             return redirect("register")
 
-        # Password validation
         if password != confirm_password:
 
             messages.error(
@@ -704,7 +682,6 @@ def register(request):
 
             return redirect("register")
 
-        # First name validation
         if not re.fullmatch(
             r"[A-Za-z][A-Za-z '\-]*",
             first_name
@@ -717,7 +694,6 @@ def register(request):
 
             return redirect("register")
 
-        # Last name validation
         if last_name and not re.fullmatch(
             r"[A-Za-z][A-Za-z '\-]*",
             last_name
@@ -730,7 +706,6 @@ def register(request):
 
             return redirect("register")
 
-        # Username validation
         if not re.fullmatch(r"[A-Za-z0-9_]{4,150}", username):
 
             messages.error(
@@ -750,7 +725,6 @@ def register(request):
 
             return redirect("register")
 
-        # Email validation
         try:
             validate_email(email)
 
@@ -772,7 +746,6 @@ def register(request):
 
             return redirect("register")
 
-        # Address validation
         if len(address) < 5:
 
             messages.error(
@@ -782,7 +755,6 @@ def register(request):
 
             return redirect("register")
 
-        # Create user and customer
         try:
 
             with transaction.atomic():
@@ -816,7 +788,6 @@ def register(request):
 
             return redirect("register")
 
-        # Clear OTP session
         clear_otp_session(request)
 
         messages.success(
@@ -865,6 +836,99 @@ def home(request):
     }
 
     return render(request, "home.html", context)
+
+
+# =========================================================
+# CONTACT PAGE
+# URL: /contact
+# =========================================================
+
+def contact(request):
+
+    if request.method == "POST":
+
+        name = request.POST.get("name", "").strip()
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        subject = request.POST.get("subject", "").strip()
+        message = request.POST.get("message", "").strip()
+
+        if not all([name, email, subject, message]):
+
+            messages.error(
+                request,
+                "Please fill in all required fields."
+            )
+
+            return redirect("contact")
+
+        if len(name) < 2:
+
+            messages.error(
+                request,
+                "Please enter a valid name."
+            )
+
+            return redirect("contact")
+
+        try:
+            validate_email(email)
+
+        except ValidationError:
+
+            messages.error(
+                request,
+                "Please enter a valid email address."
+            )
+
+            return redirect("contact")
+
+        if phone and not re.fullmatch(r"[0-9+\-\s()]{7,20}", phone):
+
+            messages.error(
+                request,
+                "Please enter a valid phone number."
+            )
+
+            return redirect("contact")
+
+        if len(subject) < 3:
+
+            messages.error(
+                request,
+                "Subject must contain at least 3 characters."
+            )
+
+            return redirect("contact")
+
+        if len(message) < 10:
+
+            messages.error(
+                request,
+                "Message must contain at least 10 characters."
+            )
+
+            return redirect("contact")
+
+        # Development: display submitted message in terminal.
+        print("\n================================")
+        print("       NEW CONTACT MESSAGE")
+        print("================================")
+        print(f"Name: {name}")
+        print(f"Email: {email}")
+        print(f"Phone: {phone}")
+        print(f"Subject: {subject}")
+        print(f"Message: {message}")
+        print("================================\n")
+
+        messages.success(
+            request,
+            "Thank you! Your message has been submitted successfully."
+        )
+
+        return redirect("contact")
+
+    return render(request, "contact.html")
 
 
 # =========================================================
