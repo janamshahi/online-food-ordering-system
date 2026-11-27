@@ -59,9 +59,7 @@
             text-decoration: none;
         }
 
-        img,
-        video,
-        iframe {
+        img, video, iframe {
             max-width: 100%;
         }
 
@@ -69,10 +67,7 @@
             display: block;
         }
 
-        button,
-        input,
-        textarea,
-        select {
+        button, input, textarea, select {
             font: inherit;
         }
 
@@ -205,6 +200,7 @@
             width: 38px;
             height: 38px;
             flex-shrink: 0;
+            border: none;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -212,6 +208,7 @@
             background: rgba(255, 255, 255, .45);
             color: #222;
             transition: all .25s ease;
+            cursor: pointer;
         }
 
         .icon-btn:hover {
@@ -243,6 +240,167 @@
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        /* =========================================
+           NOTIFICATION DROPDOWN
+        ========================================= */
+        .notification-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 350px;
+            max-width: calc(100vw - 25px);
+            background: #fff;
+            border: 1px solid #eeeeee;
+            border-radius: 13px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .17);
+            z-index: 10001;
+            overflow: hidden;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+            animation: notificationOpen .2s ease;
+        }
+
+        @keyframes notificationOpen {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 17px;
+            background: #fff;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .notification-header h6 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #252525;
+            margin: 0;
+        }
+
+        .notification-header a {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+
+        .notification-header a:hover {
+            color: #333;
+        }
+
+        .notification-body {
+            max-height: 330px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            color: #333;
+            text-decoration: none;
+            border-bottom: 1px solid #f1f1f1;
+            transition: background .2s ease;
+        }
+
+        .notification-item:hover {
+            background: #f8f8f2;
+            color: #333;
+        }
+
+        .notification-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f2f3d9;
+            color: var(--primary-dark);
+            border-radius: 50%;
+            font-size: 17px;
+        }
+
+        .notification-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .notification-content strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .notification-content p {
+            font-size: 11px;
+            color: #777;
+            line-height: 1.6;
+            margin: 0 0 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-content small {
+            font-size: 10px;
+            color: #aaa;
+        }
+
+        .notification-empty {
+            text-align: center;
+            padding: 30px 15px;
+            color: #999;
+        }
+
+        .notification-empty i {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .notification-empty p {
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .notification-footer {
+            padding: 11px;
+            text-align: center;
+            background: #fafaf5;
+            border-top: 1px solid #eee;
+        }
+
+        .notification-footer a {
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .notification-footer a:hover {
+            color: #333;
         }
 
         /* =========================================
@@ -636,6 +794,10 @@
             .messages-container {
                 top: 80px;
             }
+
+            .notification-dropdown {
+                right: 0;
+            }
         }
 
         /* =========================================
@@ -732,6 +894,11 @@
                 right: var(--page-padding);
                 width: calc(100% - 2 * var(--page-padding));
             }
+
+            .notification-dropdown {
+                width: 320px;
+                max-width: calc(100vw - 24px);
+            }
         }
 
         /* =========================================
@@ -810,9 +977,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
+            *, *::before, *::after {
                 scroll-behavior: auto !important;
                 transition-duration: .01ms !important;
                 animation-duration: .01ms !important;
@@ -866,46 +1031,31 @@
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
 
                     <li class="nav-item">
-                        <a
-                            class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                            href="{% url 'home' %}"
-                        >
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
                             Home
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a
-                            class="nav-link {% if request.resolver_match.url_name == 'customer_menu' %}active{% endif %}"
-                            href="{% url 'customer_menu' %}"
-                        >
+                        <a class="nav-link {% if request.resolver_match.url_name == 'customer_menu' %}active{% endif %}" href="{% url 'customer_menu' %}">
                             Menu
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a
-                            class="nav-link {% if request.resolver_match.url_name == 'reviews_page' %}active{% endif %}"
-                            href="{% url 'reviews_page' %}"
-                        >
+                        <a class="nav-link {% if request.resolver_match.url_name == 'reviews_page' %}active{% endif %}" href="{% url 'reviews_page' %}">
                             Reviews
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a
-                            class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}"
-                            href="{% url 'contact' %}"
-                        >
+                        <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">
                             Contact
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a
-                            class="nav-link {% if request.resolver_match.url_name == 'about_restaurant' %}active{% endif %}"
-                            href="{% url 'about_restaurant' %}"
-                        >
+                        <a class="nav-link {% if request.resolver_match.url_name == 'about_restaurant' %}active{% endif %}" href="{% url 'about_restaurant' %}">
                             About
                         </a>
                     </li>
@@ -917,29 +1067,96 @@
 
                     {% if request.user.is_authenticated %}
 
-                        <!-- NOTIFICATIONS -->
-                        <a
-                            href="{% url 'notification_list' %}"
-                            class="icon-btn"
-                            title="Notifications"
-                            aria-label="Notifications"
-                        >
-                            <i class="bi bi-bell-fill"></i>
+                        <!-- =================================
+                             NOTIFICATION ICON AND SMALL BOX
+                        ================================== -->
+                        <div class="notification-wrapper">
 
-                            {% if unread_notifications > 0 %}
-                                <span class="notification-count">
-                                    {{ unread_notifications }}
-                                </span>
-                            {% endif %}
-                        </a>
+                            <button
+                                type="button"
+                                class="icon-btn"
+                                id="notificationBtn"
+                                title="Notifications"
+                                aria-label="Notifications"
+                                aria-expanded="false"
+                                aria-controls="notificationDropdown"
+                            >
+                                <i class="bi bi-bell-fill"></i>
+
+                                {% if unread_notifications > 0 %}
+                                    <span class="notification-count">
+                                        {{ unread_notifications }}
+                                    </span>
+                                {% endif %}
+                            </button>
+
+                            <!-- NOTIFICATION POPUP -->
+                            <div class="notification-dropdown" id="notificationDropdown">
+
+                                <div class="notification-header">
+                                    <h6>
+                                        <i class="bi bi-bell me-1"></i>
+                                        Notifications
+                                    </h6>
+
+                                    <a href="{% url 'notification_list' %}">
+                                        View All
+                                    </a>
+                                </div>
+
+                                <div class="notification-body">
+
+                                    {% for notification in recent_notifications %}
+
+                                        <a href="{% url 'notification_list' %}" class="notification-item">
+
+                                            <div class="notification-icon">
+                                                <i class="bi bi-bell-fill"></i>
+                                            </div>
+
+                                            <div class="notification-content">
+
+                                                <strong>
+                                                    {{ notification.title }}
+                                                </strong>
+
+                                                <p>
+                                                    {{ notification.message }}
+                                                </p>
+
+                                                <small>
+                                                    {{ notification.created_at|timesince }} ago
+                                                </small>
+
+                                            </div>
+
+                                        </a>
+
+                                    {% empty %}
+
+                                        <div class="notification-empty">
+                                            <i class="bi bi-bell-slash"></i>
+                                            <p>No notifications yet</p>
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                                <div class="notification-footer">
+                                    <a href="{% url 'notification_list' %}">
+                                        See All Notifications
+                                        <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+
 
                         <!-- CART -->
-                        <a
-                            href="{% url 'cart' %}"
-                            class="icon-btn"
-                            title="My Cart"
-                            aria-label="My Cart"
-                        >
+                        <a href="{% url 'cart' %}" class="icon-btn" title="My Cart" aria-label="My Cart">
+
                             <i class="bi bi-cart3"></i>
 
                             {% if cart_count > 0 %}
@@ -947,7 +1164,9 @@
                                     {{ cart_count }}
                                 </span>
                             {% endif %}
+
                         </a>
+
 
                         <!-- PROFILE DROPDOWN -->
                         <div class="dropdown">
@@ -1083,39 +1302,19 @@
                     <!-- SOCIAL LINKS -->
                     <div class="social-links">
 
-                        <a
-                            href="https://www.facebook.com/janam.shahi.2025"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Facebook"
-                        >
+                        <a href="https://www.facebook.com/janam.shahi.2025" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                             <i class="bi bi-facebook"></i>
                         </a>
 
-                        <a
-                            href="https://www.instagram.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Instagram"
-                        >
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                             <i class="bi bi-instagram"></i>
                         </a>
 
-                        <a
-                            href="https://youtube.com/@janamshahi2003"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="YouTube"
-                        >
+                        <a href="https://youtube.com/@janamshahi2003" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
                             <i class="bi bi-youtube"></i>
                         </a>
 
-                        <a
-                            href="https://x.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="X"
-                        >
+                        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X">
                             <i class="bi bi-twitter-x"></i>
                         </a>
 
@@ -1129,25 +1328,11 @@
                     <h5>Quick Links</h5>
 
                     <ul>
-                        <li>
-                            <a href="{% url 'home' %}">Home</a>
-                        </li>
-
-                        <li>
-                            <a href="{% url 'customer_menu' %}">Menu</a>
-                        </li>
-
-                        <li>
-                            <a href="{% url 'reviews_page' %}">Reviews</a>
-                        </li>
-
-                        <li>
-                            <a href="{% url 'contact' %}">Contact</a>
-                        </li>
-
-                        <li>
-                            <a href="{% url 'about_restaurant' %}">About</a>
-                        </li>
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'customer_menu' %}">Menu</a></li>
+                        <li><a href="{% url 'reviews_page' %}">Reviews</a></li>
+                        <li><a href="{% url 'contact' %}">Contact</a></li>
+                        <li><a href="{% url 'about_restaurant' %}">About</a></li>
                     </ul>
 
                 </div>
@@ -1162,35 +1347,16 @@
 
                         {% if request.user.is_authenticated %}
 
-                            <li>
-                                <a href="{% url 'profile' %}">My Profile</a>
-                            </li>
-
-                            <li>
-                                <a href="{% url 'my_orders' %}">My Orders</a>
-                            </li>
-
-                            <li>
-                                <a href="{% url 'cart' %}">Cart</a>
-                            </li>
-
-                            <li>
-                                <a href="{% url 'notification_list' %}">Notifications</a>
-                            </li>
-
-                            <li>
-                                <a href="{% url 'logout' %}">Logout</a>
-                            </li>
+                            <li><a href="{% url 'profile' %}">My Profile</a></li>
+                            <li><a href="{% url 'my_orders' %}">My Orders</a></li>
+                            <li><a href="{% url 'cart' %}">Cart</a></li>
+                            <li><a href="{% url 'notification_list' %}">Notifications</a></li>
+                            <li><a href="{% url 'logout' %}">Logout</a></li>
 
                         {% else %}
 
-                            <li>
-                                <a href="{% url 'login' %}">Login</a>
-                            </li>
-
-                            <li>
-                                <a href="{% url 'register' %}">Register</a>
-                            </li>
+                            <li><a href="{% url 'login' %}">Login</a></li>
+                            <li><a href="{% url 'register' %}">Register</a></li>
 
                         {% endif %}
 
@@ -1250,8 +1416,66 @@
     </footer>
 
 
-    <!-- BOOTSTRAP JAVASCRIPT -->
+    <!-- =========================================
+         BOOTSTRAP JAVASCRIPT
+    ========================================= -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- =========================================
+         NOTIFICATION DROPDOWN JAVASCRIPT
+    ========================================= -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const notificationBtn = document.getElementById("notificationBtn");
+            const notificationDropdown = document.getElementById("notificationDropdown");
+
+            if (!notificationBtn || !notificationDropdown) {
+                return;
+            }
+
+            // OPEN / CLOSE NOTIFICATION BOX
+            notificationBtn.addEventListener("click", function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const isOpen = notificationDropdown.classList.toggle("show");
+
+                notificationBtn.setAttribute("aria-expanded", isOpen);
+
+            });
+
+            // DO NOT CLOSE WHEN CLICKING INSIDE BOX
+            notificationDropdown.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+
+            // CLOSE WHEN CLICKING OUTSIDE
+            document.addEventListener("click", function () {
+
+                notificationDropdown.classList.remove("show");
+
+                notificationBtn.setAttribute("aria-expanded", "false");
+
+            });
+
+            // CLOSE USING ESCAPE KEY
+            document.addEventListener("keydown", function (event) {
+
+                if (event.key === "Escape") {
+
+                    notificationDropdown.classList.remove("show");
+
+                    notificationBtn.setAttribute("aria-expanded", "false");
+
+                }
+
+            });
+
+        });
+    </script>
 
     {% block extra_js %}{% endblock %}
 
