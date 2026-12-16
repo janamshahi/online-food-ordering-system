@@ -1,0 +1,815 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Hungry Restaurant | Home
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* HERO */
+.hero-section {
+    position: relative;
+    min-height: 650px;
+    padding: 150px 0 55px;
+    background:
+        linear-gradient(rgba(0,0,0,.48), rgba(0,0,0,.48)),
+        url("{% static 'images/hero.jpg' %}") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,.35), transparent);
+}
+
+.hero-container {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-badge {
+    display: inline-flex;
+    gap: 6px;
+    background: #e3e179;
+    color: #333214;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 13px;
+}
+
+.hero-title {
+    color: #fff;
+    font-size: clamp(38px, 6vw, 70px);
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.hero-title span {
+    color: #cecc2a;
+}
+
+.hero-description {
+    max-width: 600px;
+    color: rgba(255,255,255,.9);
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 22px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-order, .btn-explore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.btn-order {
+    background: #b5b32d;
+    color: #fff;
+}
+
+.btn-order:hover {
+    background: #99972f;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.btn-explore {
+    border: 1px solid #fff;
+    color: #fff;
+}
+
+.btn-explore:hover {
+    background: #add02d;
+    color: #333;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    margin-top: 35px;
+}
+
+.hero-stats div {
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-stats strong {
+    color: #dcd503;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.hero-stats span {
+    color: rgba(255,255,255,.75);
+    font-size: 12px;
+}
+
+/* COMMON SECTIONS */
+.section-padding {
+    padding: 50px 0;
+}
+
+.section-heading {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 30px;
+}
+
+.section-heading strong {
+    color: #8a881f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.section-heading h2 {
+    color: #333;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 7px 0;
+}
+
+.section-heading p {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* CATEGORIES */
+#categories {
+    background: #fafaf5;
+}
+
+.category-card {
+    width: 100%;
+    height: 100%;
+    padding: 15px 8px;
+    background: #fff;
+    border: 1px solid #d2d2c0;
+    border-radius: 11px;
+    text-align: center;
+    transition: .3s;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    border-color: #969404;
+    box-shadow: 0 8px 20px rgba(0,0,0,.07);
+}
+
+.category-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.category-image img {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+}
+
+.category-card h6 {
+    color: #333;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* FOOD MENU */
+#foods {
+    background: #f7f7f2;
+}
+
+.food-card {
+    height: 100%;
+    background: #fff;
+    border: 1px solid #e7e7d5;
+    border-radius: 13px;
+    overflow: hidden;
+    transition: .3s;
+}
+
+.food-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0,0,0,.09);
+}
+
+.food-image {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background: #eee;
+}
+
+.food-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: .4s;
+}
+
+.food-card:hover .food-image img {
+    transform: scale(1.06);
+}
+
+.food-placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8a881f;
+    font-size: 38px;
+}
+
+.food-badge {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    background: rgba(214,211,62,.95);
+    color: #555315;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.food-body {
+    padding: 14px;
+}
+
+.food-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-bottom: 7px;
+}
+
+.food-rating i {
+    color: #f2c744;
+    font-size: 11px;
+}
+
+.rating-number {
+    color: #555;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.review-count, .new-rating {
+    color: #999;
+    font-size: 11px;
+}
+
+.food-body h4 {
+    color: #333;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.food-body > p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.6;
+    min-height: 38px;
+    margin-bottom: 10px;
+}
+
+.food-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+
+.food-bottom strong {
+    color: #77751d;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.add-cart-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #b8b63b;
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.add-cart-btn:hover {
+    background: #99972f;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.view-menu-container {
+    margin-top: 25px;
+}
+
+.view-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #b8b63b;
+    color: #fff;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.view-menu-btn:hover {
+    background: #99972f;
+    color: #fff;
+}
+
+/* WHY CHOOSE US */
+.service-card {
+    height: 100%;
+    padding: 22px 15px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e7e7d5;
+    border-radius: 13px;
+    transition: .3s;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,.07);
+    border-color: #bfbc15;
+}
+
+.service-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #ececbd;
+    color: #77751d;
+    font-size: 25px;
+}
+
+.service-card h4 {
+    color: #333;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.service-card p {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* EMPTY STATE */
+.empty-box {
+    padding: 25px 15px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e7e7d5;
+    border-radius: 12px;
+    color: #777;
+}
+
+.empty-box i {
+    display: block;
+    color: #b8b63b;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.empty-box h5, .empty-box h6 {
+    color: #444;
+    font-weight: 700;
+}
+
+/* RESPONSIVE */
+@media (max-width: 991px) {
+    .hero-section {
+        min-height: 550px;
+        padding: 120px 0 50px;
+    }
+
+    .food-image {
+        height: 205px;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero-section {
+        min-height: 560px;
+        padding: 110px 0 45px;
+    }
+
+    .hero-title {
+        font-size: clamp(30px, 8vw, 42px);
+    }
+
+    .hero-description {
+        font-size: 12px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .btn-order, .btn-explore {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .hero-stats {
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .hero-stats strong {
+        font-size: 16px;
+    }
+
+    .hero-stats span {
+        font-size: 9px;
+    }
+
+    .section-padding {
+        padding: 40px 0;
+    }
+
+    .section-heading h2 {
+        font-size: 24px;
+    }
+
+    .category-card {
+        min-height: 110px;
+    }
+
+    .category-image img {
+        width: 50px;
+        height: 50px;
+    }
+
+    .food-image {
+        height: 190px;
+    }
+}
+
+@media (max-width: 575px) {
+    .hero-section {
+        min-height: 530px;
+    }
+
+    .hero-title {
+        font-size: 29px;
+    }
+
+    .hero-stats {
+        gap: 8px;
+    }
+
+    .hero-stats span {
+        font-size: 8px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+
+    <div class="container hero-container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+
+                <div class="hero-badge">
+                    <i class="bi bi-stars"></i>
+                    Fresh • Delicious • Fast Delivery
+                </div>
+
+                {% if request.user.is_authenticated %}
+                    <h1 class="hero-title">
+                        Welcome,
+                        <span>
+                            {{ request.user.first_name|default:request.user.username }}
+                        </span>
+                    </h1>
+                {% else %}
+                    <h1 class="hero-title">
+                        Delicious Food.
+                        <span>Delivered Fast.</span>
+                    </h1>
+                {% endif %}
+
+                <p class="hero-description">
+                    Discover delicious meals prepared with fresh
+                    ingredients and delivered straight to your doorstep.
+                    Your favorite food is just a few clicks away.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="#foods" class="btn-order">
+                        <i class="bi bi-bag-check me-2"></i>
+                        Order Now
+                    </a>
+
+                    <a href="#categories" class="btn-explore">
+                        Explore Menu
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div>
+                        <strong>500+</strong>
+                        <span>Happy Customers</span>
+                    </div>
+
+                    <div>
+                        <strong>40+</strong>
+                        <span>Food Items</span>
+                    </div>
+
+                    <div>
+                        <strong>40 min</strong>
+                        <span>Average Delivery</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories" class="section-padding">
+    <div class="container">
+
+        <div class="section-heading">
+            <strong>EXPLORE</strong>
+            <h2>Food Categories</h2>
+            <p>Choose from our delicious collection of food categories.</p>
+        </div>
+
+        <div class="row g-3">
+            {% for category in categories %}
+                <div class="col-lg-2 col-md-3 col-4">
+                    <div class="category-card">
+
+                        {% if category.image %}
+                            <div class="category-image">
+                                <img src="{{ category.image.url }}"
+                                     alt="{{ category.name }}"
+                                     class="rounded-circle">
+                            </div>
+                        {% else %}
+                            <div class="category-image" style="height:65px;">
+                                <i class="bi bi-image"
+                                   style="font-size:28px;color:#77751d;"></i>
+                            </div>
+                        {% endif %}
+
+                        <h6 class="mb-0 text-truncate">
+                            {{ category.name }}
+                        </h6>
+
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="empty-box">
+                        <i class="bi bi-grid"></i>
+                        <h6>No Categories Available</h6>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOD MENU -->
+<section id="foods" class="section-padding">
+    <div class="container">
+
+        <div class="section-heading">
+            <strong>OUR MENU</strong>
+            <h2>Popular Foods</h2>
+            <p>Freshly prepared dishes from Hungry Restaurant.</p>
+        </div>
+
+        <div class="row g-4">
+
+            {% for food in foods %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="food-card">
+
+                        <div class="food-image">
+                            {% if food.dish_image %}
+                                <img src="{{ food.dish_image.url }}"
+                                     alt="{{ food.dish_name }}">
+                            {% else %}
+                                <div class="food-placeholder">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            {% endif %}
+
+                            <span class="food-badge">
+                                {{ food.category.name }}
+                            </span>
+                        </div>
+
+                        <div class="food-body">
+
+                            <div class="food-rating">
+                                {% if food.average_rating %}
+                                    {% for star in "12345" %}
+                                        {% if forloop.counter <= food.average_rating|floatformat:0 %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    <span class="rating-number">
+                                        {{ food.average_rating|floatformat:1 }}
+                                    </span>
+
+                                    <span class="review-count">
+                                        ({{ food.review_count }} reviews)
+                                    </span>
+                                {% else %}
+                                    {% for star in "12345" %}
+                                        <i class="bi bi-star"></i>
+                                    {% endfor %}
+
+                                    <span class="new-rating">
+                                        No ratings yet
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <h4>{{ food.dish_name }}</h4>
+
+                            <p>
+                                {{ food.dish_details|truncatechars:75 }}
+                            </p>
+
+                            <div class="food-bottom">
+                                <strong>
+                                    Rs. {{ food.dish_price }}
+                                </strong>
+
+                                {% if request.user.is_authenticated %}
+                                    <a href="{% url 'add_to_cart' food.id %}"
+                                       class="add-cart-btn"
+                                       title="Add to Cart">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'login' %}"
+                                       class="add-cart-btn"
+                                       title="Login to order">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            {% empty %}
+                <div class="col-12">
+                    <div class="empty-box">
+                        <i class="bi bi-basket"></i>
+                        <h5>No Food Available</h5>
+                        <p>Delicious food items will appear here.</p>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="text-center view-menu-container">
+            <a href="{% url 'customer_menu' %}" class="view-menu-btn">
+                View Full Menu
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section id="about" class="section-padding bg-light">
+    <div class="container">
+
+        <div class="section-heading">
+            <h2>Why Choose Hungry Restaurant?</h2>
+            <p>We make ordering your favorite food simple and enjoyable.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-3 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="bi bi-basket2"></i>
+                    </div>
+                    <h4>Fresh Food</h4>
+                    <p>
+                        We prepare every meal using fresh,
+                        quality ingredients.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <h4>Fast Delivery</h4>
+                    <p>
+                        Get your favorite food delivered quickly
+                        to your doorstep.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h4>Secure Payment</h4>
+                    <p>
+                        Your payment information is protected
+                        with secure checkout.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h4>Easy Support</h4>
+                    <p>
+                        Our support team is ready to help
+                        whenever you need us.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

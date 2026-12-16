@@ -1,0 +1,1166 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Checkout | Hungry Restaurant
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================================
+       CHECKOUT PAGE
+    ====================================================== */
+
+    .checkout-page {
+
+        padding-top: 45px;
+
+        padding-bottom: 60px;
+
+    }
+
+
+    /* =====================================================
+       CARDS
+    ====================================================== */
+
+    .checkout-card,
+    .summary-card {
+
+        background: #fff;
+
+        border-radius: 15px;
+
+        padding: 25px;
+
+        box-shadow:
+            0 6px 25px
+            rgba(0, 0, 0, .07);
+
+    }
+
+
+    .section-title {
+
+        font-size: 18px;
+
+        font-weight: 700;
+
+        margin-bottom: 20px;
+
+    }
+
+
+    /* =====================================================
+       FORM
+    ====================================================== */
+
+    .checkout-card .form-label {
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+    }
+
+
+    .checkout-card .form-control {
+
+        border-color: #ddd;
+
+        min-height: 45px;
+
+    }
+
+
+    .checkout-card .form-control:focus {
+
+        border-color: #b8b63b;
+
+        box-shadow:
+            0 0 0 3px
+            rgba(184, 182, 59, .15);
+
+    }
+
+
+    .checkout-card textarea.form-control {
+
+        min-height: 100px;
+
+        resize: vertical;
+
+    }
+
+
+    /* =====================================================
+       ADDRESS
+    ====================================================== */
+
+    .edit-address {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-bottom: 8px;
+
+        gap: 10px;
+
+    }
+
+
+    #editAddressBtn {
+
+        font-size: 11px;
+
+        white-space: nowrap;
+
+    }
+
+
+    #addressHelp {
+
+        font-size: 11px;
+
+    }
+
+
+    /* =====================================================
+       PAYMENT OPTIONS
+    ====================================================== */
+
+    .payment-option {
+
+        display: block;
+
+        border: 1px solid #ddd;
+
+        border-radius: 10px;
+
+        padding: 15px;
+
+        margin-bottom: 12px;
+
+        cursor: pointer;
+
+        transition: .2s;
+
+        background: #fff;
+
+    }
+
+
+    .payment-option:hover {
+
+        border-color: #b8b63b;
+
+        background: #fffef0;
+
+    }
+
+
+    .payment-option.selected {
+
+        border-color: #b8b63b;
+
+        background: #fffef0;
+
+        box-shadow:
+            0 0 0 2px
+            rgba(184, 182, 59, .12);
+
+    }
+
+
+    .payment-option input {
+
+        margin-right: 8px;
+
+        cursor: pointer;
+
+    }
+
+
+    .payment-icon {
+
+        color: #9d9a28;
+
+        font-size: 21px;
+
+        margin-right: 8px;
+
+        vertical-align: middle;
+
+    }
+
+
+    /* =====================================================
+       ESEWA BADGE
+    ====================================================== */
+
+    .esewa-badge {
+
+        display: inline-block;
+
+        margin-left: 8px;
+
+        padding: 4px 9px;
+
+        border-radius: 20px;
+
+        background: #e8f5e9;
+
+        color: #287a3d;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+    }
+
+
+    /* =====================================================
+       PAYMENT HELP
+    ====================================================== */
+
+    .payment-help {
+
+        margin-top: 5px;
+
+        padding-left: 28px;
+
+        font-size: 12px;
+
+        color: #6c757d;
+
+    }
+
+
+    /* =====================================================
+       ONLINE PAYMENT DISABLED
+    ====================================================== */
+
+    .payment-option-disabled {
+
+        position: relative;
+
+        opacity: .68;
+
+        cursor: not-allowed;
+
+        background: #f5f5f5;
+
+        border-color: #d6d6d6;
+
+        box-shadow: none;
+
+        pointer-events: none;
+
+    }
+
+
+    .payment-option-disabled:hover {
+
+        border-color: #d6d6d6;
+
+        background: #f5f5f5;
+
+        box-shadow: none;
+
+    }
+
+
+    .payment-option-disabled .payment-icon {
+
+        color: #888;
+
+    }
+
+
+    .payment-option-disabled strong {
+
+        color: #666;
+
+    }
+
+
+    /* =====================================================
+       MAINTENANCE BADGE
+    ====================================================== */
+
+    .maintenance-badge {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        margin-left: 8px;
+
+        padding: 5px 10px;
+
+        border-radius: 20px;
+
+        background: #fff3cd;
+
+        color: #856404;
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+
+    }
+
+
+    /* =====================================================
+       MAINTENANCE MESSAGE
+    ====================================================== */
+
+    .maintenance-message {
+
+        padding: 10px 12px;
+
+        border-radius: 8px;
+
+        background: #fff8e1;
+
+        color: #856404;
+
+        border: 1px solid #f0d98c;
+
+        line-height: 1.5;
+
+    }
+
+
+    /* =====================================================
+       ORDER SUMMARY
+    ====================================================== */
+
+    .summary-card {
+
+        position: sticky;
+
+        top: 90px;
+
+    }
+
+
+    .summary-item {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: flex-start;
+
+        margin-bottom: 12px;
+
+        font-size: 13px;
+
+        gap: 20px;
+
+    }
+
+
+    .summary-item span {
+
+        flex: 1;
+
+    }
+
+
+    .summary-item strong {
+
+        white-space: nowrap;
+
+    }
+
+
+    .total {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        font-size: 21px;
+
+        font-weight: 800;
+
+        color: #198754;
+
+    }
+
+
+    /* =====================================================
+       PLACE ORDER BUTTON
+    ====================================================== */
+
+    .place-order-btn {
+
+        width: 100%;
+
+        border: none;
+
+        border-radius: 9px;
+
+        padding: 12px;
+
+        margin-top: 15px;
+
+        background: #b8b63b;
+
+        color: #111;
+
+        font-weight: 700;
+
+        transition: .2s;
+
+    }
+
+
+    .place-order-btn:hover {
+
+        background: #9f9d2d;
+
+        color: #fff;
+
+    }
+
+
+    .place-order-btn:disabled {
+
+        opacity: .7;
+
+        cursor: not-allowed;
+
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ====================================================== */
+
+    @media (max-width: 768px) {
+
+        .checkout-page {
+
+            padding-top: 25px;
+
+        }
+
+
+        .checkout-card,
+        .summary-card {
+
+            padding: 20px;
+
+        }
+
+
+        .summary-card {
+
+            position: static;
+
+        }
+
+
+        .esewa-badge {
+
+            display: block;
+
+            width: fit-content;
+
+            margin-left: 28px;
+
+            margin-top: 8px;
+
+        }
+
+
+        .maintenance-badge {
+
+            display: flex;
+
+            width: fit-content;
+
+            margin-left: 28px;
+
+            margin-top: 8px;
+
+        }
+
+    }
+
+
+    @media (max-width: 576px) {
+
+        .checkout-page {
+
+            padding-left: 8px;
+
+            padding-right: 8px;
+
+        }
+
+
+        .checkout-card,
+        .summary-card {
+
+            padding: 17px;
+
+            border-radius: 12px;
+
+        }
+
+
+        .payment-option {
+
+            padding: 13px;
+
+        }
+
+
+        .maintenance-message {
+
+            padding: 9px;
+
+            font-size: 11px;
+
+        }
+
+
+        .edit-address {
+
+            align-items: flex-start;
+
+            flex-direction: column;
+
+        }
+
+
+        #editAddressBtn {
+
+            align-self: flex-end;
+
+        }
+
+
+        .total {
+
+            font-size: 19px;
+
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="container checkout-page">
+
+
+    <!-- =================================================
+         MESSAGES
+    ================================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div
+                class="alert
+                {% if message.tags == 'success' %}
+                    alert-success
+                {% elif message.tags == 'warning' %}
+                    alert-warning
+                {% else %}
+                    alert-danger
+                {% endif %}"
+            >
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+
+    <div class="row g-4">
+
+
+        <!-- =================================================
+             CHECKOUT FORM
+        ================================================== -->
+
+        <div class="col-lg-7">
+
+            <div class="checkout-card">
+
+
+                <!-- TITLE -->
+
+                <h4 class="section-title">
+
+                    <i class="bi bi-bag-check me-2"></i>
+
+                    Checkout
+
+                </h4>
+
+
+
+                <form
+                    method="POST"
+                    id="checkoutForm"
+                >
+
+                    {% csrf_token %}
+
+
+
+                    <!-- =================================================
+                         CUSTOMER NAME
+                    ================================================== -->
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Customer Name
+
+                        </label>
+
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            value="{{ request.user.first_name }} {{ request.user.last_name }}"
+                            readonly
+                        >
+
+                    </div>
+
+
+
+                    <!-- =================================================
+                         PHONE
+                    ================================================== -->
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Phone Number
+
+                        </label>
+
+
+                        <input
+                            type="text"
+                            name="phone"
+                            class="form-control"
+                            value="{{ customer.phone }}"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- =================================================
+                         DELIVERY ADDRESS
+                    ================================================== -->
+
+                    <div class="mb-4">
+
+
+                        <div class="edit-address">
+
+
+                            <label class="form-label mb-0">
+
+                                Delivery Address
+
+                            </label>
+
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-dark"
+                                id="editAddressBtn"
+                            >
+
+                                <i class="bi bi-pencil"></i>
+
+                                Edit Address
+
+                            </button>
+
+
+                        </div>
+
+
+
+                        <textarea
+                            name="delivery_address"
+                            id="deliveryAddress"
+                            class="form-control"
+                            rows="4"
+                            readonly
+                            required
+                        >{{ customer.address }}</textarea>
+
+
+
+                        <small
+                            class="text-muted"
+                            id="addressHelp"
+                        >
+
+                            Your saved profile address is shown here.
+
+                        </small>
+
+
+                    </div>
+
+
+
+                    <!-- =================================================
+                         PAYMENT METHOD
+                    ================================================== -->
+
+                    <h5 class="section-title">
+
+                        <i class="bi bi-credit-card me-2"></i>
+
+                        Payment Method
+
+                    </h5>
+
+
+
+                    <!-- =================================================
+                         CASH ON DELIVERY
+                    ================================================== -->
+
+                    <label
+                        class="payment-option"
+                        id="codOption"
+                    >
+
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="COD"
+                            required
+                        >
+
+
+                        <i class="bi bi-cash-stack payment-icon"></i>
+
+
+                        <strong>
+
+                            Cash on Delivery
+
+                        </strong>
+
+
+                        <small class="d-block text-muted mt-1">
+
+                            Pay when your order is delivered.
+
+                        </small>
+
+                    </label>
+
+
+
+                    <!-- =================================================
+                         ESEWA ONLINE PAYMENT
+                    ================================================== -->
+
+                    <label
+                        class="payment-option payment-option-disabled"
+                        id="onlineOption"
+                        aria-disabled="true"
+                    >
+
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="ONLINE"
+                            disabled
+                        >
+
+
+                        <i class="bi bi-credit-card payment-icon"></i>
+
+
+                        <strong>
+
+                            Online Payment
+
+                        </strong>
+
+
+                        <span class="esewa-badge">
+
+                            <i class="bi bi-shield-check me-1"></i>
+
+                            eSewa
+
+                        </span>
+
+
+                        <span class="maintenance-badge">
+
+                            <i class="bi bi-tools me-1"></i>
+
+                            Under Maintenance
+
+                        </span>
+
+
+                        <small class="d-block text-muted mt-2">
+
+                            Online payment is temporarily unavailable.
+
+                        </small>
+
+
+                        <div class="payment-help maintenance-message">
+
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            Our online payment system is currently
+                            under maintenance. Please use Cash on
+                            Delivery for your order.
+
+                        </div>
+
+                    </label>
+
+
+
+                    <!-- =================================================
+                         PLACE ORDER
+                    ================================================== -->
+
+                    <button
+                        type="submit"
+                        class="place-order-btn"
+                        id="placeOrderBtn"
+                    >
+
+                        <i
+                            class="bi bi-check-circle me-2"
+                            id="placeOrderIcon"
+                        ></i>
+
+
+                        <span id="placeOrderText">
+
+                            Place Order
+
+                        </span>
+
+                    </button>
+
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ORDER SUMMARY
+        ================================================== -->
+
+        <div class="col-lg-5">
+
+            <div class="summary-card">
+
+
+                <!-- SUMMARY TITLE -->
+
+                <h5 class="fw-bold mb-4">
+
+                    <i class="bi bi-receipt me-2"></i>
+
+                    Order Summary
+
+                </h5>
+
+
+
+                <!-- CART ITEMS -->
+
+                {% for item in cart_items %}
+
+                    <div class="summary-item">
+
+                        <span>
+
+                            {{ item.menu.dish_name }}
+
+                            × {{ item.quantity }}
+
+                        </span>
+
+
+                        <strong>
+
+                            Rs. {{ item.menu.dish_price }}
+
+                        </strong>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="text-muted">
+
+                        Your cart is empty.
+
+                    </p>
+
+                {% endfor %}
+
+
+
+                <hr>
+
+
+
+                <!-- TOTAL -->
+
+                <div class="total">
+
+                    <span>
+
+                        Total
+
+                    </span>
+
+
+                    <span>
+
+                        Rs. {{ total }}
+
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+
+    /* =====================================================
+       ADDRESS EDIT
+    ====================================================== */
+
+    const editAddressBtn =
+        document.getElementById("editAddressBtn");
+
+
+    const deliveryAddress =
+        document.getElementById("deliveryAddress");
+
+
+    const addressHelp =
+        document.getElementById("addressHelp");
+
+
+    if (
+        editAddressBtn &&
+        deliveryAddress
+    ) {
+
+
+        editAddressBtn.addEventListener(
+            "click",
+            function () {
+
+
+                if (
+                    deliveryAddress.hasAttribute("readonly")
+                ) {
+
+
+                    deliveryAddress.removeAttribute(
+                        "readonly"
+                    );
+
+
+                    deliveryAddress.focus();
+
+
+                    editAddressBtn.innerHTML =
+                        '<i class="bi bi-check-lg"></i> Save Address';
+
+
+                    addressHelp.textContent =
+                        "Edit the address and click Save Address.";
+
+
+                } else {
+
+
+                    deliveryAddress.setAttribute(
+                        "readonly",
+                        "readonly"
+                    );
+
+
+                    editAddressBtn.innerHTML =
+                        '<i class="bi bi-pencil"></i> Edit Address';
+
+
+                    addressHelp.textContent =
+                        "This address will be saved with your order.";
+
+                }
+
+            }
+        );
+
+    }
+
+
+
+    /* =====================================================
+       PAYMENT METHOD UI
+    ====================================================== */
+
+    const codOption =
+        document.getElementById("codOption");
+
+
+    const paymentInputs =
+        document.querySelectorAll(
+            'input[name="payment_method"]:not(:disabled)'
+        );
+
+
+    paymentInputs.forEach(
+        function (input) {
+
+
+            input.addEventListener(
+                "change",
+                function () {
+
+
+                    document
+                        .querySelectorAll(".payment-option")
+                        .forEach(function (option) {
+
+                            option.classList.remove(
+                                "selected"
+                            );
+
+                        });
+
+
+                    if (
+                        input.value === "COD"
+                    ) {
+
+                        codOption.classList.add(
+                            "selected"
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+
+    /* =====================================================
+       FORM SUBMIT PROTECTION
+    ====================================================== */
+
+    const checkoutForm =
+        document.getElementById("checkoutForm");
+
+
+    const placeOrderBtn =
+        document.getElementById("placeOrderBtn");
+
+
+    const placeOrderText =
+        document.getElementById("placeOrderText");
+
+
+    if (
+        checkoutForm &&
+        placeOrderBtn
+    ) {
+
+
+        checkoutForm.addEventListener(
+            "submit",
+            function () {
+
+
+                placeOrderBtn.disabled = true;
+
+
+                placeOrderText.textContent =
+                    "Processing...";
+
+
+            }
+        );
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

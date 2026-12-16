@@ -1,0 +1,185 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP | Hungry Restaurant</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fff4e8, #ffe0c2);
+            font-family: Arial, sans-serif;
+        }
+
+        .otp-card {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.12);
+        }
+
+        .otp-icon {
+            font-size: 45px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .otp-input {
+            text-align: center;
+            letter-spacing: 12px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .btn-verify {
+            background: #e87522;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+        }
+
+        .btn-verify:hover {
+            background: #c85b12;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="otp-card">
+
+    <div class="otp-icon">📱</div>
+
+    <h3 class="text-center fw-bold">Verify Your Phone</h3>
+
+    <p class="text-center text-muted">
+        Enter the 6-digit OTP sent to
+        <strong>{{ phone }}</strong>
+    </p>
+
+    <div id="message"></div>
+
+    <form id="otpForm">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            id="phone"
+            value="{{ phone }}"
+        >
+
+        <div class="mb-4">
+            <input
+                type="text"
+                id="otp"
+                class="form-control otp-input"
+                placeholder="000000"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+            >
+        </div>
+
+        <button
+            type="submit"
+            class="btn btn-verify w-100"
+            id="verifyBtn"
+        >
+            Verify OTP
+        </button>
+
+    </form>
+
+    <p class="text-center mt-4 mb-0">
+        <a href="{% url 'register' %}" class="text-decoration-none">
+            Back to Registration
+        </a>
+    </p>
+
+</div>
+
+<script>
+document.getElementById("otpForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const phone = document.getElementById("phone").value;
+    const otp = document.getElementById("otp").value;
+    const message = document.getElementById("message");
+    const button = document.getElementById("verifyBtn");
+
+    button.disabled = true;
+    button.innerText = "Verifying...";
+
+    try {
+
+        const response = await fetch("{% url 'verify_otp' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                phone: phone,
+                otp: otp
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+
+            message.innerHTML = `
+                <div class="alert alert-success">
+                    ${data.message}
+                    Redirecting...
+                </div>
+            `;
+
+            setTimeout(() => {
+                window.location.href = "{% url 'register' %}";
+            }, 1200);
+
+        } else {
+
+            message.innerHTML = `
+                <div class="alert alert-danger">
+                    ${data.message}
+                </div>
+            `;
+
+        }
+
+    } catch (error) {
+
+        message.innerHTML = `
+            <div class="alert alert-danger">
+                Something went wrong. Please try again.
+            </div>
+        `;
+
+    }
+
+    button.disabled = false;
+    button.innerText = "Verify OTP";
+
+});
+</script>
+
+</body>
+</html>

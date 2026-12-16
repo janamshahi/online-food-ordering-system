@@ -1,0 +1,936 @@
+{% extends "dashboard/base.html" %}
+
+{% load static %}
+
+
+{% block title %}
+
+    Menu Management | Hungry Restaurant
+
+{% endblock %}
+
+
+{% block navbar_title %}
+
+    Menu Management
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* =========================================================
+   MENU MANAGEMENT PAGE
+========================================================= */
+
+.menu-page {
+    padding-bottom: 35px;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.menu-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.menu-page-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #222;
+}
+
+.menu-page-subtitle {
+    margin-top: 6px;
+    margin-bottom: 0;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   ADD MENU BUTTON
+========================================================= */
+
+.btn-add-menu {
+    background: #b8b63b;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .2s ease;
+}
+
+.btn-add-menu:hover {
+    background: #9f9d2d;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   MESSAGES
+========================================================= */
+
+.menu-message {
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   MENU CARD
+========================================================= */
+
+.menu-card {
+    background: #fff;
+    border: none;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .07);
+}
+
+
+/* =========================================================
+   MENU CARD HEADER
+========================================================= */
+
+.menu-card-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.menu-search-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.menu-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #777;
+    z-index: 2;
+}
+
+.menu-search {
+    height: 43px;
+    padding-left: 42px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.menu-search:focus {
+    border-color: #b8b63b;
+    box-shadow: 0 0 0 .15rem rgba(184, 182, 59, .20);
+}
+
+
+/* =========================================================
+   CATEGORY BUTTON
+========================================================= */
+
+.btn-categories {
+    height: 43px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 0 18px;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-categories:hover {
+    background: #222;
+    color: #fff;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.menu-table {
+    margin-bottom: 0;
+}
+
+.menu-table thead th {
+    background: #f7f7f7;
+    color: #555;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid #e8e8e8;
+    padding: 15px 14px;
+    white-space: nowrap;
+}
+
+.menu-table tbody td {
+    vertical-align: middle;
+    padding: 14px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+}
+
+.menu-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.menu-table tbody tr:hover {
+    background: #fafaf5;
+}
+
+
+/* =========================================================
+   FOOD IMAGE
+========================================================= */
+
+.food-image {
+    width: 75px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.food-placeholder {
+    width: 75px;
+    height: 60px;
+    border-radius: 8px;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 22px;
+}
+
+
+/* =========================================================
+   FOOD INFORMATION
+========================================================= */
+
+.dish-name {
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 3px;
+}
+
+.dish-details {
+    color: #888;
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   PRICE
+========================================================= */
+
+.menu-price {
+    color: #198754;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   CATEGORY BADGE
+========================================================= */
+
+.category-badge {
+    background: #f1f1df;
+    color: #555;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   AVAILABILITY
+========================================================= */
+
+.badge-available {
+    background: #dff3e3;
+    color: #218838;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-unavailable {
+    background: #f8d7da;
+    color: #b02a37;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.action-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.action-edit {
+    color: #0d6efd;
+    border: 1px solid #0d6efd;
+    background: #fff;
+}
+
+.action-edit:hover {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.action-delete {
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    background: #fff;
+}
+
+.action-delete:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-menu {
+    padding: 65px 20px !important;
+    text-align: center;
+}
+
+.empty-menu-icon {
+    font-size: 52px;
+    color: #bbb;
+}
+
+.empty-menu h5 {
+    margin-top: 15px;
+    font-weight: 700;
+}
+
+.empty-menu p {
+    color: #888;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   TABLE FOOTER
+========================================================= */
+
+.menu-count {
+    padding: 14px 20px;
+    border-top: 1px solid #eee;
+    background: #fafafa;
+    color: #777;
+    font-size: 13px;
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="menu-page">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="menu-page-header">
+
+        <div>
+
+            <h2 class="menu-page-title">
+                Menu Management
+            </h2>
+
+            <p class="menu-page-subtitle">
+                Add, edit and manage your restaurant food items.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'add_menu' %}"
+            class="btn-add-menu"
+        >
+
+            <i class="bi bi-plus-lg"></i>
+
+            Add Menu
+
+        </a>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MESSAGES
+    ====================================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div
+                class="alert alert-success alert-dismissible fade show menu-message"
+                role="alert"
+            >
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {{ message }}
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                ></button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+
+    <!-- =====================================================
+         MENU CARD
+    ====================================================== -->
+
+    <div class="menu-card">
+
+
+        <!-- =================================================
+             SEARCH / CATEGORY HEADER
+        ================================================== -->
+
+        <div class="menu-card-header">
+
+            <div class="row g-3 align-items-center">
+
+
+                <!-- SEARCH -->
+
+                <div class="col-md-7">
+
+                    <div class="menu-search-wrapper">
+
+                        <i class="bi bi-search menu-search-icon"></i>
+
+                        <input
+                            type="text"
+                            id="menuSearch"
+                            class="form-control menu-search"
+                            placeholder="Search dish, category or restaurant..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- CATEGORY -->
+
+                <div class="col-md-5 text-end">
+
+                    <a
+                        href="{% url 'category_list' %}"
+                        class="btn btn-categories"
+                    >
+
+                        <i class="bi bi-grid me-1"></i>
+
+                        Categories
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             MENU TABLE
+        ================================================== -->
+
+        <div class="table-responsive">
+
+            <table
+                class="table table-hover menu-table"
+                id="menuTable"
+            >
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Food
+                        </th>
+
+                        <th>
+                            Category
+                        </th>
+
+                        <th>
+                            Restaurant
+                        </th>
+
+                        <th>
+                            Price
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Created
+                        </th>
+
+                        <th class="text-center">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                {% for menu in menus %}
+
+                    <tr>
+
+
+                        <!-- =================================
+                             FOOD
+                        ================================== -->
+
+                        <td>
+
+                            <div class="d-flex align-items-center gap-3">
+
+
+                                {% if menu.dish_image %}
+
+                                    <img
+                                        src="{{ menu.dish_image.url }}"
+                                        alt="{{ menu.dish_name }}"
+                                        class="food-image"
+                                    >
+
+                                {% else %}
+
+                                    <div class="food-placeholder">
+
+                                        <i class="bi bi-image"></i>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                <div>
+
+                                    <div class="dish-name">
+
+                                        {{ menu.dish_name }}
+
+                                    </div>
+
+                                    <div class="dish-details">
+
+                                        {{ menu.dish_details|truncatechars:45 }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+
+                        <!-- =================================
+                             CATEGORY
+                        ================================== -->
+
+                        <td>
+
+                            <span class="category-badge">
+
+                                {{ menu.category.name }}
+
+                            </span>
+
+                        </td>
+
+
+
+                        <!-- =================================
+                             RESTAURANT
+                        ================================== -->
+
+                        <td>
+
+                            {{ menu.restaurant.name }}
+
+                        </td>
+
+
+
+                        <!-- =================================
+                             PRICE
+                        ================================== -->
+
+                        <td class="menu-price">
+
+                            Rs. {{ menu.dish_price }}
+
+                        </td>
+
+
+
+                        <!-- =================================
+                             STATUS
+                        ================================== -->
+
+                        <td>
+
+                            {% if menu.is_available %}
+
+                                <span class="badge-available">
+
+                                    Available
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge-unavailable">
+
+                                    Unavailable
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+
+                        <!-- =================================
+                             CREATED
+                        ================================== -->
+
+                        <td>
+
+                            {{ menu.created_at|date:"M d, Y" }}
+
+                        </td>
+
+
+
+                        <!-- =================================
+                             ACTION
+                        ================================== -->
+
+                        <td class="text-center">
+
+
+                            <a
+                                href="{% url 'menu_edit' menu.id %}"
+                                class="action-btn action-edit me-1"
+                                title="Edit Menu"
+                            >
+
+                                <i class="bi bi-pencil"></i>
+
+                            </a>
+
+
+                            <a
+                                href="{% url 'menu_delete' menu.id %}"
+                                class="action-btn action-delete"
+                                title="Delete Menu"
+                                onclick="return confirm('Delete this menu item?');"
+                            >
+
+                                <i class="bi bi-trash"></i>
+
+                            </a>
+
+
+                        </td>
+
+
+                    </tr>
+
+
+                {% empty %}
+
+
+                    <!-- =================================
+                         EMPTY STATE
+                    ================================== -->
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            class="empty-menu"
+                        >
+
+                            <i class="bi bi-basket empty-menu-icon"></i>
+
+                            <h5>
+                                No Menu Items
+                            </h5>
+
+                            <p>
+                                Start by adding your first food item.
+                            </p>
+
+
+                            <a
+                                href="{% url 'add_menu' %}"
+                                class="btn-add-menu"
+                            >
+
+                                <i class="bi bi-plus-lg"></i>
+
+                                Add Menu
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+
+        <!-- =================================================
+             MENU COUNT
+        ================================================== -->
+
+        {% if menus %}
+
+            <div class="menu-count">
+
+                <i class="bi bi-list-ul me-1"></i>
+
+                Showing
+
+                <strong id="visibleMenuCount">
+                    {{ menus|length }}
+                </strong>
+
+                menu item{{ menus|length|pluralize }}
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script>
+
+/* =========================================================
+   MENU SEARCH
+========================================================= */
+
+const searchInput =
+    document.getElementById("menuSearch");
+
+const menuTable =
+    document.getElementById("menuTable");
+
+const visibleMenuCount =
+    document.getElementById("visibleMenuCount");
+
+
+if (searchInput && menuTable) {
+
+    searchInput.addEventListener(
+        "keyup",
+        function () {
+
+            const search =
+                this.value
+                    .toLowerCase()
+                    .trim();
+
+
+            const rows =
+                menuTable.querySelectorAll(
+                    "tbody tr"
+                );
+
+
+            let visibleCount = 0;
+
+
+            rows.forEach(
+                function (row) {
+
+                    /*
+                     * Ignore the empty-state row.
+                     */
+
+                    if (
+                        row.querySelector(
+                            ".empty-menu"
+                        )
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    const rowText =
+                        row.innerText
+                            .toLowerCase();
+
+
+                    if (
+                        rowText.includes(search)
+                    ) {
+
+                        row.style.display = "";
+
+                        visibleCount++;
+
+                    } else {
+
+                        row.style.display = "none";
+
+                    }
+
+                }
+            );
+
+
+            if (visibleMenuCount) {
+
+                visibleMenuCount.textContent =
+                    visibleCount;
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   AUTO CLOSE SUCCESS MESSAGES
+========================================================= */
+
+setTimeout(
+    function () {
+
+        const alerts =
+            document.querySelectorAll(
+                ".menu-message"
+            );
+
+
+        alerts.forEach(
+            function (alertElement) {
+
+                const alert =
+                    bootstrap.Alert.getOrCreateInstance(
+                        alertElement
+                    );
+
+                alert.close();
+
+            }
+        );
+
+    },
+    4000
+);
+
+</script>
+
+{% endblock %}

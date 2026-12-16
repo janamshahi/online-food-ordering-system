@@ -1,0 +1,362 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<style>
+
+    .restaurant-admin-form-wrapper {
+        max-width: 700px;
+        margin: 25px auto;
+    }
+
+
+    .restaurant-admin-card {
+
+        background: #ffffff;
+
+        border: 1px solid #e3e3e3;
+
+        border-radius: 10px;
+
+        padding: 30px;
+
+        box-shadow:
+            0 4px 15px
+            rgba(0, 0, 0, 0.08);
+    }
+
+
+    /* =====================================================
+       HEADER
+    ====================================================== */
+
+    .restaurant-admin-title {
+
+        margin: 0 0 8px;
+
+        font-size: 26px;
+
+        font-weight: 700;
+
+        color: #222;
+    }
+
+
+    .restaurant-admin-description {
+
+        margin: 0 0 25px;
+
+        color: #777;
+
+        font-size: 13px;
+
+        line-height: 1.6;
+    }
+
+
+    /* =====================================================
+       FORM
+    ====================================================== */
+
+    .restaurant-admin-form p {
+
+        margin-bottom: 18px;
+    }
+
+
+    .restaurant-admin-form label {
+
+        display: block;
+
+        margin-bottom: 7px;
+
+        font-weight: 600;
+
+        font-size: 13px;
+
+        color: #333;
+    }
+
+
+    .restaurant-admin-form input,
+    .restaurant-admin-form select,
+    .restaurant-admin-form textarea {
+
+        width: 100%;
+
+        padding: 10px 12px;
+
+        border: 1px solid #cccccc;
+
+        border-radius: 6px;
+
+        background: #ffffff;
+
+        color: #333;
+
+        font-size: 13px;
+
+        box-sizing: border-box;
+    }
+
+
+    .restaurant-admin-form input:focus,
+    .restaurant-admin-form select:focus,
+    .restaurant-admin-form textarea:focus {
+
+        border-color: #417690;
+
+        outline: none;
+
+        box-shadow:
+            0 0 0 2px
+            rgba(65, 118, 144, 0.12);
+    }
+
+
+    /* =====================================================
+       HELP TEXT
+    ====================================================== */
+
+    .restaurant-admin-form .helptext {
+
+        display: block;
+
+        margin-top: 5px;
+
+        color: #888;
+
+        font-size: 11px;
+    }
+
+
+    /* =====================================================
+       ERROR
+    ====================================================== */
+
+    .restaurant-admin-form .errorlist {
+
+        margin: 5px 0 0;
+
+        padding: 0;
+
+        list-style: none;
+
+        color: #ba2121;
+
+        font-size: 12px;
+    }
+
+
+    .form-error-box {
+
+        padding: 12px 15px;
+
+        margin-bottom: 20px;
+
+        border-radius: 6px;
+
+        background: #fff1f1;
+
+        border: 1px solid #f0c4c4;
+
+        color: #ba2121;
+
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       BUTTONS
+    ====================================================== */
+
+    .restaurant-admin-actions {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin-top: 25px;
+    }
+
+
+    .restaurant-admin-actions .button {
+
+        display: inline-block;
+
+        padding: 9px 17px;
+
+        border-radius: 6px;
+
+        text-decoration: none;
+
+        cursor: pointer;
+
+        font-size: 13px;
+
+        font-weight: 600;
+    }
+
+
+    .add-admin-button {
+
+        background: #417690 !important;
+
+        color: #ffffff !important;
+
+        border: 1px solid #417690 !important;
+    }
+
+
+    .add-admin-button:hover {
+
+        background: #305b70 !important;
+
+        border-color: #305b70 !important;
+    }
+
+
+    .cancel-admin-button {
+
+        background: #777 !important;
+
+        color: #ffffff !important;
+
+        border: 1px solid #777 !important;
+    }
+
+
+    .cancel-admin-button:hover {
+
+        background: #555 !important;
+
+        border-color: #555 !important;
+    }
+
+
+    @media (max-width: 700px) {
+
+        .restaurant-admin-form-wrapper {
+
+            margin: 15px;
+
+        }
+
+
+        .restaurant-admin-card {
+
+            padding: 20px;
+
+        }
+
+
+        .restaurant-admin-title {
+
+            font-size: 22px;
+
+        }
+
+
+        .restaurant-admin-actions {
+
+            flex-direction: column;
+
+            align-items: stretch;
+
+        }
+
+
+        .restaurant-admin-actions .button {
+
+            width: 100%;
+
+            text-align: center;
+
+        }
+
+    }
+
+</style>
+
+
+<div class="restaurant-admin-form-wrapper">
+
+
+    <div class="restaurant-admin-card">
+
+
+        <h1 class="restaurant-admin-title">
+
+            Add Restaurant Admin
+
+        </h1>
+
+
+        <p class="restaurant-admin-description">
+
+            Create a restaurant administrator account and
+            assign the dashboard admin to a restaurant.
+
+        </p>
+
+        <form
+            method="POST"
+            class="restaurant-admin-form">
+
+            {% csrf_token %}
+
+
+            <!-- NON FIELD ERRORS -->
+
+            {% if form.non_field_errors %}
+
+                <div class="form-error-box">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- FORM FIELDS -->
+
+            {{ form.as_p }}
+
+
+            <!-- BUTTONS -->
+
+            <div class="restaurant-admin-actions">
+
+
+                <button
+                    type="submit"
+                    class="button add-admin-button">
+
+                    Add Restaurant Admin
+
+                </button>
+
+
+                <a
+                    href="{% url 'admin:accounts_restaurantadmin_changelist' %}"
+                    class="button cancel-admin-button">
+
+                    Cancel
+
+                </a>
+
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

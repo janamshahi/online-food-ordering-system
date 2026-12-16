@@ -1,0 +1,257 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Successful | Hungry Restaurant</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f7f7f2;
+            font-family: "Poppins", sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .success-card {
+            width: 100%;
+            max-width: 620px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 45px 35px;
+            text-align: center;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
+        }
+
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            background: #eaf7d7;
+            color: #6c7a18;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            color: #777;
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+
+        .order-box {
+            background: #f7f7f2;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 9px 0;
+            border-bottom: 1px solid #e5e5df;
+        }
+
+        .order-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .value {
+            color: #222;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .paid {
+            color: #6c7a18;
+        }
+
+        .btn-main {
+            background: #b8b63b;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 25px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .btn-main:hover {
+            background: #9e9c2f;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-custom {
+            background: #f0f0eb;
+            color: #333;
+            border-radius: 12px;
+            padding: 13px 25px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #e4e4de;
+            color: #222;
+        }
+
+        .restaurant-name {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #999;
+        }
+
+        @media (max-width: 576px) {
+            .success-card {
+                padding: 35px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .order-row {
+                flex-direction: column;
+                gap: 3px;
+            }
+
+            .value {
+                text-align: left;
+            }
+
+            .btn-main,
+            .btn-secondary-custom {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="success-card">
+
+    <div class="success-icon">
+        <i class="bi bi-check-lg"></i>
+    </div>
+
+    <h1>Payment Successful!</h1>
+
+    <p class="message">
+        Your eSewa payment has been successfully verified.
+        Your order has been placed successfully.
+    </p>
+
+    {% if order %}
+    <div class="order-box">
+
+        <div class="order-row">
+            <span class="label">Order ID</span>
+            <span class="value">#{{ order.id }}</span>
+        </div>
+
+        <div class="order-row">
+            <span class="label">Amount</span>
+            <span class="value">
+                Rs. {{ order.total_price }}
+            </span>
+        </div>
+
+        <div class="order-row">
+            <span class="label">Payment Method</span>
+            <span class="value">eSewa</span>
+        </div>
+
+        <div class="order-row">
+            <span class="label">Payment Status</span>
+            <span class="value paid">
+                <i class="bi bi-check-circle-fill"></i>
+                Paid
+            </span>
+        </div>
+
+        {% if transaction_id %}
+        <div class="order-row">
+            <span class="label">Transaction ID</span>
+            <span class="value">{{ transaction_id }}</span>
+        </div>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+    <a
+        href="{% url 'order_success' order.id %}"
+        class="btn-main"
+    >
+        <i class="bi bi-receipt me-1"></i>
+        View Order
+    </a>
+
+    <a
+        href="{% url 'my_orders' %}"
+        class="btn-secondary-custom"
+    >
+        My Orders
+    </a>
+
+    <div class="restaurant-name">
+        Hungry Restaurant · Thank you for ordering with us!
+    </div>
+
+</div>
+
+</body>
+</html>

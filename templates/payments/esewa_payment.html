@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+    eSewa Payment | Hungry Restaurant
+</title>
+
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+>
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+>
+
+<style>
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #f7f7f2;
+
+        font-family: "Poppins", sans-serif;
+    }
+
+
+    /* =====================================================
+       WRAPPER
+    ===================================================== */
+
+    .payment-wrapper {
+        width: 100%;
+        max-width: 520px;
+        padding: 20px;
+    }
+
+
+    /* =====================================================
+       CARD
+    ===================================================== */
+
+    .payment-card {
+        background: #ffffff;
+
+        border-radius: 22px;
+
+        padding: 35px;
+
+        box-shadow:
+            0 15px 45px rgba(0, 0, 0, 0.10);
+    }
+
+
+    /* =====================================================
+       BRAND
+    ===================================================== */
+
+    .brand {
+        text-align: center;
+
+        margin-bottom: 25px;
+    }
+
+
+    .brand-icon {
+        width: 64px;
+        height: 64px;
+
+        margin: 0 auto 15px;
+
+        border-radius: 18px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #b8b63b;
+
+        color: #ffffff;
+
+        font-size: 28px;
+        font-weight: 700;
+
+        box-shadow:
+            0 8px 20px rgba(184, 182, 59, 0.25);
+    }
+
+
+    .brand h2 {
+        margin: 0;
+
+        font-size: 25px;
+        font-weight: 700;
+
+        color: #222222;
+    }
+
+
+    .brand p {
+        margin-top: 8px;
+        margin-bottom: 0;
+
+        color: #777777;
+
+        font-size: 14px;
+    }
+
+
+    /* =====================================================
+       ORDER BOX
+    ===================================================== */
+
+    .order-box {
+        background: #f7f7f2;
+
+        border-radius: 15px;
+
+        padding: 18px;
+
+        margin-bottom: 25px;
+    }
+
+
+    .order-row {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 15px;
+
+        padding: 7px 0;
+
+        font-size: 14px;
+    }
+
+
+    .order-row span:first-child {
+        color: #777777;
+    }
+
+
+    .order-row strong {
+        color: #222222;
+
+        text-align: right;
+
+        word-break: break-word;
+    }
+
+
+    /* =====================================================
+       AMOUNT
+    ===================================================== */
+
+    .amount-box {
+        margin-top: 10px;
+
+        padding-top: 15px;
+
+        border-top: 1px solid #dddddd;
+    }
+
+
+    .amount {
+        font-size: 25px;
+
+        font-weight: 700;
+
+        color: #b8b63b;
+    }
+
+
+    /* =====================================================
+       SECURITY
+    ===================================================== */
+
+    .secure-box {
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        padding: 13px 15px;
+
+        border-radius: 12px;
+
+        background: #f3f7ed;
+
+        color: #4d6330;
+
+        font-size: 13px;
+
+        line-height: 1.5;
+
+        margin-bottom: 22px;
+    }
+
+
+    .secure-icon {
+        flex-shrink: 0;
+
+        font-size: 20px;
+    }
+
+
+    /* =====================================================
+       PAYMENT BUTTON
+    ===================================================== */
+
+    .pay-button {
+        width: 100%;
+
+        border: none;
+
+        border-radius: 13px;
+
+        padding: 14px 20px;
+
+        background: #b8b63b;
+
+        color: #ffffff;
+
+        font-size: 15px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            background 0.2s ease,
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+
+    .pay-button:hover {
+        background: #9e9c2f;
+
+        transform: translateY(-1px);
+
+        box-shadow:
+            0 8px 20px rgba(184, 182, 59, 0.25);
+    }
+
+
+    .pay-button:active {
+        transform: translateY(0);
+    }
+
+
+    .pay-button:disabled {
+        opacity: 0.7;
+
+        cursor: not-allowed;
+
+        transform: none;
+
+        box-shadow: none;
+    }
+
+
+    /* =====================================================
+       CANCEL
+    ===================================================== */
+
+    .cancel-link {
+        display: block;
+
+        text-align: center;
+
+        margin-top: 16px;
+
+        color: #777777;
+
+        text-decoration: none;
+
+        font-size: 13px;
+
+        transition: color 0.2s ease;
+    }
+
+
+    .cancel-link:hover {
+        color: #222222;
+    }
+
+
+    /* =====================================================
+       LOADING
+    ===================================================== */
+
+    .loading-text {
+        text-align: center;
+
+        margin-top: 15px;
+
+        color: #777777;
+
+        font-size: 12px;
+
+        min-height: 18px;
+    }
+
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+
+    @media (max-width: 576px) {
+
+        .payment-wrapper {
+            padding: 12px;
+        }
+
+
+        .payment-card {
+            padding: 25px 20px;
+
+            border-radius: 18px;
+        }
+
+
+        .brand h2 {
+            font-size: 22px;
+        }
+
+
+        .brand-icon {
+            width: 58px;
+            height: 58px;
+
+            font-size: 25px;
+        }
+
+
+        .amount {
+            font-size: 22px;
+        }
+
+
+        .order-row {
+            font-size: 13px;
+        }
+
+    }
+
+</style>
+
+
+</head>
+
+<body>
+
+<div class="payment-wrapper">
+
+
+<div class="payment-card">
+
+
+    <!-- =================================================
+         BRAND
+    ================================================== -->
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            H
+        </div>
+
+
+        <h2>
+            Hungry Restaurant
+        </h2>
+
+
+        <p>
+            Secure online payment
+        </p>
+
+    </div>
+
+
+    <!-- =================================================
+         ORDER INFORMATION
+    ================================================== -->
+
+    <div class="order-box">
+
+
+        <div class="order-row">
+
+            <span>
+                Order ID
+            </span>
+
+
+            <strong>
+                #{{ order.id }}
+            </strong>
+
+        </div>
+
+
+        <div class="order-row">
+
+            <span>
+                Payment Method
+            </span>
+
+
+            <strong>
+                eSewa
+            </strong>
+
+        </div>
+
+
+        <div class="order-row amount-box">
+
+            <span>
+                Total Amount
+            </span>
+
+
+            <strong class="amount">
+                Rs. {{ payment_data.total_amount }}
+            </strong>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =================================================
+         SECURITY MESSAGE
+    ================================================== -->
+
+    <div class="secure-box">
+
+        <span class="secure-icon">
+            🔒
+        </span>
+
+
+        <span>
+            You will be redirected to the secure
+            eSewa payment page.
+        </span>
+
+    </div>
+
+
+    <!-- =================================================
+         ESEWA PAYMENT FORM
+    ================================================== -->
+
+    <form
+        method="POST"
+        action="{{ payment_url }}"
+        id="esewaForm"
+    >
+
+
+        {% for key, value in payment_data.items %}
+
+            <input
+                type="hidden"
+                name="{{ key }}"
+                value="{{ value }}"
+            >
+
+        {% endfor %}
+
+
+        <button
+            type="submit"
+            class="pay-button"
+            id="payButton"
+        >
+
+            Continue to eSewa
+
+        </button>
+
+
+    </form>
+
+
+    <!-- =================================================
+         LOADING MESSAGE
+    ================================================== -->
+
+    <div
+        class="loading-text"
+        id="loadingText"
+    >
+
+    </div>
+
+
+    <!-- =================================================
+         CANCEL
+    ================================================== -->
+
+    <a
+        href="{% url 'my_orders' %}"
+        class="cancel-link"
+    >
+
+        Cancel and return to My Orders
+
+    </a>
+
+
+</div>
+
+
+</div>
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const form =
+                document.getElementById(
+                    "esewaForm"
+                );
+
+
+            const button =
+                document.getElementById(
+                    "payButton"
+                );
+
+
+            const loadingText =
+                document.getElementById(
+                    "loadingText"
+                );
+
+
+            if (!form) {
+                return;
+            }
+
+
+            form.addEventListener(
+                "submit",
+                function () {
+
+
+                    /*
+                     * Prevent double-click /
+                     * duplicate submission.
+                     */
+
+                    if (button) {
+
+                        button.disabled = true;
+
+                        button.innerText =
+                            "Redirecting to eSewa...";
+
+                    }
+
+
+                    if (loadingText) {
+
+                        loadingText.innerText =
+                            "Please wait while we redirect you to eSewa...";
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

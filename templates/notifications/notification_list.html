@@ -1,0 +1,786 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+
+{% block title %}
+    Notifications | Hungry Restaurant
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* =====================================================
+   NOTIFICATIONS PAGE
+===================================================== */
+
+.notification-page {
+    width: 100%;
+    max-width: 1000px;
+
+    padding-top: 105px;
+    padding-bottom: 50px;
+}
+
+
+/* =====================================================
+   PAGE HEADER
+===================================================== */
+
+.notification-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+.notification-page-header-left {
+    min-width: 0;
+}
+
+.notification-page-header h2 {
+    display: flex;
+    align-items: center;
+
+    font-size: 25px;
+    font-weight: 700;
+
+    line-height: 1.3;
+
+    margin: 0 0 4px;
+}
+
+.notification-page-header h2 i {
+    color: #99962c;
+}
+
+.notification-page-header p {
+    font-size: 11px;
+
+    color: #777;
+
+    margin: 0;
+}
+
+
+/* =====================================================
+   MARK ALL BUTTON
+===================================================== */
+
+.notification-read-btn {
+    min-height: 35px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+
+    background: #b8b63b;
+
+    color: #111;
+
+    border: none;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    border-radius: 7px;
+
+    padding: 7px 12px;
+
+    white-space: nowrap;
+
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.notification-read-btn:hover {
+    background: #9f9d2d;
+
+    color: #ffffff;
+
+    transform: translateY(-1px);
+}
+
+
+/* =====================================================
+   NOTIFICATION CARD
+===================================================== */
+
+.notification-card {
+    width: 100%;
+
+    background: #ffffff;
+
+    border-radius: 12px;
+
+    padding: 16px;
+
+    margin-bottom: 11px;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.05);
+
+    border-left: 4px solid #d9d75f;
+
+    transition: all 0.2s ease;
+}
+
+.notification-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+/* =====================================================
+   UNREAD NOTIFICATION
+===================================================== */
+
+.notification-card.unread {
+    background: #fffef0;
+
+    border-left-color: #b8b63b;
+}
+
+
+/* =====================================================
+   NOTIFICATION CONTENT
+===================================================== */
+
+.notification-content {
+    min-width: 0;
+
+    flex: 1;
+}
+
+
+/* =====================================================
+   NOTIFICATION ICON
+===================================================== */
+
+.notification-icon {
+    width: 43px;
+    height: 43px;
+
+    flex: 0 0 43px;
+
+    border-radius: 50%;
+
+    background: #d9d75f;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-icon i {
+    font-size: 16px;
+
+    color: #333;
+}
+
+
+/* =====================================================
+   NOTIFICATION TITLE
+===================================================== */
+
+.notification-title {
+    color: #333;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    word-break: break-word;
+}
+
+
+/* =====================================================
+   NOTIFICATION MESSAGE
+===================================================== */
+
+.notification-message {
+    color: #666;
+
+    font-size: 11px;
+
+    margin-top: 4px;
+
+    line-height: 1.55;
+
+    word-break: break-word;
+}
+
+
+/* =====================================================
+   NOTIFICATION DATE
+===================================================== */
+
+.notification-date {
+    color: #999;
+
+    font-size: 9px;
+
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+   ORDER NUMBER
+===================================================== */
+
+.order-number {
+    display: inline-flex;
+
+    align-items: center;
+
+    max-width: 100%;
+
+    margin-top: 7px;
+
+    background: #f0f1dc;
+
+    color: #777;
+
+    padding: 4px 8px;
+
+    border-radius: 5px;
+
+    font-size: 9px;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   READ BUTTON
+===================================================== */
+
+.notification-read {
+    flex: 0 0 auto;
+}
+
+.notification-read .notification-read-btn {
+    min-height: 31px;
+
+    padding: 5px 10px;
+
+    font-size: 9px;
+}
+
+
+/* =====================================================
+   EMPTY NOTIFICATION
+===================================================== */
+
+.notification-empty-box {
+    width: 100%;
+
+    background: #ffffff;
+
+    border-radius: 13px;
+
+    padding: 65px 20px;
+
+    text-align: center;
+
+    box-shadow:
+        0 5px 18px rgba(0, 0, 0, 0.05);
+}
+
+.notification-empty-box i {
+    font-size: 48px;
+
+    color: #b8b63b;
+}
+
+.notification-empty-box h5 {
+    font-size: 17px;
+
+    font-weight: 600;
+
+    margin-top: 12px;
+}
+
+.notification-empty-box p {
+    color: #888;
+
+    font-size: 11px;
+
+    margin-bottom: 0;
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 991.98px) {
+
+    .notification-page {
+        padding-top: 95px;
+
+        max-width: 900px;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL TABLET
+===================================================== */
+
+@media (max-width: 767.98px) {
+
+    .notification-page {
+        padding-top: 88px;
+
+        padding-bottom: 35px;
+    }
+
+    .notification-page-header {
+        align-items: flex-start;
+
+        gap: 12px;
+
+        margin-bottom: 20px;
+    }
+
+    .notification-page-header h2 {
+        font-size: 22px;
+    }
+
+    .notification-page-header p {
+        font-size: 10px;
+    }
+
+    .notification-read-btn {
+        min-height: 33px;
+
+        padding: 6px 9px;
+
+        font-size: 9px;
+    }
+
+    .notification-card {
+        padding: 13px;
+    }
+
+    .notification-icon {
+        width: 39px;
+        height: 39px;
+
+        flex-basis: 39px;
+    }
+
+    .notification-icon i {
+        font-size: 14px;
+    }
+
+    .notification-title {
+        font-size: 12px;
+    }
+
+    .notification-message {
+        font-size: 10px;
+    }
+
+    .notification-date {
+        font-size: 8px;
+    }
+
+    .order-number {
+        font-size: 8px;
+    }
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 575.98px) {
+
+    .notification-page {
+        padding-top: 82px;
+
+        padding-bottom: 30px;
+    }
+
+    .notification-page-header {
+        flex-direction: column;
+
+        align-items: stretch;
+
+        gap: 10px;
+    }
+
+    .notification-page-header h2 {
+        font-size: 20px;
+    }
+
+    .notification-page-header p {
+        font-size: 9px;
+    }
+
+    .notification-page-header .notification-read-btn {
+        align-self: flex-start;
+    }
+
+    .notification-card {
+        padding: 12px;
+
+        border-left-width: 3px;
+    }
+
+    .notification-card:hover {
+        transform: none;
+    }
+
+    .notification-card > .d-flex {
+        align-items: flex-start !important;
+    }
+
+    .notification-icon {
+        width: 36px;
+        height: 36px;
+
+        flex-basis: 36px;
+    }
+
+    .notification-icon i {
+        font-size: 13px;
+    }
+
+    .notification-title {
+        font-size: 11px;
+    }
+
+    .notification-message {
+        font-size: 9.5px;
+
+        line-height: 1.5;
+    }
+
+    .notification-date {
+        font-size: 7.5px;
+    }
+
+    .order-number {
+        font-size: 7.5px;
+
+        padding: 3px 6px;
+    }
+
+    .notification-read .notification-read-btn {
+        min-height: 29px;
+
+        padding: 4px 8px;
+
+        font-size: 8px;
+    }
+
+    .notification-empty-box {
+        padding: 50px 15px;
+    }
+
+    .notification-empty-box i {
+        font-size: 42px;
+    }
+
+    .notification-empty-box h5 {
+        font-size: 15px;
+    }
+
+    .notification-empty-box p {
+        font-size: 10px;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .notification-page-header h2 {
+        font-size: 18px;
+    }
+
+    .notification-card {
+        padding: 10px;
+    }
+
+    .notification-icon {
+        width: 34px;
+        height: 34px;
+
+        flex-basis: 34px;
+    }
+
+    .notification-title {
+        font-size: 10.5px;
+    }
+
+    .notification-message {
+        font-size: 9px;
+    }
+
+    .notification-date {
+        font-size: 7px;
+    }
+
+    .notification-read .notification-read-btn {
+        font-size: 7.5px;
+
+        padding: 4px 7px;
+    }
+
+}
+
+
+/* =====================================================
+   EXTRA SMALL
+===================================================== */
+
+@media (max-width: 350px) {
+
+    .notification-card > .d-flex {
+        gap: 8px !important;
+    }
+
+    .notification-icon {
+        width: 32px;
+        height: 32px;
+
+        flex-basis: 32px;
+    }
+
+    .notification-title {
+        font-size: 10px;
+    }
+
+    .notification-message {
+        font-size: 8.5px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<main class="container notification-page">
+
+
+    <!-- =================================================
+         PAGE HEADER
+    ================================================== -->
+
+    <div class="notification-page-header">
+
+
+        <div class="notification-page-header-left">
+
+            <h2>
+
+                <i class="bi bi-bell me-2"></i>
+
+                Notifications
+
+            </h2>
+
+
+            <p>
+                Updates about your orders.
+            </p>
+
+        </div>
+
+
+        {% if notifications %}
+
+            <a
+                href="{% url 'mark_all_notifications_read' %}"
+                class="notification-read-btn"
+            >
+
+                <i class="bi bi-check2-all"></i>
+
+                Mark All as Read
+
+            </a>
+
+        {% endif %}
+
+
+    </div>
+
+
+
+    <!-- =================================================
+         NOTIFICATIONS
+    ================================================== -->
+
+    {% for notification in notifications %}
+
+
+        <div
+            class="
+                notification-card
+                {% if not notification.is_read %}
+                    unread
+                {% endif %}
+            "
+        >
+
+
+            <div class="d-flex align-items-start gap-3">
+
+
+                <!-- =================================================
+                     NOTIFICATION ICON
+                ================================================== -->
+
+                <div class="notification-icon">
+
+                    <i class="bi bi-bell-fill"></i>
+
+                </div>
+
+
+                <!-- =================================================
+                     NOTIFICATION CONTENT
+                ================================================== -->
+
+                <div class="notification-content">
+
+
+                    <!-- TITLE -->
+
+                    <div class="notification-title">
+
+                        {{ notification.title }}
+
+                    </div>
+
+
+                    <!-- MESSAGE -->
+
+                    <div class="notification-message">
+
+                        {{ notification.message }}
+
+                    </div>
+
+
+                    <!-- ORDER NUMBER -->
+
+                    {% if notification.order %}
+
+                        <div class="order-number">
+
+                            <i class="bi bi-receipt me-1"></i>
+
+                            Order #{{ notification.order.id }}
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- DATE -->
+
+                    <div class="notification-date mt-2">
+
+                        <i class="bi bi-clock me-1"></i>
+
+                        {{ notification.created_at|date:"M d, Y h:i A" }}
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =================================================
+                     READ BUTTON
+                ================================================== -->
+
+                {% if not notification.is_read %}
+
+                    <div class="notification-read">
+
+                        <a
+                            href="{% url 'mark_notification_read' notification.id %}"
+                            class="notification-read-btn"
+                        >
+
+                            Read
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+
+            </div>
+
+
+        </div>
+
+
+    {% empty %}
+
+
+        <!-- =================================================
+             EMPTY NOTIFICATIONS
+        ================================================== -->
+
+        <div class="notification-empty-box">
+
+
+            <i class="bi bi-bell-slash"></i>
+
+
+            <h5>
+                No Notifications
+            </h5>
+
+
+            <p>
+                Your order updates will appear here.
+            </p>
+
+
+        </div>
+
+
+    {% endfor %}
+
+
+</main>
+
+{% endblock %}

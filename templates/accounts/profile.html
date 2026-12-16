@@ -1,0 +1,1409 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    My Profile | Hungry Restaurant
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================================
+       PROFILE PAGE
+    ====================================================== */
+
+    .profile-page {
+        min-height: calc(100vh - 76px);
+        padding-top: 105px;
+        padding-bottom: 50px;
+    }
+
+
+    /* =====================================================
+       DJANGO MESSAGES
+    ====================================================== */
+
+    .profile-messages {
+        max-width: 900px;
+        margin: 0 auto 20px;
+    }
+
+
+    .profile-messages .alert {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+        font-size: 14px;
+    }
+
+
+    /* =====================================================
+       PROFILE CARD
+    ====================================================== */
+
+    .profile-card {
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.07);
+    }
+
+
+    /* =====================================================
+       PROFILE HEADER
+    ====================================================== */
+
+    .profile-header {
+        padding: 30px;
+
+        display: flex;
+        align-items: center;
+        gap: 20px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #d9d75f 0%,
+                #b8b63b 100%
+            );
+    }
+
+
+    /* =====================================================
+       PROFILE AVATAR
+    ====================================================== */
+
+    .profile-avatar {
+        width: 82px;
+        height: 82px;
+
+        flex: 0 0 82px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+
+        background: #ffffff;
+        color: #84951f;
+
+        font-size: 30px;
+        font-weight: 700;
+
+        border: 4px solid rgba(255, 255, 255, 0.7);
+
+        box-shadow:
+            0 7px 20px rgba(0, 0, 0, 0.12);
+    }
+
+
+    /* =====================================================
+       PROFILE HEADING
+    ====================================================== */
+
+    .profile-heading h3 {
+        margin: 0;
+
+        color: #222222;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+
+    .profile-heading p {
+        margin: 6px 0 0;
+
+        color: #555555;
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       PROFILE BODY
+    ====================================================== */
+
+    .profile-body {
+        padding: 30px;
+    }
+
+
+    /* =====================================================
+       SECTION TITLE
+    ====================================================== */
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+
+        margin-bottom: 18px;
+
+        color: #222222;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+
+    .section-title i {
+        color: #a3af30;
+        font-size: 19px;
+    }
+
+
+    /* =====================================================
+       INFORMATION BOX
+    ====================================================== */
+
+    .info-box {
+        min-height: 78px;
+
+        padding: 14px 16px;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        border: 1px solid #eeeeee;
+        border-radius: 12px;
+
+        background: #fafaf6;
+
+        transition: all 0.2s ease;
+    }
+
+
+    .info-box:hover {
+        border-color: #d9d75f;
+        background: #fdfdf8;
+
+        transform: translateY(-1px);
+
+        box-shadow:
+            0 5px 15px rgba(0, 0, 0, 0.04);
+    }
+
+
+    .info-label {
+        margin-bottom: 5px;
+
+        color: #888888;
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+
+    .info-value {
+        color: #333333;
+        font-size: 14px;
+        font-weight: 600;
+
+        word-break: break-word;
+    }
+
+
+    /* =====================================================
+       ACTIVE BADGE
+    ====================================================== */
+
+    .active-badge {
+        width: fit-content;
+
+        padding: 6px 10px;
+
+        border-radius: 20px;
+
+        background: #e8f7ed;
+        color: #198754;
+
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+    /* =====================================================
+       PROFILE ACTIONS
+    ====================================================== */
+
+    .profile-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        padding-top: 5px;
+    }
+
+
+    .edit-btn,
+    .password-btn {
+        min-height: 44px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        padding: 0 18px;
+
+        border-radius: 10px;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        transition: all 0.25s ease;
+    }
+
+
+    .edit-btn {
+        background: #b8b63b;
+        color: #ffffff;
+        border: 1px solid #b8b63b;
+    }
+
+
+    .edit-btn:hover {
+        background: #9e9c2f;
+        border-color: #9e9c2f;
+        color: #ffffff;
+
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 6px 16px rgba(184, 182, 59, 0.25);
+    }
+
+
+    .password-btn {
+        background: #ffffff;
+        color: #555555;
+        border: 1px solid #dddddd;
+    }
+
+
+    .password-btn:hover {
+        background: #f7f7f2;
+        color: #333333;
+        border-color: #cfcfcf;
+
+        transform: translateY(-2px);
+    }
+
+
+    /* =====================================================
+       PASSWORD MODAL
+    ====================================================== */
+
+    .password-modal {
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+
+        box-shadow:
+            0 20px 60px rgba(0, 0, 0, 0.18);
+    }
+
+
+    .password-modal .modal-header {
+        padding: 20px 22px;
+
+        border-bottom: 1px solid #eeeeee;
+
+        background: #ffffff;
+    }
+
+
+    .password-modal .modal-title {
+        color: #222222;
+        font-size: 18px;
+    }
+
+
+    .password-modal .modal-title i {
+        color: #a3af30;
+    }
+
+
+    .password-modal .modal-header small {
+        display: block;
+        margin-top: 4px;
+        font-size: 11px;
+    }
+
+
+    .password-modal .modal-body {
+        padding: 22px;
+    }
+
+
+    /* =====================================================
+       PASSWORD FORM
+    ====================================================== */
+
+    .password-modal .form-label {
+        color: #333333;
+        font-size: 13px;
+    }
+
+
+    .password-modal .input-group-text {
+        min-width: 45px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: #f7f7f2;
+        border-color: #dddddd;
+        color: #888888;
+    }
+
+
+    .password-modal .form-control {
+        min-height: 44px;
+
+        border-color: #dddddd;
+
+        font-size: 13px;
+
+        box-shadow: none;
+    }
+
+
+    .password-modal .form-control:focus {
+        border-color: #b8b63b;
+
+        box-shadow:
+            0 0 0 0.2rem rgba(184, 182, 59, 0.12);
+    }
+
+
+    .password-toggle {
+        min-width: 45px;
+
+        border-color: #dddddd;
+
+        color: #777777;
+    }
+
+
+    .password-toggle:hover {
+        background: #f7f7f2;
+        color: #333333;
+    }
+
+
+    /* =====================================================
+       PASSWORD HELP
+    ====================================================== */
+
+    .password-help {
+        padding: 13px 15px;
+
+        border-radius: 10px;
+
+        background: #f7f7f2;
+        border: 1px solid #eeeeee;
+
+        color: #777777;
+
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+
+    .password-help .fw-semibold {
+        color: #444444;
+        font-size: 12px;
+    }
+
+
+    .password-help i {
+        color: #84951f;
+    }
+
+
+    /* =====================================================
+       MODAL ACTIONS
+    ====================================================== */
+
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+
+    .modal-actions .btn {
+        min-height: 42px;
+
+        padding: 0 17px;
+
+        border-radius: 9px;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+
+    .password-submit {
+        background: #b8b63b;
+        color: #ffffff;
+        border: 1px solid #b8b63b;
+    }
+
+
+    .password-submit:hover {
+        background: #9e9c2f;
+        border-color: #9e9c2f;
+        color: #ffffff;
+    }
+
+
+    /* =====================================================
+       TABLET
+    ====================================================== */
+
+    @media (max-width: 991.98px) {
+
+        .profile-page {
+            padding-top: 100px;
+        }
+
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ====================================================== */
+
+    @media (max-width: 767.98px) {
+
+        .profile-page {
+            padding-top: 92px;
+            padding-bottom: 30px;
+        }
+
+
+        .profile-card {
+            border-radius: 15px;
+        }
+
+
+        .profile-header {
+            padding: 24px 20px;
+            gap: 15px;
+        }
+
+
+        .profile-avatar {
+            width: 68px;
+            height: 68px;
+            flex-basis: 68px;
+
+            font-size: 25px;
+        }
+
+
+        .profile-heading h3 {
+            font-size: 20px;
+        }
+
+
+        .profile-heading p {
+            font-size: 12px;
+        }
+
+
+        .profile-body {
+            padding: 22px 18px;
+        }
+
+
+        .section-title {
+            font-size: 16px;
+        }
+
+
+        .info-box {
+            min-height: 70px;
+        }
+
+
+        .profile-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+
+        .edit-btn,
+        .password-btn {
+            width: 100%;
+        }
+
+
+        .password-modal .modal-body {
+            padding: 18px;
+        }
+
+    }
+
+
+    /* =====================================================
+       SMALL MOBILE
+    ====================================================== */
+
+    @media (max-width: 575.98px) {
+
+        .profile-page {
+            padding-top: 84px;
+        }
+
+
+        .profile-header {
+            padding: 20px 16px;
+        }
+
+
+        .profile-avatar {
+            width: 58px;
+            height: 58px;
+            flex-basis: 58px;
+
+            font-size: 21px;
+        }
+
+
+        .profile-heading h3 {
+            font-size: 17px;
+        }
+
+
+        .profile-heading p {
+            font-size: 11px;
+        }
+
+
+        .profile-body {
+            padding: 20px 14px;
+        }
+
+
+        .info-box {
+            padding: 12px 14px;
+        }
+
+
+        .info-value {
+            font-size: 13px;
+        }
+
+
+        .modal-actions {
+            flex-direction: column-reverse;
+        }
+
+
+        .modal-actions .btn {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<main class="container profile-page">
+
+
+    <!-- =====================================================
+         DJANGO MESSAGES
+    ====================================================== -->
+
+    {% if messages %}
+
+        <div class="profile-messages">
+
+            {% for message in messages %}
+
+                <div
+                    class="
+                        alert
+                        {% if message.tags == 'success' %}
+                            alert-success
+                        {% elif message.tags == 'error' %}
+                            alert-danger
+                        {% elif message.tags == 'warning' %}
+                            alert-warning
+                        {% else %}
+                            alert-info
+                        {% endif %}
+                        alert-dismissible
+                        fade
+                        show
+                    "
+                    role="alert"
+                >
+
+                    {% if message.tags == "success" %}
+
+                        <i class="bi bi-check-circle-fill me-2"></i>
+
+                    {% elif message.tags == "error" %}
+
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+                    {% elif message.tags == "warning" %}
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                    {% else %}
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                    {% endif %}
+
+
+                    {{ message }}
+
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"
+                    ></button>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         PROFILE
+    ====================================================== -->
+
+    <div class="row justify-content-center">
+
+        <div class="col-12 col-lg-9 col-xl-8">
+
+            <div class="profile-card">
+
+
+                <!-- =================================================
+                     PROFILE HEADER
+                ================================================== -->
+
+                <div class="profile-header">
+
+
+                    <!-- AVATAR -->
+
+                    <div class="profile-avatar">
+
+                        {% if request.user.first_name %}
+
+                            {{ request.user.first_name|first|upper }}
+
+                        {% else %}
+
+                            {{ request.user.username|first|upper }}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- USER INFORMATION -->
+
+                    <div class="profile-heading">
+
+                        <h3>
+
+                            {% if request.user.first_name or request.user.last_name %}
+
+                                {{ request.user.first_name }}
+                                {{ request.user.last_name }}
+
+                            {% else %}
+
+                                {{ request.user.username }}
+
+                            {% endif %}
+
+                        </h3>
+
+
+                        <p>
+
+                            <i class="bi bi-person-circle me-1"></i>
+
+                            @{{ request.user.username }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PROFILE BODY
+                ================================================== -->
+
+                <div class="profile-body">
+
+
+                    <!-- =================================================
+                         PERSONAL INFORMATION
+                    ================================================== -->
+
+                    <h5 class="section-title">
+
+                        <i class="bi bi-person-vcard"></i>
+
+                        Personal Information
+
+                    </h5>
+
+
+                    <div class="row g-3">
+
+
+                        <!-- FIRST NAME -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    First Name
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ request.user.first_name|default:"Not Provided" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- LAST NAME -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Last Name
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ request.user.last_name|default:"Not Provided" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- USERNAME -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Username
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ request.user.username }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Email
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ request.user.email|default:"Not Provided" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PHONE -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Phone Number
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ customer.phone|default:"Not Provided" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ADDRESS -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Address
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ customer.address|default:"Not Provided" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ACCOUNT INFORMATION
+                    ================================================== -->
+
+                    <h5 class="section-title mt-4">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        Account Information
+
+                    </h5>
+
+
+                    <div class="row g-3">
+
+
+                        <!-- ACCOUNT STATUS -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Account Status
+                                </span>
+
+                                <span class="badge active-badge">
+
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+
+                                    Active
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- MEMBER SINCE -->
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="info-box">
+
+                                <span class="info-label">
+                                    Member Since
+                                </span>
+
+                                <span class="info-value">
+
+                                    {{ request.user.date_joined|date:"M d, Y" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         PROFILE ACTIONS
+                    ================================================== -->
+
+                    <div class="profile-actions mt-4">
+
+
+                        <!-- EDIT PROFILE -->
+
+                        <a
+                            href="{% url 'edit_profile' %}"
+                            class="btn edit-btn"
+                        >
+
+                            <i class="bi bi-pencil-square"></i>
+
+                            Edit Profile
+
+                        </a>
+
+
+                        <!-- CHANGE PASSWORD -->
+
+                        <button
+                            type="button"
+                            class="btn password-btn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#changePasswordModal"
+                        >
+
+                            <i class="bi bi-key"></i>
+
+                            Change Password
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- =====================================================
+     CHANGE PASSWORD MODAL
+====================================================== -->
+
+<div
+    class="modal fade"
+    id="changePasswordModal"
+    tabindex="-1"
+    aria-labelledby="changePasswordModalLabel"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content password-modal">
+
+
+            <!-- =================================================
+                 MODAL HEADER
+            ================================================== -->
+
+            <div class="modal-header">
+
+                <div>
+
+                    <h5
+                        class="modal-title fw-bold"
+                        id="changePasswordModalLabel"
+                    >
+
+                        <i class="bi bi-shield-lock me-2"></i>
+
+                        Change Password
+
+                    </h5>
+
+
+                    <small class="text-muted">
+
+                        Update your account password securely.
+
+                    </small>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+            </div>
+
+
+            <!-- =================================================
+                 MODAL BODY
+            ================================================== -->
+
+            <div class="modal-body">
+
+                <form
+                    method="POST"
+                    action="{% url 'change_password' %}"
+                >
+
+                    {% csrf_token %}
+
+
+                    <!-- CURRENT PASSWORD -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="currentPassword"
+                            class="form-label fw-semibold"
+                        >
+
+                            Current Password
+
+                        </label>
+
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+
+                                <i class="bi bi-lock"></i>
+
+                            </span>
+
+
+                            <input
+                                type="password"
+                                name="current_password"
+                                id="currentPassword"
+                                class="form-control"
+                                placeholder="Enter current password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary password-toggle"
+                                onclick="togglePassword('currentPassword', this)"
+                                aria-label="Show current password"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- NEW PASSWORD -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="newPassword"
+                            class="form-label fw-semibold"
+                        >
+
+                            New Password
+
+                        </label>
+
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+
+                                <i class="bi bi-key"></i>
+
+                            </span>
+
+
+                            <input
+                                type="password"
+                                name="new_password"
+                                id="newPassword"
+                                class="form-control"
+                                placeholder="Enter new password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary password-toggle"
+                                onclick="togglePassword('newPassword', this)"
+                                aria-label="Show new password"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="confirmPassword"
+                            class="form-label fw-semibold"
+                        >
+
+                            Confirm New Password
+
+                        </label>
+
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+
+                                <i class="bi bi-key-fill"></i>
+
+                            </span>
+
+
+                            <input
+                                type="password"
+                                name="confirm_password"
+                                id="confirmPassword"
+                                class="form-control"
+                                placeholder="Confirm new password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary password-toggle"
+                                onclick="togglePassword('confirmPassword', this)"
+                                aria-label="Show confirm password"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD REQUIREMENTS -->
+
+                    <div class="password-help">
+
+                        <div class="fw-semibold mb-2">
+
+                            Password requirements
+
+                        </div>
+
+
+                        <small>
+
+                            <i class="bi bi-check2 me-1"></i>
+
+                            Use at least 8 characters.
+
+                        </small>
+
+
+                        <br>
+
+
+                        <small>
+
+                            <i class="bi bi-check2 me-1"></i>
+
+                            Use a password different from your current password.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- MODAL BUTTONS -->
+
+                    <div class="modal-actions mt-4">
+
+                        <button
+                            type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal"
+                        >
+
+                            Cancel
+
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="btn password-submit"
+                        >
+
+                            <i class="bi bi-check-circle me-1"></i>
+
+                            Change Password
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    /* =====================================================
+       PASSWORD SHOW / HIDE
+    ====================================================== */
+
+    function togglePassword(inputId, button) {
+
+        const input =
+            document.getElementById(inputId);
+
+        if (!input) {
+            return;
+        }
+
+
+        const icon =
+            button.querySelector("i");
+
+        if (!icon) {
+            return;
+        }
+
+
+        if (input.type === "password") {
+
+            input.type = "text";
+
+            icon.classList.remove("bi-eye");
+
+            icon.classList.add("bi-eye-slash");
+
+            button.setAttribute(
+                "aria-label",
+                "Hide password"
+            );
+
+        } else {
+
+            input.type = "password";
+
+            icon.classList.remove("bi-eye-slash");
+
+            icon.classList.add("bi-eye");
+
+            button.setAttribute(
+                "aria-label",
+                "Show password"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       AUTO CLOSE DJANGO MESSAGES
+    ====================================================== */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            setTimeout(function () {
+
+                const alerts =
+                    document.querySelectorAll(
+                        ".profile-messages .alert"
+                    );
+
+
+                alerts.forEach(function (alert) {
+
+                    const instance =
+                        bootstrap.Alert.getOrCreateInstance(
+                            alert
+                        );
+
+                    instance.close();
+
+                });
+
+            }, 4000);
+
+        }
+    );
+
+</script>
+
+{% endblock %}

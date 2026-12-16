@@ -1,0 +1,1547 @@
+{% extends "dashboard/base.html" %}
+
+{% load static %}
+
+
+{% block title %}
+
+    View Invoice | Hungry Restaurant
+
+{% endblock %}
+
+
+{% block navbar_title %}
+
+    View Invoice
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* =========================================================
+   INVOICE VIEW PAGE
+========================================================= */
+
+.invoice-view-page {
+
+    padding-bottom: 40px;
+
+}
+
+
+/* =========================================================
+   TOP ACTION BAR
+========================================================= */
+
+.invoice-action-bar {
+
+    background: #ffffff;
+
+    border-radius: 16px;
+
+    padding: 18px 22px;
+
+    margin-bottom: 22px;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+}
+
+
+.invoice-action-title {
+
+    margin: 0;
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+    color: #333;
+
+}
+
+
+.invoice-action-title i {
+
+    color: #8d8b24;
+
+}
+
+
+.invoice-action-subtitle {
+
+    margin: 4px 0 0;
+
+    color: #888;
+
+    font-size: 13px;
+
+}
+
+
+.invoice-actions-right {
+
+    display: flex;
+
+    gap: 9px;
+
+    flex-wrap: wrap;
+
+}
+
+
+.invoice-btn {
+
+    border: none;
+
+    border-radius: 9px;
+
+    padding: 10px 16px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    transition: all 0.2s ease;
+
+}
+
+
+.invoice-btn-back {
+
+    background: #eeeeee;
+
+    color: #444;
+
+}
+
+
+.invoice-btn-back:hover {
+
+    background: #dddddd;
+
+    color: #222;
+
+}
+
+
+.invoice-btn-download {
+
+    background: #b8b63b;
+
+    color: #ffffff;
+
+}
+
+
+.invoice-btn-download:hover {
+
+    background: #999728;
+
+    color: #ffffff;
+
+    transform: translateY(-1px);
+
+}
+
+
+/* =========================================================
+   INVOICE PAPER
+========================================================= */
+
+.invoice-paper {
+
+    max-width: 950px;
+
+    margin: 0 auto;
+
+    background: #ffffff;
+
+    border-radius: 4px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+
+    overflow: hidden;
+
+}
+
+
+/* =========================================================
+   INVOICE HEADER
+========================================================= */
+
+.invoice-header {
+
+    padding: 35px 45px 28px;
+
+    border-bottom: 3px solid #b8b63b;
+
+}
+
+
+.restaurant-name {
+
+    font-size: 30px;
+
+    font-weight: 800;
+
+    color: #222;
+
+    margin: 0;
+
+    letter-spacing: 0.5px;
+
+}
+
+
+.restaurant-tagline {
+
+    color: #777;
+
+    font-size: 13px;
+
+    margin-top: 5px;
+
+}
+
+
+.restaurant-contact {
+
+    color: #777;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+    margin-top: 8px;
+
+}
+
+
+.invoice-heading {
+
+    text-align: right;
+
+}
+
+
+.invoice-heading h2 {
+
+    margin: 0;
+
+    color: #198754;
+
+    font-size: 27px;
+
+    font-weight: 800;
+
+}
+
+
+.invoice-number {
+
+    margin-top: 7px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: #555;
+
+}
+
+
+.invoice-date {
+
+    color: #888;
+
+    font-size: 12px;
+
+    margin-top: 4px;
+
+}
+
+
+/* =========================================================
+   INFO SECTION
+========================================================= */
+
+.invoice-info {
+
+    padding: 25px 45px 10px;
+
+}
+
+
+.info-box {
+
+    border: 1px solid #e3e3e3;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    height: 100%;
+
+}
+
+
+.info-box-title {
+
+    background: #d9d75f;
+
+    color: #333;
+
+    font-size: 12px;
+
+    font-weight: 800;
+
+    padding: 10px 14px;
+
+    text-transform: uppercase;
+
+}
+
+
+.info-box-content {
+
+    padding: 14px;
+
+    color: #555;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+}
+
+
+.info-box-content strong {
+
+    color: #333;
+
+}
+
+
+/* =========================================================
+   ITEMS
+========================================================= */
+
+.invoice-items {
+
+    padding: 15px 45px 0;
+
+}
+
+
+.invoice-items-title {
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    color: #333;
+
+    margin-bottom: 12px;
+
+}
+
+
+.invoice-items-title i {
+
+    color: #8d8b24;
+
+    margin-right: 6px;
+
+}
+
+
+.items-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+}
+
+
+.items-table thead th {
+
+    background: #4f4f1f;
+
+    color: #ffffff;
+
+    padding: 12px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    text-align: left;
+
+}
+
+
+.items-table thead th.text-center {
+
+    text-align: center;
+
+}
+
+
+.items-table thead th.text-right {
+
+    text-align: right;
+
+}
+
+
+.items-table tbody td {
+
+    padding: 13px 12px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    font-size: 13px;
+
+    color: #444;
+
+}
+
+
+.items-table tbody tr:hover {
+
+    background: #fafaf2;
+
+}
+
+
+.item-name {
+
+    font-weight: 600;
+
+    color: #333;
+
+}
+
+
+.item-number {
+
+    width: 50px;
+
+    text-align: center;
+
+    color: #777;
+
+}
+
+
+.item-quantity {
+
+    text-align: center;
+
+}
+
+
+.item-price,
+
+.item-total {
+
+    text-align: right;
+
+    white-space: nowrap;
+
+}
+
+
+.item-total {
+
+    font-weight: 700;
+
+    color: #333;
+
+}
+
+
+/* =========================================================
+   TOTALS
+========================================================= */
+
+.invoice-bottom {
+
+    padding: 25px 45px;
+
+}
+
+
+.total-box {
+
+    max-width: 420px;
+
+    margin-left: auto;
+
+}
+
+
+.total-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 8px 0;
+
+    color: #555;
+
+    font-size: 13px;
+
+}
+
+
+.total-row.grand-total {
+
+    border-top: 2px solid #b8b63b;
+
+    margin-top: 6px;
+
+    padding-top: 13px;
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+    color: #333;
+
+}
+
+
+.grand-total-value {
+
+    color: #198754;
+
+    font-size: 21px;
+
+}
+
+
+/* =========================================================
+   PAYMENT INFORMATION
+========================================================= */
+
+.payment-section {
+
+    padding: 0 45px 30px;
+
+}
+
+
+.payment-card {
+
+    border: 1px solid #e2e2e2;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+}
+
+
+.payment-header {
+
+    background: #f7f7f0;
+
+    padding: 12px 15px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: #444;
+
+}
+
+
+.payment-body {
+
+    padding: 15px;
+
+}
+
+
+.payment-item {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    font-size: 13px;
+
+    color: #555;
+
+}
+
+
+.payment-item i {
+
+    color: #8d8b24;
+
+    font-size: 17px;
+
+}
+
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.status-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 6px 11px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+}
+
+
+.status-paid {
+
+    background: #dff5e7;
+
+    color: #18763c;
+
+}
+
+
+.status-pending {
+
+    background: #fff3cd;
+
+    color: #856404;
+
+}
+
+
+.status-failed {
+
+    background: #f8d7da;
+
+    color: #842029;
+
+}
+
+
+.status-refunded {
+
+    background: #e2e3e5;
+
+    color: #41464b;
+
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.invoice-footer {
+
+    background: #fafaf5;
+
+    border-top: 1px solid #eeeeee;
+
+    padding: 25px 45px;
+
+    text-align: center;
+
+}
+
+
+.invoice-footer-main {
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: #198754;
+
+}
+
+
+.invoice-footer-text {
+
+    margin-top: 5px;
+
+    color: #888;
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   EMPTY ITEMS
+========================================================= */
+
+.empty-items {
+
+    text-align: center;
+
+    padding: 30px;
+
+    color: #888;
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .invoice-action-bar {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+
+    .invoice-actions-right {
+
+        width: 100%;
+
+    }
+
+
+    .invoice-btn {
+
+        flex: 1;
+
+        justify-content: center;
+
+    }
+
+
+    .invoice-header {
+
+        padding: 25px 20px;
+
+    }
+
+
+    .invoice-heading {
+
+        text-align: left;
+
+        margin-top: 25px;
+
+    }
+
+
+    .restaurant-name {
+
+        font-size: 24px;
+
+    }
+
+
+    .invoice-info,
+
+    .invoice-items,
+
+    .invoice-bottom,
+
+    .payment-section {
+
+        padding-left: 20px;
+
+        padding-right: 20px;
+
+    }
+
+
+    .items-table {
+
+        min-width: 650px;
+
+    }
+
+
+    .items-table-wrapper {
+
+        overflow-x: auto;
+
+    }
+
+
+    .total-box {
+
+        max-width: 100%;
+
+    }
+
+}
+
+
+/* =========================================================
+   PRINT
+========================================================= */
+
+@media print {
+
+    body {
+
+        background: #ffffff !important;
+
+    }
+
+
+    .invoice-action-bar {
+
+        display: none !important;
+
+    }
+
+
+    .invoice-paper {
+
+        max-width: 100%;
+
+        box-shadow: none;
+
+        border-radius: 0;
+
+    }
+
+
+    .invoice-view-page {
+
+        padding: 0;
+
+    }
+
+
+    .sidebar,
+
+    .navbar,
+
+    footer {
+
+        display: none !important;
+
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="invoice-view-page">
+
+
+    <!-- =====================================================
+         ACTION BAR
+    ====================================================== -->
+
+    <div class="invoice-action-bar">
+
+        <div>
+
+            <h4 class="invoice-action-title">
+
+                <i class="bi bi-file-earmark-text me-2"></i>
+
+                Invoice Preview
+
+            </h4>
+
+            <p class="invoice-action-subtitle">
+
+                {{ invoice.invoice_number }}
+
+            </p>
+
+        </div>
+
+
+        <div class="invoice-actions-right">
+
+
+            <!-- BACK -->
+
+            <a
+                href="{% url 'invoice_list' %}"
+                class="invoice-btn invoice-btn-back"
+            >
+
+                <i class="bi bi-arrow-left"></i>
+
+                Back to Invoices
+
+            </a>
+
+
+            <!-- DOWNLOAD -->
+
+            <a
+                href="{% url 'download_invoice' invoice.id %}"
+                class="invoice-btn invoice-btn-download"
+            >
+
+                <i class="bi bi-download"></i>
+
+                Download Invoice
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         INVOICE PAPER
+    ====================================================== -->
+
+    <div class="invoice-paper">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="invoice-header">
+
+            <div class="row align-items-start">
+
+
+                <!-- RESTAURANT -->
+
+                <div class="col-md-7">
+
+                    <h1 class="restaurant-name">
+
+                        HUNGRY RESTAURANT
+
+                    </h1>
+
+
+                    <div class="restaurant-tagline">
+
+                        Fresh Food • Fast Delivery • Great Taste
+
+                    </div>
+
+
+                    <div class="restaurant-contact">
+
+                        <div>
+
+                            <i class="bi bi-geo-alt me-1"></i>
+
+                            Dhangadhi, Kailali, Nepal
+
+                        </div>
+
+
+                        <div>
+
+                            <i class="bi bi-telephone me-1"></i>
+
+                            +977-9825600607
+
+                        </div>
+
+
+                        <div>
+
+                            <i class="bi bi-envelope me-1"></i>
+
+                            hungryrestaurant@gmail.com
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INVOICE -->
+
+                <div class="col-md-5 invoice-heading">
+
+                    <h2>
+
+                        SALES INVOICE
+
+                    </h2>
+
+
+                    <div class="invoice-number">
+
+                        Invoice No:
+
+                        {{ invoice.invoice_number }}
+
+                    </div>
+
+
+                    <div class="invoice-date">
+
+                        Generated:
+
+                        {{ invoice.generated_at|date:"d M Y, h:i A" }}
+
+                    </div>
+
+
+                    <div class="invoice-date">
+
+                        Order #{{ order.id }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             CUSTOMER / DELIVERY INFORMATION
+        ================================================== -->
+
+        <div class="invoice-info">
+
+            <div class="row g-4">
+
+
+                <!-- BILL TO -->
+
+                <div class="col-md-6">
+
+                    <div class="info-box">
+
+                        <div class="info-box-title">
+
+                            <i class="bi bi-person me-1"></i>
+
+                            Bill To
+
+                        </div>
+
+
+                        <div class="info-box-content">
+
+                            <strong>
+
+                                {{ customer_name }}
+
+                            </strong>
+
+                            <br>
+
+
+                            Phone:
+
+                            {{ order.phone|default:"-" }}
+
+                            <br>
+
+
+                            Username:
+
+                            @{{ order.customer.user.username }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DELIVERY -->
+
+                <div class="col-md-6">
+
+                    <div class="info-box">
+
+                        <div class="info-box-title">
+
+                            <i class="bi bi-geo-alt me-1"></i>
+
+                            Delivery Details
+
+                        </div>
+
+
+                        <div class="info-box-content">
+
+                            <strong>
+
+                                Delivery Address
+
+                            </strong>
+
+                            <br>
+
+
+                            {{ order.delivery_address|default:"-" }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ORDER ITEMS
+        ================================================== -->
+
+        <div class="invoice-items">
+
+            <div class="invoice-items-title">
+
+                <i class="bi bi-cart3"></i>
+
+                Order Items
+
+            </div>
+
+
+            <div class="items-table-wrapper">
+
+                <table class="items-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th class="text-center">
+
+                                #
+
+                            </th>
+
+                            <th>
+
+                                Item
+
+                            </th>
+
+                            <th class="text-center">
+
+                                Qty
+
+                            </th>
+
+                            <th class="text-right">
+
+                                Rate
+
+                            </th>
+
+                            <th class="text-right">
+
+                                Amount
+
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for item in invoice_items %}
+
+                        <tr>
+
+                            <td class="item-number">
+
+                                {{ item.number }}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="item-name">
+
+                                    {{ item.name }}
+
+                                </div>
+
+                            </td>
+
+
+                            <td class="item-quantity">
+
+                                {{ item.quantity }}
+
+                            </td>
+
+
+                            <td class="item-price">
+
+                                Rs. {{ item.price|floatformat:2 }}
+
+                            </td>
+
+
+                            <td class="item-total">
+
+                                Rs. {{ item.total|floatformat:2 }}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td
+                                colspan="5"
+                                class="empty-items"
+                            >
+
+                                No items found for this order.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             TOTALS
+        ================================================== -->
+
+        <div class="invoice-bottom">
+
+            <div class="total-box">
+
+
+                <div class="total-row">
+
+                    <span>
+
+                        Subtotal
+
+                    </span>
+
+                    <strong>
+
+                        Rs. {{ subtotal|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row">
+
+                    <span>
+
+                        Delivery Charge
+
+                    </span>
+
+                    <strong>
+
+                        Rs. {{ delivery_charge|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row">
+
+                    <span>
+
+                        Discount
+
+                    </span>
+
+                    <strong>
+
+                        Rs. {{ discount|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="total-row grand-total">
+
+                    <span>
+
+                        Grand Total
+
+                    </span>
+
+                    <span class="grand-total-value">
+
+                        Rs. {{ grand_total|floatformat:2 }}
+
+                    </span>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             PAYMENT INFORMATION
+        ================================================== -->
+
+        <div class="payment-section">
+
+            <div class="payment-card">
+
+
+                <div class="payment-header">
+
+                    <i class="bi bi-credit-card me-2"></i>
+
+                    Payment Information
+
+                </div>
+
+
+                <div class="payment-body">
+
+                    <div class="row g-4">
+
+
+                        <!-- METHOD -->
+
+                        <div class="col-md-6">
+
+                            <div class="payment-item">
+
+                                {% if order.payment_method == "ONLINE" %}
+
+                                    <i class="bi bi-credit-card"></i>
+
+                                {% else %}
+
+                                    <i class="bi bi-cash-coin"></i>
+
+                                {% endif %}
+
+
+                                <span>
+
+                                    <strong>
+
+                                        Payment Method:
+
+                                    </strong>
+
+                                    {{ order.get_payment_method_display }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- STATUS -->
+
+                        <div class="col-md-6">
+
+                            <div class="payment-item">
+
+                                <i class="bi bi-shield-check"></i>
+
+                                <span>
+
+                                    <strong>
+
+                                        Payment Status:
+
+                                    </strong>
+
+
+                                    {% with status=order.payment_status|lower %}
+
+
+                                        {% if status == "paid" %}
+
+                                            <span class="status-badge status-paid">
+
+                                                <i class="bi bi-check-circle-fill"></i>
+
+                                                Paid
+
+                                            </span>
+
+
+                                        {% elif status == "pending" %}
+
+                                            <span class="status-badge status-pending">
+
+                                                <i class="bi bi-clock-fill"></i>
+
+                                                Pending
+
+                                            </span>
+
+
+                                        {% elif status == "failed" %}
+
+                                            <span class="status-badge status-failed">
+
+                                                <i class="bi bi-x-circle-fill"></i>
+
+                                                Failed
+
+                                            </span>
+
+
+                                        {% elif status == "refunded" %}
+
+                                            <span class="status-badge status-refunded">
+
+                                                <i class="bi bi-arrow-return-left"></i>
+
+                                                Refunded
+
+                                            </span>
+
+
+                                        {% else %}
+
+                                            <span class="status-badge status-pending">
+
+                                                {{ order.payment_status }}
+
+                                            </span>
+
+                                        {% endif %}
+
+
+                                    {% endwith %}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             FOOTER
+        ================================================== -->
+
+        <div class="invoice-footer">
+
+            <div class="invoice-footer-main">
+
+                THANK YOU FOR ORDERING WITH HUNGRY RESTAURANT!
+
+            </div>
+
+
+            <div class="invoice-footer-text">
+
+                Please keep this invoice for your records.
+
+                <br>
+
+                Hungry Restaurant • Dhangadhi, Kailali, Nepal
+
+                <br>
+
+                This is a computer-generated invoice.
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

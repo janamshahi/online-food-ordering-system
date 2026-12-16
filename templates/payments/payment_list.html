@@ -1,0 +1,1442 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}
+    Payments | Hungry Restaurant
+{% endblock %}
+
+{% block navbar_title %}
+    Payment Management
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* =========================================================
+   PAYMENT PAGE
+========================================================= */
+
+.payment-page {
+    padding-bottom: 30px;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.payment-title {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    color: #333333;
+}
+
+.payment-subtitle {
+    margin: 5px 0 0;
+    color: #777777;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   SUMMARY CARDS
+========================================================= */
+
+.payment-summary-card {
+    background: #ffffff;
+    border: 1px solid #e4e4e4;
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    transition: 0.2s ease;
+}
+
+.payment-summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.08);
+}
+
+.summary-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.summary-icon.total {
+    background: #eeeecc;
+    color: #5c5b1f;
+}
+
+.summary-icon.paid {
+    background: #dff3e4;
+    color: #24783a;
+}
+
+.summary-icon.pending {
+    background: #fff1c7;
+    color: #856404;
+}
+
+.summary-icon.failed {
+    background: #fde2e2;
+    color: #a52828;
+}
+
+.summary-label {
+    font-size: 13px;
+    color: #777777;
+    margin-bottom: 3px;
+}
+
+.summary-number {
+    font-size: 25px;
+    font-weight: 700;
+    color: #333333;
+}
+
+
+/* =========================================================
+   SEARCH & FILTER
+========================================================= */
+
+.payment-filter-card {
+    background: #ffffff;
+    border: 1px solid #e3e3e3;
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.filter-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333333;
+    margin-bottom: 15px;
+}
+
+.payment-search,
+.status-filter {
+    height: 45px;
+    border: 1px solid #d5d5d5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.payment-search:focus,
+.status-filter:focus {
+    border-color: #b8b63b;
+    box-shadow: 0 0 0 0.2rem rgba(184, 182, 59, 0.18);
+}
+
+.payment-search::placeholder {
+    color: #999999;
+}
+
+.clear-filter-btn {
+    height: 45px;
+    background: #b8b63b;
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.clear-filter-btn:hover {
+    background: #9e9c2e;
+    color: #ffffff;
+}
+
+.filter-result {
+    margin-top: 12px;
+    color: #777777;
+    font-size: 13px;
+}
+
+.filter-result strong {
+    color: #55551d;
+}
+
+
+/* =========================================================
+   PAYMENT TABLE CONTAINER
+========================================================= */
+
+.payment-table-wrapper {
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #dddddd;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+}
+
+
+/* =========================================================
+   PAYMENT TABLE
+========================================================= */
+
+.payment-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+
+/* =========================================================
+   TABLE HEADER
+========================================================= */
+
+.payment-table thead th {
+    background: #4f4f1f !important;
+    color: #ffffff !important;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    padding: 17px 14px;
+
+    text-align: left;
+    vertical-align: middle;
+
+    white-space: nowrap;
+
+    border: none;
+    border-bottom: 3px solid #b8b63b;
+}
+
+.payment-table thead th i {
+    color: #d9d75f;
+    font-size: 14px;
+}
+
+.payment-table thead th:first-child {
+    border-top-left-radius: 14px;
+}
+
+.payment-table thead th:last-child {
+    border-top-right-radius: 14px;
+}
+
+
+/* =========================================================
+   TABLE BODY
+========================================================= */
+
+.payment-table tbody td {
+    padding: 16px 14px;
+
+    font-size: 14px;
+
+    color: #333333;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #eeeeee;
+
+    vertical-align: middle;
+}
+
+.payment-table tbody tr.payment-row:hover td {
+    background: #fafae8;
+}
+
+.payment-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================================
+   PAYMENT ID
+========================================================= */
+
+.payment-id {
+    font-weight: 700;
+    color: #55551d;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   ORDER ID
+========================================================= */
+
+.order-link {
+    text-decoration: none;
+    color: #55551d;
+    font-weight: 700;
+}
+
+.order-link:hover {
+    color: #33330f;
+    text-decoration: underline;
+}
+
+.order-id {
+    font-weight: 700;
+    color: #333333;
+}
+
+
+/* =========================================================
+   CUSTOMER
+========================================================= */
+
+.customer-name {
+    font-weight: 600;
+    color: #222222;
+    white-space: nowrap;
+}
+
+.customer-username {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #888888;
+}
+
+
+/* =========================================================
+   PAYMENT METHOD
+========================================================= */
+
+.payment-method {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 11px;
+
+    border-radius: 20px;
+
+    background: #f1f1d9;
+    color: #55551d;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.payment-method i {
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   AMOUNT
+========================================================= */
+
+.payment-amount {
+    font-weight: 700;
+    color: #222222;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.status-badge {
+    display: inline-block;
+
+    min-width: 78px;
+
+    padding: 7px 11px;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.status-paid {
+    background: #dff3e4;
+    color: #237a3b;
+}
+
+.status-pending {
+    background: #fff1c7;
+    color: #856404;
+}
+
+.status-failed {
+    background: #fde2e2;
+    color: #a52828;
+}
+
+.status-refunded {
+    background: #e7e1f8;
+    color: #60449b;
+}
+
+.status-default {
+    background: #eeeeee;
+    color: #555555;
+}
+
+
+/* =========================================================
+   DATE
+========================================================= */
+
+.payment-date {
+    white-space: nowrap;
+    color: #555555;
+    font-weight: 600;
+}
+
+.payment-time {
+    display: block;
+
+    font-size: 12px;
+
+    color: #999999;
+
+    margin-top: 4px;
+
+    font-weight: 400;
+}
+
+
+/* =========================================================
+   VIEW PAYMENT BUTTON
+========================================================= */
+
+.view-payment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 13px;
+
+    border-radius: 7px;
+
+    background: #b8b63b;
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    transition: 0.2s ease;
+}
+
+.view-payment-btn:hover {
+    background: #9e9c2e;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.view-payment-btn i {
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.empty-payment {
+    padding: 60px 20px !important;
+    text-align: center;
+    color: #777777;
+}
+
+.empty-payment i {
+    font-size: 48px;
+    color: #c5c5c5;
+    margin-bottom: 15px;
+}
+
+.empty-payment h5 {
+    font-weight: 700;
+    color: #555555;
+    margin-bottom: 6px;
+}
+
+.empty-payment p {
+    margin: 0;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   NO SEARCH RESULTS
+========================================================= */
+
+.no-search-results {
+    display: none;
+
+    background: #ffffff;
+
+    border: 1px solid #e3e3e3;
+
+    border-radius: 14px;
+
+    padding: 60px 20px;
+
+    text-align: center;
+
+    margin-top: 20px;
+}
+
+.no-search-results i {
+    font-size: 45px;
+    color: #b8b63b;
+    margin-bottom: 15px;
+}
+
+.no-search-results h5 {
+    font-weight: 700;
+    color: #444444;
+    margin-bottom: 7px;
+}
+
+.no-search-results p {
+    color: #888888;
+    margin-bottom: 18px;
+}
+
+.reset-search-btn {
+    background: #b8b63b;
+    color: #ffffff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+.reset-search-btn:hover {
+    background: #9e9c2e;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   TABLE SCROLL
+========================================================= */
+
+.payment-table-scroll {
+    overflow-x: auto;
+}
+
+
+/* =========================================================
+   COLUMN WIDTHS
+========================================================= */
+
+.payment-table th:nth-child(1),
+.payment-table td:nth-child(1) {
+    min-width: 90px;
+}
+
+.payment-table th:nth-child(2),
+.payment-table td:nth-child(2) {
+    min-width: 85px;
+}
+
+.payment-table th:nth-child(3),
+.payment-table td:nth-child(3) {
+    min-width: 180px;
+}
+
+.payment-table th:nth-child(4),
+.payment-table td:nth-child(4) {
+    min-width: 130px;
+}
+
+.payment-table th:nth-child(5),
+.payment-table td:nth-child(5) {
+    min-width: 110px;
+}
+
+.payment-table th:nth-child(6),
+.payment-table td:nth-child(6) {
+    min-width: 100px;
+}
+
+.payment-table th:nth-child(7),
+.payment-table td:nth-child(7) {
+    min-width: 130px;
+}
+
+
+/* =========================================================
+   ACTION COLUMN
+========================================================= */
+
+.payment-table th:nth-child(8),
+.payment-table td:nth-child(8) {
+    min-width: 105px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .payment-title {
+        font-size: 23px;
+    }
+
+    .payment-subtitle {
+        font-size: 13px;
+    }
+
+    .payment-summary-card {
+        padding: 16px;
+    }
+
+    .summary-number {
+        font-size: 22px;
+    }
+
+    .payment-table thead th,
+    .payment-table tbody td {
+        padding: 13px 11px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="payment-page">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+
+    <div class="payment-header">
+
+        <div>
+
+            <h1 class="payment-title">
+                Payment Management
+            </h1>
+
+            <p class="payment-subtitle">
+                View and manage all customer payment transactions.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+    ====================================================== -->
+
+    <div class="row g-4">
+
+
+        <!-- Total Payments -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="payment-summary-card">
+
+                <div class="summary-icon total">
+                    <i class="bi bi-credit-card"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-label">
+                        Total Payments
+                    </div>
+
+                    <div class="summary-number">
+                        {{ total_payments }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Paid -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="payment-summary-card">
+
+                <div class="summary-icon paid">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-label">
+                        Paid
+                    </div>
+
+                    <div class="summary-number">
+                        {{ paid_payments }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Pending -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="payment-summary-card">
+
+                <div class="summary-icon pending">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-label">
+                        Pending
+                    </div>
+
+                    <div class="summary-number">
+                        {{ pending_payments }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Failed -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="payment-summary-card">
+
+                <div class="summary-icon failed">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+                <div>
+
+                    <div class="summary-label">
+                        Failed
+                    </div>
+
+                    <div class="summary-number">
+                        {{ failed_payments }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SEARCH & FILTER
+    ====================================================== -->
+
+    <div class="payment-filter-card">
+
+        <div class="filter-title">
+
+            <i class="bi bi-funnel me-2"></i>
+
+            Search & Filter Payments
+
+        </div>
+
+
+        <div class="row g-3 align-items-end">
+
+
+            <!-- Search -->
+
+            <div class="col-lg-7">
+
+                <label
+                    for="paymentSearch"
+                    class="form-label"
+                >
+                    Search Payment
+                </label>
+
+                <input
+                    type="text"
+                    id="paymentSearch"
+                    class="form-control payment-search"
+                    placeholder="Search by payment, order, customer, method or amount..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <!-- Status -->
+
+            <div class="col-lg-3">
+
+                <label
+                    for="statusFilter"
+                    class="form-label"
+                >
+                    Payment Status
+                </label>
+
+                <select
+                    id="statusFilter"
+                    class="form-select status-filter"
+                >
+
+                    <option value="all">
+                        All Status
+                    </option>
+
+                    <option value="paid">
+                        Paid
+                    </option>
+
+                    <option value="pending">
+                        Pending
+                    </option>
+
+                    <option value="failed">
+                        Failed
+                    </option>
+
+                    <option value="refunded">
+                        Refunded
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Clear -->
+
+            <div class="col-lg-2">
+
+                <button
+                    type="button"
+                    id="clearFilters"
+                    class="btn clear-filter-btn w-100"
+                >
+
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+
+                    Clear
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Result Count -->
+
+        <div class="filter-result">
+
+            Showing
+
+            <strong id="visiblePaymentCount">
+                {{ payments|length }}
+            </strong>
+
+            of
+
+            <strong>
+                {{ payments|length }}
+            </strong>
+
+            payments
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYMENT TABLE
+    ====================================================== -->
+
+    <div class="payment-table-wrapper">
+
+        <div class="payment-table-scroll">
+
+            <table class="table payment-table">
+
+
+                <!-- =================================================
+                     TABLE HEADER
+                ================================================== -->
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            <i class="bi bi-credit-card me-1"></i>
+                            Payment
+                        </th>
+
+
+                        <th>
+                            <i class="bi bi-receipt me-1"></i>
+                            Order
+                        </th>
+
+
+                        <th>
+                            <i class="bi bi-person me-1"></i>
+                            Customer
+                        </th>
+
+
+                        <th>
+                            <i class="bi bi-wallet2 me-1"></i>
+                            Method
+                        </th>
+
+
+                        <th>
+                            <i class="bi bi-currency-rupee me-1"></i>
+                            Amount
+                        </th>
+
+
+                        <th>
+                            <i class="bi bi-check-circle me-1"></i>
+                            Status
+                        </th>
+
+
+                        <th>
+                            <i class="bi bi-calendar3 me-1"></i>
+                            Date
+                        </th>
+
+
+                        <!-- ACTION -->
+
+                        <th>
+                            <i class="bi bi-gear me-1"></i>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <!-- =================================================
+                     TABLE BODY
+                ================================================== -->
+
+                <tbody>
+
+                    {% for payment in payments %}
+
+                    <tr
+                        class="payment-row"
+                        data-status="{{ payment.payment_status|lower }}"
+                    >
+
+
+                        <!-- Payment -->
+
+                        <td>
+
+                            <span class="payment-id">
+
+                                #{{ payment.id }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Order -->
+
+                        <td>
+
+                            <a
+                                href="{% url 'admin_orders' %}"
+                                class="order-link"
+                            >
+
+                                #{{ payment.order.id }}
+
+                            </a>
+
+                        </td>
+
+
+                        <!-- Customer -->
+
+                        <td>
+
+                            <div class="customer-name">
+
+                                {{ payment.order.customer.user.first_name }}
+
+                                {{ payment.order.customer.user.last_name }}
+
+                            </div>
+
+                            <span class="customer-username">
+
+                                @{{ payment.order.customer.user.username }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Method -->
+
+                        <td>
+
+                            {% if payment.order.payment_method == "COD" %}
+
+                                <span class="payment-method">
+
+                                    <i class="bi bi-cash-stack"></i>
+
+                                    Cash on Delivery
+
+                                </span>
+
+                            {% elif payment.order.payment_method == "ONLINE" %}
+
+                                <span class="payment-method">
+
+                                    <i class="bi bi-credit-card"></i>
+
+                                    Online Payment
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="payment-method">
+
+                                    <i class="bi bi-wallet2"></i>
+
+                                    {{ payment.order.payment_method }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Amount -->
+
+                        <td>
+
+                            <span class="payment-amount">
+
+                                Rs. {{ payment.amount|floatformat:2 }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Status -->
+
+                        <td>
+
+                            {% if payment.payment_status|lower == "paid" %}
+
+                                <span class="status-badge status-paid">
+
+                                    Paid
+
+                                </span>
+
+                            {% elif payment.payment_status|lower == "pending" %}
+
+                                <span class="status-badge status-pending">
+
+                                    Pending
+
+                                </span>
+
+                            {% elif payment.payment_status|lower == "failed" %}
+
+                                <span class="status-badge status-failed">
+
+                                    Failed
+
+                                </span>
+
+                            {% elif payment.payment_status|lower == "refunded" %}
+
+                                <span class="status-badge status-refunded">
+
+                                    Refunded
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-default">
+
+                                    {{ payment.payment_status }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Date -->
+
+                        <td>
+
+                            <span class="payment-date">
+
+                                {{ payment.payment_date|date:"M d, Y" }}
+
+                            </span>
+
+                            <span class="payment-time">
+
+                                {{ payment.payment_date|date:"h:i A" }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             VIEW ACTION
+                        ================================================== -->
+
+                        <td>
+
+                            <a
+                                href="{% url 'payment_detail' payment.id %}"
+                                class="view-payment-btn"
+                                title="View Payment"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+
+                    </tr>
+
+
+                    {% empty %}
+
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="empty-payment"
+                        >
+
+                            <i class="bi bi-credit-card"></i>
+
+                            <h5>
+                                No Payments Found
+                            </h5>
+
+                            <p>
+                                There are currently no payment transactions.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         NO SEARCH RESULT
+    ====================================================== -->
+
+    <div
+        id="noSearchResults"
+        class="no-search-results"
+    >
+
+        <i class="bi bi-search"></i>
+
+        <h5>
+            No Payments Found
+        </h5>
+
+        <p>
+            No payment matches your search or selected filter.
+        </p>
+
+        <button
+            type="button"
+            id="resetSearch"
+            class="reset-search-btn"
+        >
+
+            <i class="bi bi-arrow-clockwise me-1"></i>
+
+            Reset Filters
+
+        </button>
+
+    </div>
+
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script>
+
+/* =========================================================
+   PAYMENT SEARCH & FILTER
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+
+    const searchInput =
+        document.getElementById("paymentSearch");
+
+
+    const statusFilter =
+        document.getElementById("statusFilter");
+
+
+    const clearFilters =
+        document.getElementById("clearFilters");
+
+
+    const resetSearch =
+        document.getElementById("resetSearch");
+
+
+    const paymentRows =
+        document.querySelectorAll(".payment-row");
+
+
+    const visiblePaymentCount =
+        document.getElementById("visiblePaymentCount");
+
+
+    const noSearchResults =
+        document.getElementById("noSearchResults");
+
+
+    function filterPayments() {
+
+
+        const searchValue =
+            searchInput.value.trim().toLowerCase();
+
+
+        const selectedStatus =
+            statusFilter.value.toLowerCase();
+
+
+        let visibleCount = 0;
+
+
+        paymentRows.forEach(function (row) {
+
+
+            const rowText =
+                row.innerText.toLowerCase();
+
+
+            const rowStatus =
+                row.dataset.status.toLowerCase();
+
+
+            const matchesSearch =
+                rowText.includes(searchValue);
+
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                rowStatus === selectedStatus;
+
+
+            if (
+                matchesSearch &&
+                matchesStatus
+            ) {
+
+                row.style.display = "";
+
+                visibleCount++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+
+        /* Update visible count */
+
+        visiblePaymentCount.textContent =
+            visibleCount;
+
+
+        /* Show no result message */
+
+        if (
+            paymentRows.length > 0 &&
+            visibleCount === 0
+        ) {
+
+            noSearchResults.style.display =
+                "block";
+
+        } else {
+
+            noSearchResults.style.display =
+                "none";
+
+        }
+
+    }
+
+
+    /* Search */
+
+    searchInput.addEventListener(
+        "input",
+        filterPayments
+    );
+
+
+    /* Status */
+
+    statusFilter.addEventListener(
+        "change",
+        filterPayments
+    );
+
+
+    /* Clear */
+
+    clearFilters.addEventListener(
+        "click",
+        function () {
+
+            searchInput.value = "";
+
+            statusFilter.value = "all";
+
+            filterPayments();
+
+            searchInput.focus();
+
+        }
+    );
+
+
+    /* Reset */
+
+    resetSearch.addEventListener(
+        "click",
+        function () {
+
+            searchInput.value = "";
+
+            statusFilter.value = "all";
+
+            filterPayments();
+
+            searchInput.focus();
+
+        }
+    );
+
+
+});
+
+</script>
+
+{% endblock %}
