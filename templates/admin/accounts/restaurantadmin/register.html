@@ -1,0 +1,74 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div id="content-main">
+
+    <form method="POST" novalidate>
+
+        {% csrf_token %}
+
+        <div class="module aligned">
+
+            <h2>Add Restaurant Admin</h2>
+
+            <p>
+                Create a restaurant administrator account and
+                assign the dashboard admin to a restaurant.
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="errornote">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="form-row">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <ul class="errorlist">
+                            <li>{{ error }}</li>
+                        </ul>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="submit-row">
+
+            <input
+                type="submit"
+                value="Create Restaurant Admin"
+                class="default"
+            >
+
+            <a
+                href="{% url 'admin:accounts_restaurantadmin_changelist' %}"
+                class="button"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
