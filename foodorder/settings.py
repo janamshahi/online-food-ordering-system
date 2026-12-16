@@ -27,23 +27,28 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
+
 INSTALLED_APPS = [
     'jazzmin',
+
+    # Django applications
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    
-        # Allauth
+
+    # Accounts application
+    "accounts.apps.AccountsConfig",
+
+    # Allauth
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
-    
-    
-    'accounts',
+
+    # Other local applications
     'restaurant',
     'menu',
     'cart',
@@ -56,6 +61,7 @@ INSTALLED_APPS = [
     'payments',
     'invoices',
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

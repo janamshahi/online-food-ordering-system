@@ -2,7 +2,7 @@
 # =========================================================
 # ACCOUNTS / VIEWS.PY
 # HUNGRY RESTAURANT
-# CUSTOMER + RESTAURANT ADMIN + INLINE OTP + CONTACT
+# SINGLE CUSTOMER MODEL + RESTAURANT ADMIN + INLINE OTP
 # =========================================================
 
 import json
@@ -52,15 +52,21 @@ OTP_VERIFICATION_SECONDS = 600
 
 
 # =========================================================
+# PHONE NUMBER CHECK
+# =========================================================
+
+def phone_already_registered(phone):
+
+    return Customer.objects.filter(
+        phone=phone
+    ).exists()
+
+
+# =========================================================
 # DEVELOPMENT SMS BACKEND
 # =========================================================
 
 def send_sms(phone, otp):
-    """
-    Development-only SMS backend.
-    Prints OTP in Django terminal.
-    Replace with a real SMS provider for production.
-    """
 
     print("\n================================")
     print("       TEST OTP MESSAGE")
@@ -136,7 +142,12 @@ def send_otp(request):
 
         phone = str(data.get("phone", "")).strip()
 
-    except (json.JSONDecodeError, ValueError, TypeError, UnicodeDecodeError):
+    except (
+        json.JSONDecodeError,
+        ValueError,
+        TypeError,
+        UnicodeDecodeError
+    ):
 
         return JsonResponse({
             "success": False,
@@ -150,7 +161,7 @@ def send_otp(request):
             "message": "Enter a valid 10-digit phone number."
         }, status=400)
 
-    if Customer.objects.filter(phone=phone).exists():
+    if phone_already_registered(phone):
 
         return JsonResponse({
             "success": False,
@@ -184,9 +195,7 @@ def send_otp(request):
             )
         }, status=429)
 
-    otp = str(
-        secrets.randbelow(900000) + 100000
-    )
+    otp = str(secrets.randbelow(900000) + 100000)
 
     try:
         send_otp_sms(phone, otp)
@@ -218,8 +227,7 @@ def send_otp(request):
     return JsonResponse({
         "success": True,
         "message": (
-            "OTP sent successfully. "
-            "Check your Django terminal."
+            "OTP sent successfully. Check your Django terminal."
         )
     })
 
@@ -240,7 +248,12 @@ def verify_otp(request):
         phone = str(data.get("phone", "")).strip()
         otp = str(data.get("otp", "")).strip()
 
-    except (json.JSONDecodeError, ValueError, TypeError, UnicodeDecodeError):
+    except (
+        json.JSONDecodeError,
+        ValueError,
+        TypeError,
+        UnicodeDecodeError
+    ):
 
         return JsonResponse({
             "success": False,
@@ -328,6 +341,8 @@ def verify_otp(request):
             )
         }, status=400)
 
+    # OTP VERIFIED
+
     request.session["verified_phone"] = phone
     request.session["verified_phone_at"] = time.time()
 
@@ -354,14 +369,10 @@ def logout_view(request):
 
     if request.user.is_authenticated:
 
-        try:
-            customer = Customer.objects.get(user=request.user)
-
-            if customer.role == "admin":
-                is_admin = True
-
-        except Customer.DoesNotExist:
-            pass
+        is_admin = Customer.objects.filter(
+            user=request.user,
+            role="admin"
+        ).exists()
 
     list(messages.get_messages(request))
 
@@ -381,21 +392,23 @@ def customer_login_view(request):
 
     if request.user.is_authenticated:
 
-        try:
-            customer = Customer.objects.get(user=request.user)
+        customer = Customer.objects.filter(
+            user=request.user
+        ).first()
+
+        if customer:
 
             if customer.role == "admin":
                 return redirect("dashboard")
 
-            return redirect("home")
+            if customer.role == "customer":
+                return redirect("home")
 
-        except Customer.DoesNotExist:
+        logout(request)
 
-            logout(request)
+        messages.error(request, "User profile not found.")
 
-            messages.error(request, "User profile not found.")
-
-            return redirect("login")
+        return redirect("login")
 
     if request.method == "POST":
 
@@ -426,25 +439,32 @@ def customer_login_view(request):
 
             return redirect("login")
 
-        try:
-            customer = Customer.objects.get(user=user)
+        customer = Customer.objects.filter(
+            user=user,
+            role="customer"
+        ).first()
 
-        except Customer.DoesNotExist:
+        if customer is None:
 
-            messages.error(
-                request,
-                "Customer profile not found."
-            )
+            admin = Customer.objects.filter(
+                user=user,
+                role="admin"
+            ).exists()
 
-            return redirect("login")
+            if admin:
 
-        if customer.role != "customer":
+                messages.error(
+                    request,
+                    "This is a Restaurant Admin account. "
+                    "Please use Restaurant Admin Login."
+                )
 
-            messages.error(
-                request,
-                "This account is a Restaurant Admin account. "
-                "Please use Restaurant Admin Login."
-            )
+            else:
+
+                messages.error(
+                    request,
+                    "Customer profile not found."
+                )
 
             return redirect("login")
 
@@ -468,26 +488,32 @@ def restaurant_login_view(request):
 
     if request.user.is_authenticated:
 
-        try:
-            customer = Customer.objects.select_related(
-                "restaurant",
-                "user"
-            ).get(user=request.user)
+        restaurant_admin = Customer.objects.select_related(
+            "restaurant",
+            "user"
+        ).filter(
+            user=request.user,
+            role="admin"
+        ).first()
 
-            if customer.role == "admin":
+        if restaurant_admin:
 
-                if customer.restaurant is not None:
-                    return redirect("dashboard")
+            if restaurant_admin.restaurant is not None:
+                return redirect("dashboard")
 
-                logout(request)
+            logout(request)
 
-                messages.error(
-                    request,
-                    "No restaurant has been assigned "
-                    "to this admin account."
-                )
+            messages.error(
+                request,
+                "No restaurant has been assigned to this admin account."
+            )
 
-                return redirect("restaurant_login")
+            return redirect("restaurant_login")
+
+        if Customer.objects.filter(
+            user=request.user,
+            role="customer"
+        ).exists():
 
             messages.info(
                 request,
@@ -496,13 +522,11 @@ def restaurant_login_view(request):
 
             return redirect("home")
 
-        except Customer.DoesNotExist:
+        logout(request)
 
-            logout(request)
+        messages.error(request, "User profile not found.")
 
-            messages.error(request, "User profile not found.")
-
-            return redirect("restaurant_login")
+        return redirect("restaurant_login")
 
     if request.method == "POST":
 
@@ -533,37 +557,41 @@ def restaurant_login_view(request):
 
             return redirect("restaurant_login")
 
-        try:
-            customer = Customer.objects.select_related(
-                "restaurant",
-                "user"
-            ).get(user=user)
+        restaurant_admin = Customer.objects.select_related(
+            "restaurant",
+            "user"
+        ).filter(
+            user=user,
+            role="admin"
+        ).first()
 
-        except Customer.DoesNotExist:
+        if restaurant_admin is None:
 
-            messages.error(
-                request,
-                "Restaurant Admin profile not found."
-            )
+            if Customer.objects.filter(
+                user=user,
+                role="customer"
+            ).exists():
+
+                messages.error(
+                    request,
+                    "This is a Customer account. "
+                    "Please use Customer Login."
+                )
+
+            else:
+
+                messages.error(
+                    request,
+                    "Restaurant Admin profile not found."
+                )
 
             return redirect("restaurant_login")
 
-        if customer.role != "admin":
+        if restaurant_admin.restaurant is None:
 
             messages.error(
                 request,
-                "This account is a Customer account. "
-                "Please use Customer Login."
-            )
-
-            return redirect("restaurant_login")
-
-        if customer.restaurant is None:
-
-            messages.error(
-                request,
-                "No restaurant has been assigned "
-                "to this admin account."
+                "No restaurant has been assigned to this admin account."
             )
 
             return redirect("restaurant_login")
@@ -641,7 +669,8 @@ def register(request):
         try:
             verification_expired = (
                 not verified_at
-                or time.time() - float(verified_at) > OTP_VERIFICATION_SECONDS
+                or time.time() - float(verified_at)
+                > OTP_VERIFICATION_SECONDS
             )
         except (TypeError, ValueError):
             verification_expired = True
@@ -655,7 +684,7 @@ def register(request):
 
             return redirect("register")
 
-        if Customer.objects.filter(phone=phone).exists():
+        if phone_already_registered(phone):
 
             messages.error(
                 request,
@@ -682,10 +711,7 @@ def register(request):
 
             return redirect("register")
 
-        if not re.fullmatch(
-            r"[A-Za-z][A-Za-z '\-]*",
-            first_name
-        ):
+        if not re.fullmatch(r"[A-Za-z][A-Za-z '\-]*", first_name):
 
             messages.error(
                 request,
@@ -727,7 +753,6 @@ def register(request):
 
         try:
             validate_email(email)
-
         except ValidationError:
 
             messages.error(
@@ -773,7 +798,7 @@ def register(request):
                     phone_verified=True,
                     address=address,
                     role="customer",
-                    restaurant=None,
+                    restaurant=None
                 )
 
         except Exception as error:
@@ -793,8 +818,7 @@ def register(request):
         messages.success(
             request,
             "Registration successful! "
-            "Your phone number has been verified. "
-            "Please login."
+            "Your phone number has been verified. Please login."
         )
 
         return redirect("login")
@@ -812,11 +836,12 @@ def home(request):
 
     if request.user.is_authenticated:
 
-        try:
-            customer = Customer.objects.get(
-                user=request.user,
-                role="customer"
-            )
+        customer = Customer.objects.filter(
+            user=request.user,
+            role="customer"
+        ).first()
+
+        if customer:
 
             one_day_ago = timezone.now() - timedelta(days=1)
 
@@ -825,9 +850,6 @@ def home(request):
                 is_read=False,
                 created_at__gte=one_day_ago
             ).count()
-
-        except Customer.DoesNotExist:
-            unread_notifications = 0
 
     context = {
         "foods": Menu.objects.filter(is_available=True),
@@ -873,7 +895,6 @@ def contact(request):
 
         try:
             validate_email(email)
-
         except ValidationError:
 
             messages.error(
@@ -883,7 +904,10 @@ def contact(request):
 
             return redirect("contact")
 
-        if phone and not re.fullmatch(r"[0-9+\-\s()]{7,20}", phone):
+        if phone and not re.fullmatch(
+            r"[0-9+\-\s()]{7,20}",
+            phone
+        ):
 
             messages.error(
                 request,
@@ -910,7 +934,6 @@ def contact(request):
 
             return redirect("contact")
 
-        # Development: display submitted message in terminal.
         print("\n================================")
         print("       NEW CONTACT MESSAGE")
         print("================================")
@@ -932,15 +955,16 @@ def contact(request):
 
 
 # =========================================================
-# PROFILE
+# CUSTOMER PROFILE
 # =========================================================
 
 @login_required(login_url="login")
 def profile(request):
 
     customer = get_object_or_404(
-        Customer.objects.select_related("user", "restaurant"),
-        user=request.user
+        Customer.objects.select_related("user"),
+        user=request.user,
+        role="customer"
     )
 
     return render(
@@ -951,7 +975,7 @@ def profile(request):
 
 
 # =========================================================
-# EDIT PROFILE
+# EDIT CUSTOMER PROFILE
 # =========================================================
 
 @login_required(login_url="login")
@@ -959,7 +983,8 @@ def edit_profile(request):
 
     customer = get_object_or_404(
         Customer,
-        user=request.user
+        user=request.user,
+        role="customer"
     )
 
     if request.method == "POST":
@@ -981,7 +1006,6 @@ def edit_profile(request):
 
         try:
             validate_email(email)
-
         except ValidationError:
 
             messages.error(
@@ -1011,9 +1035,10 @@ def edit_profile(request):
 
             return redirect("edit_profile")
 
-        if Customer.objects.filter(
-            phone=phone
-        ).exclude(id=customer.id).exists():
+        if (
+            phone != customer.phone
+            and phone_already_registered(phone)
+        ):
 
             messages.error(
                 request,
@@ -1163,8 +1188,7 @@ def forgot_password(request):
 
             messages.error(
                 request,
-                "No customer account was found "
-                "with this email address."
+                "No customer account was found with this email address."
             )
 
     else:
@@ -1190,13 +1214,27 @@ def reset_password(request):
 
         messages.error(
             request,
-            "Password reset session has expired. "
-            "Please try again."
+            "Password reset session has expired. Please try again."
         )
 
         return redirect("forgot_password")
 
     user = get_object_or_404(User, id=user_id)
+
+    if not Customer.objects.filter(
+        user=user,
+        role="customer"
+    ).exists():
+
+        request.session.pop("password_reset_token", None)
+        request.session.pop("password_reset_user_id", None)
+
+        messages.error(
+            request,
+            "Customer account not found."
+        )
+
+        return redirect("forgot_password")
 
     if request.method == "POST":
 
@@ -1207,7 +1245,6 @@ def reset_password(request):
             new_password = form.cleaned_data["new_password"]
 
             user.set_password(new_password)
-
             user.save(update_fields=["password"])
 
             request.session.pop("password_reset_token", None)
